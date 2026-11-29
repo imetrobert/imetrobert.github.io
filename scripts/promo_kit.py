@@ -48,6 +48,16 @@ TARGETS = {
                     "the free feasibility check: whether the AI plan a business already has can do a given job"),
     "briefing": ("articles", "monthly-ai-briefing-small-canadian-businesses", "breve-mensuelle-ia-petites-entreprises-canadiennes",
                  "The Briefing: a monthly issue on what low-cost AI plans can do for small Canadian businesses"),
+    "law25": ("articles", "what-not-to-paste-into-ai-quebec-law-25", "quoi-ne-pas-coller-dans-ia-loi-25-quebec",
+              "what staff should and should not paste into AI under Quebec's Law 25 (general guidance, not legal advice)"),
+    "clinics": ("articles", "ai-for-dental-physio-and-wellness-clinics-montreal", "ia-pour-cliniques-dentaires-physio-et-bien-etre-montreal",
+                "practical AI uses for small Montreal clinics: reminders, patient sheets and notices, keeping patient details out"),
+    "offices": ("articles", "ai-for-accountants-notaries-and-professional-offices-montreal", "ia-pour-comptables-notaires-et-bureaux-professionnels-montreal",
+                "practical AI uses for small accounting, notary, legal and advisory offices: client emails, document chasing, recaps"),
+    "realestate": ("articles", "ai-for-real-estate-brokers-and-condo-managers-montreal", "ia-pour-courtiers-immobiliers-et-gestionnaires-de-condos-montreal",
+                   "practical AI uses for Montreal real estate brokers and condo managers: bilingual listings, notices, meeting minutes"),
+    "montreal": ("articles", "ai-for-small-business-montreal-guides", "ia-petites-entreprises-montreal-guides",
+                 "a map of the guides for Montreal small businesses, by industry and where to start"),
 }
 
 OWN_DATA = re.compile(r"\b(my|our) (analytics|clients?|customers|data|research|surveys?|findings|numbers)\b|\bI(?:'ve| have) seen\b|\bwe (?:found|measured|saw)\b|\b(mes|nos) (clients?|donn[ée]es|analyses|sondages)\b|\bj'ai (?:vu|constat[ée])\b", re.I)
