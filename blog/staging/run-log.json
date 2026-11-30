@@ -172,5 +172,16 @@
   "next": "",
   "detail": "generated staging for November 2026",
   "month": "November 2026"
+ },
+ {
+  "at": "2026-11-30T22:00:56Z",
+  "run": "46521347576",
+  "kind": "regenerate",
+  "status": "ok",
+  "code": "OK",
+  "message": "Finished normally.",
+  "next": "",
+  "detail": "generated staging for November 2026",
+  "month": "November 2026"
  }
 ]
