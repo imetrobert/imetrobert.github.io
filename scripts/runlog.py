@@ -43,11 +43,11 @@ CATALOGUE = {
         "The key was revoked or restricted. Create a new key in Google AI Studio, replace the GEMINI_API_KEY secret, run again."),
     "QUOTA_EXHAUSTED": (
         "Gemini free-tier limits were hit (429). The model said 'too many requests' on every try.",
-        "Wait until the quota resets (midnight Pacific) or a minute for the per-minute limit, then run again. "
+        "Wait until the quota resets (3:00 AM Eastern, midnight Pacific; the free limit is only about 20 requests a day per model) or a minute for the per-minute limit, then run again. Do not press Regenerate again before then. "
         "The approval page's quota panel shows today's requests."),
     "MODEL_UNAVAILABLE": (
         "The chosen Gemini model is not available to this key (404/400).",
-        "On the approval page press Back to Auto, or pin a different model. Weekly Model Scout also fixes this."),
+        "On the approval page press Back to Auto, or pin a different model. The monthly Model Scout (15th) also fixes this."),
     "UNGROUNDED_REJECTED": (
         "No Gemini model returned an answer backed by live web search, so nothing was changed (on purpose).",
         "Run again later. Text written without search presents old news as current."),

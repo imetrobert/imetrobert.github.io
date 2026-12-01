@@ -1064,7 +1064,7 @@ _KNOWN_PUBLICATIONS = {
     "statistics canada", "conference board of canada", "bdc", "ised",
     "vector institute", "mila", "amii", "oecd", "world economic forum",
     "pew research", "stanford hai", "borderless ai", "crunchbase", "rsm",
-    "alleywatch",
+    "alleywatch", "cira",
     # Canadian trade and regional press
     "the logic", "it business", "mobilesyrup", "investment executive",
     "advisor", "canadian lawyer", "communitech", "techvibes", "cartt",

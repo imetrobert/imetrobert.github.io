@@ -23,6 +23,8 @@ from parser import (
 
 
 def create_html_blog_post(content, title, excerpt, coverage_date=None, is_draft=False):
+    import parser as _parser_mod
+    _parser_mod.DROPPED_SUBJECTS.clear()
     current_date   = datetime.now()
     formatted_date = current_date.strftime("%B %d, %Y")
     iso_date       = current_date.strftime("%Y-%m-%d")
@@ -119,6 +121,8 @@ def create_html_blog_post(content, title, excerpt, coverage_date=None, is_draft=
     actions         = parse_actions(sections.get("STRATEGIC ACTIONS FOR THIS MONTH", ""))
     adoption        = parse_adoption_stats(adoption_raw)
     summary_points  = parse_list_items(sections.get("EXECUTIVE SUMMARY", ""), min_length=25)[:3]
+    summary_points  = drop_summary_for_removed_stories(summary_points, developments,
+                                                       _parser_mod.DROPPED_SUBJECTS)
     predictions     = parse_predictions(sections.get("LOOKING AHEAD: THREE PREDICTIONS", ""))
     closing_question = parse_question(sections.get("ONE QUESTION FOR YOUR LEADERSHIP TEAM", ""))
 
@@ -1201,11 +1205,34 @@ def faq_join(parts, limit=480):
     return out
 
 
+def drop_summary_for_removed_stories(points, developments, dropped_subjects):
+    """Remove summary lines about a development the source filter removed.
+
+    2026-12-01: the Shopify development was dropped (self-publishing source) but the
+    executive summary still carried a Shopify line, so the issue promised a story it did
+    not contain. A line is removed when it names a dropped subject and names no kept one.
+    """
+    if not points or not dropped_subjects:
+        return points
+    kept_names = [(d.get("company") or "").strip().lower() for d in developments]
+    kept_names = [n for n in kept_names if len(n) >= 4]
+    out = []
+    for point in points:
+        low = point.lower()
+        hits = [d for d in dropped_subjects if d.lower() in low]
+        if hits and not any(n in low for n in kept_names):
+            print(f"  summary-consistency: removing summary line about dropped story "
+                  f"'{hits[0]}': {point[:80]}")
+            continue
+        out.append(point)
+    return out
+
+
 def _build_summary_section(summary_points):
     points_html = "".join(f'<li>{p}</li>' for p in summary_points)
     return (
         f'<div class="section summary-section">'
-        f'<h2 class="summary-label">This Month in Three Lines</h2>'
+        f'<h2 class="summary-label">{"This Month in Three Lines" if len(summary_points) == 3 else "This Month at a Glance"}</h2>'
         f'<ul class="summary-list">{points_html}</ul>'
         f'</div>'
     )

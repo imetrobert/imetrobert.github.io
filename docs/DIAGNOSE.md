@@ -12,10 +12,41 @@ Paste it into the chat. (Claude Code: `python3 scripts/diagnose.py` gives the sa
 The raw log behind it is `blog/staging/run-log.json` (newest last, capped at 150 events). Every redraft, regeneration and
 monthly run writes one entry with a code, what happened, the next step and a detail line. It is committed even when the run fails.
 
+## Step 1b: the automatic issue check (read this before approving any draft)
+Every generation and every redraft saves `blog/staging/issue-audit.json` next to the draft, and the preview page shows it as a
+coloured box at the top ("Automatic issue check: OK / REVIEW / BLOCK"). It lists each problem with a plain fix. The Blog health
+report prints it too. BLOCK = do not approve as is; REVIEW = look at it first. It also keeps up to 40 important lines from the
+generation log ("run_flags"), so a chat never needs the Actions log. Code: `scripts/audit_issue.py`; test: `scripts/test_audit.py`.
+
+| Finding | Meaning | Usual fix |
+|---|---|---|
+| GENERIC_TITLE | Title has no topic (month title only). Log shows EMPTY HEADLINE | Regenerate once; parser recovers a headline written without its header since 2026-12-01 |
+| SUMMARY_MISMATCH | A "Three Lines" bullet names a company with no item below | Regenerate; since 2026-12-01 the renderer removes bullets about dropped stories |
+| FAQ_GARBLED | A number is cut off ("24% m") | Fixed 2026-12-01 in parser.parse_adoption_stats; if it returns, check that regex |
+| FEW_SPOTLIGHT / FEW_DEVELOPMENTS | Too few items survived the source filters | Regenerate (research is cached, about 3 requests) or accept; never loosen source rules |
+| PLAN_NAME_UNCHECKED | A plan name that may not exist (for example "Claude Ultra") | Check the vendor release note; fix by redraft or regenerate |
+| BRAND_CASING, RAW_HEADER, EMOJI, NEGATIVE_BELL, NO_CTA, EMPTY_DESK, NO_QUESTION | Structural or policy problems | See the fix text in the box |
+
+To check any draft or published post by hand: `python3 scripts/audit_issue.py path/to/file.html`.
+
+**Free-Claude prompt: the check says REVIEW or BLOCK**
+```
+Blog issue check failed. Repo imetrobert/imetrobert.github.io. Read docs/DIAGNOSE.md "Step 1b" and blog/staging/issue-audit.json only. For each
+finding say whether I should (a) Regenerate once, (b) redraft one section with a direction, or (c) change code. For (c) give exact old/new text for
+one file and the test that proves it (python3 -W ignore scripts/test_audit.py). Do not open any file over 20 KB whole. Remember the Gemini free
+limit is about 20 requests a day per model, so never advise more than one Regenerate before 3 am Eastern the next day.
+```
+
+**Free-Claude prompt: a run failed (red) or finished with no new draft**
+```
+Blog run failed. Repo imetrobert/imetrobert.github.io. Read docs/DIAGNOSE.md Step 2, then the last entries of blog/staging/run-log.json and blog/staging/usage.json.
+Tell me the cause in one sentence and whether waiting until 3 am Eastern is enough (quota) or a code change is needed. Do not suggest paid Claude.
+```
+
 ## Step 2: read the error code
 | Code | Meaning | Do this |
 |---|---|---|
-| QUOTA_EXHAUSTED | Gemini 429s: free limits hit | Wait (a minute for per-minute limits, until midnight Pacific for daily); run again |
+| QUOTA_EXHAUSTED | Gemini 429s: free limits hit | Wait (a minute for per-minute limits, until 3 am Eastern for daily; each model has only about 20 requests a day); run again |
 | API_KEY_REJECTED | Google returned 403 | New key in Google AI Studio; replace secret GEMINI_API_KEY; run again |
 | NO_API_KEY | Secret missing in this run | Check repo secrets |
 | MODEL_UNAVAILABLE | Model 404/400 | Approval page: Back to Auto or pin another; Model Scout also repairs it |

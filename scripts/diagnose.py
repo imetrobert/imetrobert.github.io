@@ -53,6 +53,24 @@ def main():
     else:
         print("  No failures recorded.")
 
+    section("Issue audit of the staged draft (what to check before approving)")
+    try:
+        import audit_issue
+        staged = audit_issue.newest_staged()
+        if staged:
+            print(audit_issue.render(audit_issue.audit(staged, write=False)))
+            saved = audit_issue.AUDIT_PATH
+            if os.path.exists(saved):
+                flags = json.load(open(saved)).get("run_flags", [])
+                if flags:
+                    print("  Flags saved from the generation run:")
+                    for line in flags[-12:]:
+                        print(f"    {line}")
+        else:
+            print("  Nothing is staged.")
+    except Exception as e:
+        print(f"  (audit could not run: {e})")
+
     section("Recent runs of each blog workflow (needs gh + token)")
     any_runs = False
     for wf in WORKFLOWS:

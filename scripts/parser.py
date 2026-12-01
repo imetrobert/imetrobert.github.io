@@ -157,6 +157,16 @@ def parse_sections(content):
         content = content[:restart]
         content_upper = content_upper[:restart]
 
+    # A run on 2026-12-01 wrote the headline as the first line and then went straight
+    # to INTRODUCTION without the word HEADLINE, so the title fell back to the generic
+    # month title. A single short line before the first header is that headline;
+    # _clean_headline still vets it, so prompt text or a paragraph cannot slip through.
+    if "HEADLINE" not in positions and positions:
+        preamble = content[:min(positions.values())].strip()
+        if preamble and "\n" not in preamble and 15 <= len(preamble) <= 160:
+            print("  HEADLINE RECOVERED: the model wrote the headline line without the HEADLINE header.")
+            sections["HEADLINE"] = preamble
+
     sorted_headers = sorted(positions.keys(), key=lambda h: positions[h])
     for i, header in enumerate(sorted_headers):
         start = positions[header] + lengths[header]
@@ -448,6 +458,7 @@ def _drop_future_dated(items, coverage_date, today=None):
         if resolved and resolved.date() > today:
             print(f"  future-date: dropping '{item.get('date')}' "
                   f"({item.get('company') or item.get('body', '')[:40]}) — after {today}")
+            _note_dropped(item, item.get('company') or '')
             continue
         kept.append(item)
 
@@ -477,6 +488,19 @@ def _close_sentence(item):
     return item
 
 
+# Names of developments/items dropped for source or date. The renderer uses this to
+# remove summary lines that still talk about a dropped story (2026-12-01: "This Month in
+# Three Lines" kept a Shopify line after the Shopify development was dropped).
+DROPPED_SUBJECTS = []
+
+
+def _note_dropped(item, who):
+    for name in (item.get('company'), item.get('org'), who):
+        name = (name or '').strip()
+        if len(name) >= 4 and name not in DROPPED_SUBJECTS:
+            DROPPED_SUBJECTS.append(name)
+
+
 def _drop_low_quality_sourced(items, label_key, strict=False):
     """Remove items whose citation cannot carry a reported claim.
 
@@ -504,6 +528,7 @@ def _drop_low_quality_sourced(items, label_key, strict=False):
             print(f"  source-quality: dropping '{who}' — cited to '{source}', "
                   f"which is not a publication (a self-publishing platform, a bare "
                   f"domain, or somebody's byline).")
+            _note_dropped(item, who)
             continue
 
         # Named separately from the allowlist message: "not a known
@@ -514,11 +539,13 @@ def _drop_low_quality_sourced(items, label_key, strict=False):
             print(f"  source-quality: dropping '{who}' — cited to '{source}', which is "
                   f"product documentation, not an announcement. A help centre or docs "
                   f"page is undated and is no evidence the event happened this month.")
+            _note_dropped(item, who)
             continue
         if strict and source and not is_acceptable_source(source, who):
             print(f"  source-quality: dropping '{who}' — cited to '{source}', which is "
                   f"not a known publication, a government body, or its own newsroom. "
                   f"Unverifiable sources cannot carry a reported development.")
+            _note_dropped(item, who)
             continue
 
         # Spotlight items about an official body (a regulator, ministry or
@@ -531,6 +558,7 @@ def _drop_low_quality_sourced(items, label_key, strict=False):
                   f"cited to '{source}', which is not that body's own page. Official "
                   f"bodies publish their own announcements; a third party's write-up "
                   f"is not the source.")
+            _note_dropped(item, who)
             continue
 
         kept.append(item)
@@ -972,7 +1000,8 @@ def parse_adoption_stats(text):
     lines = [l.strip() for l in text.split('\n') if len(l.strip()) > 15]
 
     for line in lines:
-        line = re.sub(r'^[-•*\d.)]+\s+', '', line).strip()
+        # Strip list markers ("- ", "1. ", "2) ") but never a leading figure: "40 million ..." used to lose its "40 ".
+        line = re.sub(r'^(?:[-•*]+|\d+[.)])\s+', '', line).strip()
         line = re.sub(r'^%\s+', '', line).strip()
         if len(line) < 10:
             continue
@@ -986,13 +1015,13 @@ def parse_adoption_stats(text):
         # "150,000 jobs" highlighted "150" and left ",000 jobs" as the text,
         # rendering as "150 ,000 jobs".
         num_match = re.match(
-            r'^(\d[\d,.]*\s*(?:%|percent|\+)?(?:\s*(?:billion|million|B|M))?)',
+            r'^(\d[\d,.]*\s*(?:%|percent|\+)?(?:\s*(?:billion|million|B|M)\b)?)',
             line_clean, re.IGNORECASE
         )
 
         if not num_match or not re.search(r'\d', num_match.group(1)):
             num_match2 = re.search(
-                r'((?:nearly|over|about|approximately|around|almost|more than|less than|up to|\$)?\s*\d[\d,.]*\s*(?:%|percent|\+|\$)?(?:\s*(?:billion|million|B|M))?)',
+                r'((?:nearly|over|about|approximately|around|almost|more than|less than|up to|\$)?\s*\d[\d,.]*\s*(?:%|percent|\+|\$)?(?:\s*(?:billion|million|B|M)\b)?)',
                 line_clean, re.IGNORECASE
             )
             if num_match2 and re.search(r'\d', num_match2.group(1)):
