@@ -1040,9 +1040,9 @@ def build_preview_html(staging_filename: str, month_year: str, run_id: str, rege
         <div class="preview-meta">Generated {generated_stamp}</div>
         <div class="preview-meta">Staging file: {staging_filename}</div>
       </div>
-      <div style="display:flex;gap:0.5rem;align-items:center;">
+      <div style="display:flex;gap:0.5rem;align-items:center;flex-wrap:wrap;">
         <span id="cache-hint" style="font-size:0.72rem;color:#94a3b8;display:none;">Seeing an old version?</span>
-        <button class="btn btn-force-refresh" id="force-refresh-btn" onclick="forceRefresh()" title="Bypass cache and reload the latest version">
+        <button class="btn btn-force-refresh" id="force-refresh-btn" onclick="pressRefresh()" title="Bypass cache and reload the latest version">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
             <path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/>
             <path d="M21 3v5h-5"/>
@@ -1051,6 +1051,7 @@ def build_preview_html(staging_filename: str, month_year: str, run_id: str, rege
           </svg>
           Force Refresh
         </button>
+        <div id="refresh-status" role="status" style="display:none;flex-basis:100%;font-size:0.8rem;line-height:1.4;color:#92400e;background:#fffbeb;border:1px solid #fcd34d;border-radius:8px;padding:0.5rem 0.7rem;"></div>
       </div>
     </div>
     <div class="preview-frame" id="preview-frame-wrapper">
@@ -1774,6 +1775,52 @@ def build_preview_html(staging_filename: str, month_year: str, run_id: str, rege
     showToast("Fetching latest version, bypassing cache…", "purple");
     flushTake();
     location.replace(location.pathname + "?v=" + Date.now());
+  }}
+
+  // ── Force Refresh BUTTON: say so when a run is still going ─────
+  //
+  // The button used to reload at once. While a regenerate, redraft or monthly
+  // run was still working, that just showed the old page again with no hint
+  // why. So the button asks GitHub first. If one of the blog runs is queued or
+  // in progress it stays on this page and says how long that run has been going
+  // (computed fresh on every press, so the number moves). forceRefresh() itself
+  // is untouched: the stale-page bar and the "new version is live" path call it
+  // directly and must never be blocked. With no saved token, or if GitHub cannot
+  // be reached, it falls through to the plain reload, exactly as before.
+  async function pressRefresh() {{
+    const btn = document.getElementById("force-refresh-btn");
+    const box = document.getElementById("refresh-status");
+    if (btn) btn.disabled = true;
+    let active = [];
+    try {{
+      const got = await Promise.all(["in_progress", "queued"].map(function (st) {{
+        return ghGet("/actions/runs?status=" + st + "&per_page=20");
+      }}));
+      got.forEach(function (d) {{
+        ((d && d.workflow_runs) || []).forEach(function (r) {{
+          if (/regenerat|redraft|generate monthly/i.test(r.name || "")) active.push(r);
+        }});
+      }});
+    }} catch (e) {{ active = []; }}
+    if (!active.length) {{
+      if (box) box.style.display = "none";
+      forceRefresh();
+      return;
+    }}
+    active.sort(function (a, b) {{
+      return new Date(a.run_started_at || a.created_at) - new Date(b.run_started_at || b.created_at);
+    }});
+    const r = active[0];
+    const t0 = new Date(r.run_started_at || r.created_at).getTime();
+    const waiting = r.status === "queued";
+    if (box) {{
+      box.innerHTML = "<b>Not ready yet.</b> " + r.name + (waiting ? " is waiting in the queue" : " is still running") +
+        " (" + (waiting ? "queued " : "started ") + fmtElapsed(Date.now() - t0) + " ago). " +
+        "The preview only changes after it finishes, usually 8 to 10 minutes. Press Force Refresh again to check. " +
+        '<a href="' + r.html_url + '" target="_blank" rel="noopener">Watch the run</a>';
+      box.style.display = "block";
+    }}
+    if (btn) {{ btn.disabled = false; btn.classList.remove("spinning"); }}
   }}
 
   // Write any pending Desk text before navigating away. initTake() debounces
