@@ -166,6 +166,18 @@ def _audit_panel_html(staging_filename):
     )
 
 
+def _audit_block_text(staging_filename):
+    """Plain text of BLOCK findings for THIS draft (shown in a confirm box before approving), else ''."""
+    import json as _j
+    try:
+        data = _j.load(open("blog/staging/issue-audit.json", encoding="utf-8"))
+    except Exception:
+        return ""
+    if data.get("file") != staging_filename or data.get("verdict") != "BLOCK":
+        return ""
+    return "; ".join(f["what"] for f in data.get("findings", []) if f.get("level") == "BLOCK")[:600]
+
+
 def build_preview_html(staging_filename: str, month_year: str, run_id: str, regenerated: bool = False) -> str:
     repo = os.environ.get("GITHUB_REPOSITORY", "imetrobert/imetrobert.github.io")
 
@@ -273,6 +285,8 @@ def build_preview_html(staging_filename: str, month_year: str, run_id: str, rege
     )
 
     audit_panel = _audit_panel_html(staging_filename)
+    import json as _json_mod
+    audit_block_js = _json_mod.dumps(_audit_block_text(staging_filename))
     return f"""<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -1133,6 +1147,7 @@ def build_preview_html(staging_filename: str, month_year: str, run_id: str, rege
 <script>
   const REPO          = "{repo}";
   const STAGING_FILE  = "{staging_filename}";
+  const AUDIT_BLOCK   = {audit_block_js};
   const ISSUE_MONTH_YEAR    = "{issue_month_year}";
   const COVERAGE_MONTH_YEAR = "{coverage_month_year}";
   const SURVEY_QUESTIONS = {survey_questions_json};
@@ -2141,6 +2156,8 @@ def build_preview_html(staging_filename: str, month_year: str, run_id: str, rege
 
   // ── Approve ─────────────────────────────────────────────────────
   async function triggerApprove() {{
+    // The automatic issue check found a blocking problem for THIS draft: make approval a deliberate choice.
+    if (AUDIT_BLOCK && !confirm("The automatic issue check found a blocking problem: " + AUDIT_BLOCK + "\\n\\nApprove and publish anyway?")) return;
     showOverlay("confirming");
   }}
 
