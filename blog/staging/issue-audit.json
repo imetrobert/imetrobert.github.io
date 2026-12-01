@@ -1,0 +1,30 @@
+{
+  "at": "2026-12-01T12:27:59Z",
+  "file": "2026-12-01-chatgpt-can-now-reconcile-transactions-what-it-means-for-your.html",
+  "verdict": "REVIEW",
+  "findings": [
+    {
+      "code": "FEW_SPOTLIGHT",
+      "level": "REVIEW",
+      "what": "Fewer than 3 Canadian Spotlight items.",
+      "fix": "Regenerate with a comment such as: add one household-name Canadian business example.",
+      "detail": "2 spotlight items"
+    },
+    {
+      "code": "PLAN_NAME_UNCHECKED",
+      "level": "REVIEW",
+      "what": "A plan name that may not exist is mentioned (for example 'Claude Ultra').",
+      "fix": "Open the vendor's release note and confirm the plan name before approving; edit by redraft or regenerate.",
+      "detail": "claude ultra"
+    }
+  ],
+  "run_flags": [
+    "  QUOTA: 6 request(s) today from this pipeline (591,631 tokens). Daily requests are the free-tier limit repeated testing actually hits. Other apps using this API key draw on the same quota and are not counted here.",
+    "  source-quality: dropping 'Government of Canada' \u2014 cited to 'Al Jazeera', which is not a publication (a self-publishing platform, a bare domain, or somebody's byline).",
+    "  Parsed: 6 developments, 2 spotlight, 3 actions, 5 stats, 3 summary points, 3 predictions, question=yes",
+    "  NOTE: only 2 Canadian Spotlight items; the issue asks for 3.",
+    "  SPOTLIGHT BRANDS: none of the 2 Canadian items names a household brand \u2014 1 of 2 are government items. That is the shape this section is meant to avoid: a reader recognises their bank, telecom or retailer, not a funding program. Worth a regenerate.",
+    "  SOURCING: 6 developments \u2014 0 independent, 6 first-party, 0 unverified.",
+    "  ALL FIRST-PARTY: every development rests on the subject's own announcement. For company news that is the authoritative source, not a defect \u2014 but nothing this month was independently reported, so anything a company would have reason to spin is uncorroborated. Worth a read before publishing."
+  ]
+}
