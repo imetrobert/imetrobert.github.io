@@ -96,7 +96,7 @@ def create_html_blog_post(content, title, excerpt, coverage_date=None, is_draft=
     # Topic first: the front of the title carries the most retrieval weight, and
     # it is what survives truncation in a SERP. Month second for freshness and
     # issue identity, brand last.
-    seo_title         = f"{clean_title_html} | {BRAND_SHORT}, {issue_month_year} | {AUTHOR}"
+    seo_title         = f"{clean_title_html} | {BRAND_SHORT}, {issue_month_year}"  # no author suffix: keeps the tag shorter in search results
 
     sections = parse_sections(content)
 
