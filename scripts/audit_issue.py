@@ -61,12 +61,13 @@ RULES = {
                    "Use the redraft box on the preview page for that section."),
     "NO_QUESTION": ("REVIEW", "The closing question is missing.",
                     "Regenerate; check parse_question."),
-    "PLAN_NAME_UNCHECKED": ("REVIEW", "A plan name that may not exist is mentioned (for example 'Claude Ultra').",
+    "PLAN_NAME_UNCHECKED": ("REVIEW", "A plan name that may not exist is mentioned (for example 'ChatGPT Ultra').",
                             "Open the vendor's release note and confirm the plan name before approving; edit by redraft or regenerate."),
 }
 
 # Plan names to double check by hand. Not proof of an error, only a prompt to look.
-SUSPECT_PLANS = ["claude ultra", "chatgpt ultra", "gemini ultra plan"]
+# Claude Ultra is REAL (Max 20x was renamed Ultra on 2026-10-30), so it is not listed. Add a name here only when it is unverified.
+SUSPECT_PLANS = ["chatgpt ultra", "gemini ultra plan"]
 
 
 def _text_of(page):

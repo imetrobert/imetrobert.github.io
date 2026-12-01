@@ -45,7 +45,7 @@ class Audit(unittest.TestCase):
         self.assertIn("FEW_DEVELOPMENTS", c)
 
     def test_suspect_plan_and_raw_header(self):
-        c = codes(page(extra="<p>Claude Ultra</p><p>ONE QUESTION FOR YOUR LEADERSHIP TEAM</p>"))
+        c = codes(page(extra="<p>ChatGPT Ultra</p><p>ONE QUESTION FOR YOUR LEADERSHIP TEAM</p>"))
         self.assertIn("PLAN_NAME_UNCHECKED", c)
         self.assertIn("RAW_HEADER", c)
 
