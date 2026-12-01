@@ -353,6 +353,108 @@ def record_gemini_request(model="", tokens=0, path=None):
         return None
 
 
+# Models that Google refused during THIS process (quota 429 on both attempts, or
+# 404 not callable). Every grounded call in a run walks the same model list, so
+# without this memory each later call re-sent the doomed request and waited 30-45 s
+# again: a failed regenerate made 20+ requests and ran 10+ minutes for nothing.
+_UNAVAILABLE = {}
+# A per-MINUTE limit (tokens per minute) clears in a minute; a daily one does not.
+# So a quota refusal is remembered for a few minutes, not for the whole run: long
+# enough to stop the retry storm, short enough that one busy minute cannot take
+# the model away from the issue itself.
+REFUSAL_MEMORY_SECONDS = 240
+QUOTA_RESET_NOTE = "Google's free daily quota resets at midnight Pacific (3:00 AM Eastern)."
+
+
+def mark_model_unavailable(model, reason, seconds=None, now=None):
+    import time as _t
+    until = (now if now is not None else _t.time()) + (seconds if seconds is not None else 10**9)
+    _UNAVAILABLE[model] = (reason, until)
+
+
+def model_unavailable(model, now=None):
+    """The reason this model is being skipped, or '' if it is usable."""
+    import time as _t
+    item = _UNAVAILABLE.get(model)
+    if not item:
+        return ""
+    reason, until = item
+    if (now if now is not None else _t.time()) >= until:
+        _UNAVAILABLE.pop(model, None)
+        return ""
+    return reason
+
+
+def reset_unavailable():
+    _UNAVAILABLE.clear()
+
+
+def record_gemini_refusal(model, path=None):
+    """Remember, per day, that Google refused this model and after how many
+    requests. That is the model's REAL daily limit for this project, learned from
+    Google rather than guessed: the preview page shows it. Never raises."""
+    import json, os
+    path = path or USAGE_LEDGER_PATH
+    try:
+        day = quota_day()
+        data = _read_ledger(path)
+        entry = data.get(day) or {"requests": 0, "tokens": 0, "models": {}}
+        refused = entry.setdefault("refused", {})
+        served = max(0, int((entry.get("models") or {}).get(model, 0)) - 1)
+        refused.setdefault(model, served)
+        data[day] = entry
+        directory = os.path.dirname(path)
+        if directory:
+            os.makedirs(directory, exist_ok=True)
+        with open(path, "w") as fh:
+            json.dump(data, fh, indent=2, sort_keys=True)
+    except Exception:
+        pass
+
+
+# Verified plan research is reused for a few days: a regenerate used to repeat ~6
+# search-and-read calls (tens of thousands of tokens each) just to find the same
+# list again, which is most of what a regenerate costs.
+PLAN_RESEARCH_CACHE_PATH = "blog/staging/plan-research-cache.json"
+PLAN_RESEARCH_MAX_AGE_HOURS = 72
+
+
+def load_plan_research_cache(month_year, now=None, path=None, max_age_hours=None):
+    """The cached verified-plan block for this month, or ''. Only a non-empty
+    block is ever cached, so 'nothing found' is always retried."""
+    import json
+    from datetime import timezone
+    try:
+        with open(path or PLAN_RESEARCH_CACHE_PATH) as fh:
+            data = json.load(fh)
+        if data.get("month_year") != month_year or not data.get("block"):
+            return ""
+        saved = datetime.fromisoformat(data["saved"].replace("Z", "+00:00"))
+        now = now or datetime.now(timezone.utc)
+        limit = PLAN_RESEARCH_MAX_AGE_HOURS if max_age_hours is None else max_age_hours
+        if (now - saved).total_seconds() > limit * 3600:
+            return ""
+        return data["block"]
+    except Exception:
+        return ""
+
+
+def save_plan_research_cache(month_year, block, now=None, path=None):
+    import json, os
+    from datetime import timezone
+    if not block:
+        return
+    try:
+        now = now or datetime.now(timezone.utc)
+        path = path or PLAN_RESEARCH_CACHE_PATH
+        os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
+        with open(path, "w") as fh:
+            json.dump({"month_year": month_year, "block": block,
+                       "saved": now.strftime("%Y-%m-%dT%H:%M:%SZ")}, fh, indent=2)
+    except Exception:
+        pass
+
+
 def requests_today(path=None):
     """Requests this pipeline has made in the current quota day."""
     entry = _read_ledger(path).get(quota_day()) or {}

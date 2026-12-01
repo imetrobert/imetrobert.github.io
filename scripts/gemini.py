@@ -9,7 +9,9 @@ from datetime import datetime, timedelta
 from utils import (BRAND, clean_ai_content, STOCK_VOICE_PHRASES, CANADIAN_HOUSEHOLD_BRANDS,
                    record_gemini_request, requests_today, load_model_config,
                    save_model_config, new_models_available,
-                   resolve_model_order)
+                   resolve_model_order,
+    mark_model_unavailable, model_unavailable, record_gemini_refusal, QUOTA_RESET_NOTE,
+    load_plan_research_cache, save_plan_research_cache, REFUSAL_MEMORY_SECONDS)
 
 
 _PLAN_CACHE = {}
@@ -29,6 +31,18 @@ def prepare_plan_block(api_key, month_year, today=None, reuse=False):
     if reuse and month_year in _PLAN_CACHE:
         _PLAN_BLOCK = _PLAN_CACHE[month_year]
         return _PLAN_BLOCK
+    # A regenerate within a few days reuses the verified list the last run found
+    # instead of repeating ~6 search-and-read calls. FRESH_PLAN_RESEARCH=1 forces
+    # a new search. An empty result is never cached, so it is always retried.
+    import os as _os
+    if not _os.getenv("FRESH_PLAN_RESEARCH"):
+        _cached = load_plan_research_cache(month_year)
+        if _cached:
+            print("  PLAN RESEARCH: reusing the verified list saved by an earlier run "
+                  "this month (saves about 6 requests). Set FRESH_PLAN_RESEARCH=1 to search again.")
+            _PLAN_BLOCK = _cached
+            _PLAN_CACHE[month_year] = _PLAN_BLOCK
+            return _PLAN_BLOCK
     _PLAN_BLOCK = ""
     try:
         from plan_research import research_plan_changes, prompt_block
@@ -41,6 +55,7 @@ def prepare_plan_block(api_key, month_year, today=None, reuse=False):
     except Exception as _e:
         print(f"  PLAN RESEARCH failed and was skipped: {str(_e)[:200]}")
     _PLAN_CACHE[month_year] = _PLAN_BLOCK
+    save_plan_research_cache(month_year, _PLAN_BLOCK)
     return _PLAN_BLOCK
 
 
@@ -154,10 +169,16 @@ def _call_gemini(api_key, prompt, max_output_tokens, temperature=0.55,
             print(f"  MODEL ORDER: leading with {models_to_try[0]} (best proven "
                   f"model, or the one pinned on the preview page).")
 
+    _requested = False
     for attempt, model in enumerate(models_to_try):
-        if attempt > 0:
+        if model_unavailable(model):
+            print(f"  Skipping {model}: already refused earlier in this run "
+                  f"({model_unavailable(model)}). No request sent.")
+            continue
+        if _requested:
             print(f"  Waiting 30 s before trying {model}...")
             time.sleep(30)
+        _requested = True
 
         print(f"Trying model: {model} (attempt {attempt+1}/{len(models_to_try)})")
         url = f"{_BASE}/{model}:generateContent?key={api_key}"
@@ -185,6 +206,8 @@ def _call_gemini(api_key, prompt, max_output_tokens, temperature=0.55,
                     break
 
             if response.status_code == 429:
+                mark_model_unavailable(model, "429, no quota left", seconds=REFUSAL_MEMORY_SECONDS)
+                record_gemini_refusal(model)
                 # A 429 on the CONFIGURED LEADER, on a day with barely any
                 # requests, is almost never rate limiting. It usually means the
                 # model has no free-tier quota on this Cloud project at all —
@@ -210,6 +233,8 @@ def _call_gemini(api_key, prompt, max_output_tokens, temperature=0.55,
             if response.status_code == 403:
                 raise Exception("API key rejected (403). Check your GEMINI_API_KEY secret.")
             if response.status_code in (404, 400):
+                if response.status_code == 404:
+                    mark_model_unavailable(model, "404, not callable on this key")
                 if require_grounding:
                     # The retry below would produce an answer written without
                     # search and hand it back as if nothing happened.
@@ -351,6 +376,10 @@ def _call_gemini(api_key, prompt, max_output_tokens, temperature=0.55,
             print(f"  Error on {model}: {e}")
             continue
 
+    _refused = [m for m in models_to_try if "429" in model_unavailable(m)]
+    if _refused:
+        print(f"  QUOTA: Google refused {', '.join(_refused)} today. {QUOTA_RESET_NOTE} "
+              f"Retrying before then will most likely fail the same way.")
     if require_grounding:
         raise Exception(
             "All Gemini models failed to produce a search-grounded answer. Nothing was "

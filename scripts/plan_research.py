@@ -291,6 +291,18 @@ def research_plan_changes(api_key, month_year, today=None, log=print, call=None,
                            read_urls=use_pages, **({"models": models} if models else {}))
             except Exception as e:  # one vendor or one method down must not stop the issue
                 log(f"    {label}: request failed: {str(e)[:160]}")
+                # Google refused every model: more vendors would only repeat the
+                # refusal and sit through 65 s pauses first. Stop; the issue is
+                # written without the verified list, or fails with a clear reason.
+                try:
+                    from utils import model_unavailable, resolve_model_order
+                    _pool = models or resolve_model_order()
+                    if _pool and all(model_unavailable(m) for m in _pool):
+                        log("    PLAN RESEARCH: every model was refused, so the remaining "
+                            "vendors are skipped (no point asking again right now).")
+                        return findings
+                except Exception:
+                    pass
                 continue
             g = res.get("grounding") or {}
             doms = []
