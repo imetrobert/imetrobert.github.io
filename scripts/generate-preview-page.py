@@ -540,6 +540,26 @@ def build_preview_html(staging_filename: str, month_year: str, run_id: str, rege
       background: white;
       position: relative;
     }}
+    /* Shimmer over the draft while a regenerate runs: the old draft is about to be
+       replaced, so it must not look final. Purely visual; clicks pass through. */
+    .preview-frame.is-regenerating::after {{
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 5;
+      background: linear-gradient(100deg, rgba(255,255,255,0.55) 0%, rgba(255,255,255,0.55) 35%, rgba(180,190,215,0.55) 50%, rgba(255,255,255,0.55) 65%, rgba(255,255,255,0.55) 100%);
+      background-size: 250% 100%;
+      animation: preview-shimmer 1.4s linear infinite;
+    }}
+    .preview-frame.is-regenerating iframe {{ opacity: 0.55; }}
+    @keyframes preview-shimmer {{
+      0% {{ background-position: 150% 0; }}
+      100% {{ background-position: -100% 0; }}
+    }}
+    @media (prefers-reduced-motion: reduce) {{
+      .preview-frame.is-regenerating::after {{ animation: none; }}
+    }}
     .preview-frame iframe {{
       width: 100%;
       height: calc(100vh - 220px);
@@ -640,11 +660,12 @@ def build_preview_html(staging_filename: str, month_year: str, run_id: str, rege
       border: 1px solid #fde68a;
       border-radius: 10px;
       padding: 0.875rem 1rem;
-      margin-top: 0.75rem;
+      margin: 0.75rem 1rem;
       font-size: 0.78rem;
       color: #92400e;
       line-height: 1.55;
     }}
+    .lock-time {{ color: #dc2626; font-weight: 800; font-size: 1.05em; }}
     .lock-banner strong {{ display: block; margin-bottom: 0.2rem; color: #78350f; }}
     .lock-banner button {{
       display: block;
@@ -734,6 +755,17 @@ def build_preview_html(staging_filename: str, month_year: str, run_id: str, rege
     <button class="btn btn-outline" onclick="openStagingPost()">
       ↗ Open Full Post
     </button>
+  </div>
+</div>
+
+<!-- Moved to the very top so the running-time number is the first thing seen on a phone. -->
+<div id="lock-banner" style="display:none;">
+  <div class="lock-banner">
+    <strong>⏳ Regenerating…</strong>
+    <span id="lock-banner-text">This page will reload automatically when the new version is ready. Approve and Regenerate are locked until then — the file this page knows about will be replaced.</span>
+    <!-- No manual reload button: pollJob reloads this page by itself (via forceRefresh,
+         never a plain reload, which can be answered from the cached copy) as soon as
+         the new version is live. -->
   </div>
 </div>
 
@@ -861,17 +893,6 @@ def build_preview_html(staging_filename: str, month_year: str, run_id: str, rege
         {quota_help_light}
       </div>
       {regen_badge}
-      <div id="lock-banner" style="display:none;">
-        <div class="lock-banner">
-          <strong>⏳ Regenerating…</strong>
-          <span id="lock-banner-text">This page will reload automatically when the new version is ready. Approve and Regenerate are locked until then — the file this page knows about will be replaced.</span>
-          <!-- forceRefresh, not location.reload: a regenerate replaces this
-               page, and a plain reload can still be answered from the cached
-               copy — which is how you end up staring at the previous run's
-               timestamp after a successful regenerate. -->
-          <button onclick="forceRefresh()">🔄 Reload page now</button>
-        </div>
-      </div>
     </div>
 
     <div class="sidebar-section pat-section" id="pat-section">
@@ -1960,6 +1981,8 @@ def build_preview_html(staging_filename: str, month_year: str, run_id: str, rege
     const banner = document.getElementById("lock-banner");
     if (message) document.getElementById("lock-banner-text").innerHTML = message;
     banner.style.display = "block";
+    const pf = document.getElementById("preview-frame-wrapper");
+    if (pf) pf.classList.add("is-regenerating");
   }}
   function unlockButtons() {{
     if (draftGone) return;
@@ -1967,6 +1990,8 @@ def build_preview_html(staging_filename: str, month_year: str, run_id: str, rege
     document.getElementById("approve-btn").disabled = false;
     document.getElementById("discard-btn").disabled = false;
     document.getElementById("lock-banner").style.display = "none";
+    const pf = document.getElementById("preview-frame-wrapper");
+    if (pf) pf.classList.remove("is-regenerating");
   }}
 
 
@@ -2457,7 +2482,7 @@ def build_preview_html(staging_filename: str, month_year: str, run_id: str, rege
           '" target="_blank">Check the Actions tab</a>, then reload this page.');
         return;
       }}
-      lockButtons(jobLabel(j) + ": " + state + " (" + fmtElapsed(age) + "). Buttons stay locked until it finishes.");
+      lockButtons(jobLabel(j) + ": " + state + ' (<span class="lock-time">' + fmtElapsed(age) + '</span>). Buttons stay locked until it finishes.');
     }} finally {{
       jobBusy = false;
     }}
