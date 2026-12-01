@@ -30,12 +30,15 @@ FLAG_PATTERN = re.compile(
     r"(WARNING|NOTE:|SPOTLIGHT BRANDS|TITLE NOT REPORTED|TITLE MISMATCH|ALL FIRST-PARTY|WEAK SOURCING|"
     r"UNRECOGNISED SOURCES|source-quality|attribution:|future-date|DUPLICATE ISSUE|PROMPT ECHO|EMPTY HEADLINE|"
     r"HEADLINE RECOVERED|headline missing|summary-consistency|BELL CHECK|LEADER REFUSED|LEADER UNUSABLE|"
-    r"QUOTA|UNGROUNDED|FAILED|PLAN RESEARCH RESULT|SOURCING:)")
+    r"QUOTA|UNGROUNDED|FAILED|PLAN RESEARCH RESULT|SOURCING:|Parsed:)")
 
 # code: (level, what happened, what to do). level: BLOCK = do not approve as is, REVIEW = look first.
 RULES = {
     "GENERIC_TITLE": ("BLOCK", "The title has no topic (it is just the issue name and month).",
-                      "Press Regenerate once. If it repeats, the run log shows EMPTY HEADLINE: check parser.parse_sections and the HEADLINE rule in gemini.py."),
+                      "FIRST read the first 10 lines of blog/staging/last-raw-output.json (field content). If the model DID write a headline line "
+                      "(with or without the word HEADLINE), the fault is OUR code: fix scripts/parser.py (parse_sections / _clean_headline), run "
+                      "python3 -W ignore scripts/test_headline_recovery.py, then Actions > Replay draft (no quota). Only if the answer has no headline "
+                      "at all, press Regenerate once after 3 am Eastern."),
     "BRAND_CASING": ("BLOCK", "The old lowercase brand 'AI with Robert for Business' is in the draft.",
                      "Regenerate. The brand is BRAND in scripts/utils.py (capital W)."),
     "FEW_DEVELOPMENTS": ("REVIEW", "Fewer than 4 'New in Your AI Subscription' items survived the source filters.",
@@ -87,10 +90,11 @@ def page_findings(page):
         add("GENERIC_TITLE", h1)
     if re.search(r"AI with Robert for Business", page):
         add("BRAND_CASING")
-    n_dev = len(re.findall(r'class="dev-company"', page))
+    # dev-body / spot-body exist for every item; dev-company / spot-org are missing when the model gave no name.
+    n_dev = len(re.findall(r'class="dev-body"', page))
     if n_dev < 4:
         add("FEW_DEVELOPMENTS", f"{n_dev} developments")
-    n_spot = len(re.findall(r'class="spot-org"', page))
+    n_spot = len(re.findall(r'class="spot-body"', page))
     if "spot-list" in page and n_spot < 3:
         add("FEW_SPOTLIGHT", f"{n_spot} spotlight items")
     # Summary lines should not name a company the issue never covers.

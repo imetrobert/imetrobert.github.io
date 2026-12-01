@@ -22,14 +22,14 @@ generation log ("run_flags"), so a chat never needs the Actions log. Code: `scri
 
 | Finding | Meaning | Usual fix |
 |---|---|---|
-| GENERIC_TITLE | Title has no topic (month title only). Log shows EMPTY HEADLINE | Regenerate once; parser recovers a headline written without its header since 2026-12-01 |
+| GENERIC_TITLE | Title has no topic (month title only). Log shows EMPTY HEADLINE | Read the first 10 lines of `blog/staging/last-raw-output.json`. Headline line present = OUR code fault (parser.py; since 2026-12-01 `parse_sections` recovers a headline written without its header): fix, test with `test_headline_recovery.py`, then Actions > Replay draft. No headline in the answer = Regenerate once after 3 am |
 | SUMMARY_MISMATCH | A "Three Lines" bullet names a company with no item below | Regenerate; since 2026-12-01 the renderer removes bullets about dropped stories |
 | FAQ_GARBLED | A number is cut off ("24% m") | Fixed 2026-12-01 in parser.parse_adoption_stats; if it returns, check that regex |
 | FEW_SPOTLIGHT / FEW_DEVELOPMENTS | Too few items survived the source filters | Regenerate (research is cached, about 3 requests) or accept; never loosen source rules |
 | PLAN_NAME_UNCHECKED | A plan name that may not exist (for example "Claude Ultra") | Check the vendor release note; fix by redraft or regenerate |
 | BRAND_CASING, RAW_HEADER, EMOJI, NEGATIVE_BELL, NO_CTA, EMPTY_DESK, NO_QUESTION | Structural or policy problems | See the fix text in the box |
 
-To check any draft or published post by hand: `python3 scripts/audit_issue.py path/to/file.html`.
+Counts of stories come from the rendered page (`dev-body` and `spot-body` blocks), not from header names; the run's own `Parsed: N developments, M spotlight` line is saved in `run_flags`. To check any draft or published post by hand: `python3 scripts/audit_issue.py path/to/file.html`.
 
 **Free-Claude prompt: the check says REVIEW or BLOCK**
 ```

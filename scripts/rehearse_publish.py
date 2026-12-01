@@ -105,7 +105,7 @@ def main(argv):
     record("no old lowercase brand in the index or published post", "AI with Robert for Business" not in idx + read(f"blog/posts/{name}"),
            "blog/index.html or the post still has lowercase 'AI with Robert for Business' (expected for ARCHIVED posts only: see docs)")
     plans = read("blog/ai-plan-changes.html")
-    needs_plans = "New in Your AI Subscription" in page and 'class="dev-company"' in page
+    needs_plans = "New in Your AI Subscription" in page and 'class="dev-body"' in page
     record("pillar page ai-plan-changes.html exists and is filled (when the issue has plan items)",
            (not needs_plans) or len(plans) > 2000,
            "the plans pillar page was not built from this issue's 'New in Your AI Subscription' items: check scripts/pillar_plans.py")
