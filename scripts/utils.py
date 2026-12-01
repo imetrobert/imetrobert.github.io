@@ -195,13 +195,21 @@ def resolve_model_order(cfg=None):
     A pinned model (set on the preview page) goes first if it is proven.
     """
     cfg = cfg or load_model_config()
-    proven = set(DEFAULT_MODEL_ORDER) | set((cfg.get("qualified") or {}).keys())
+    qualified = cfg.get("qualified") or {}
+    # A "standby" model is a proven SECOND POOL, not a better leader: it sits right
+    # after the leader so that when the leader's small free daily quota is spent, the
+    # next request goes to a model with its own quota instead of a weaker fallback.
+    standby = sorted((m for m, v in qualified.items()
+                      if isinstance(v, dict) and v.get("role") == "standby"), key=model_rank_key)
+    proven = (set(DEFAULT_MODEL_ORDER) | set(qualified.keys())) - set(standby)
     ranked = sorted(proven, key=model_rank_key)
     order = []
     pinned = cfg.get("pinned") if cfg.get("mode") == "pinned" else ""
     if pinned and pinned in proven:
         order.append(pinned)
     order += [m for m in ranked if m not in order]
+    if standby:
+        order[1:1] = [m for m in standby if m not in order]
     return order
 
 
@@ -252,6 +260,14 @@ def _model_version(name):
         return float(m.group(1)) if m else 0.0
     except ValueError:
         return 0.0
+
+
+def is_standby_candidate(name):
+    """A Gemini 4 or later full text model: worth testing as a second quota pool.
+    Lite and Pro stay out (Lite did not use search; Pro has tiny free limits)."""
+    low = (name or "").lower()
+    return (is_text_generation_model(low) and version_tuple(low) >= (4, 0)
+            and "lite" not in low and "pro" not in low)
 
 
 def is_text_generation_model(name):
