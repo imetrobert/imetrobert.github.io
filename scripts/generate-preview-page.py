@@ -138,6 +138,34 @@ def _extract_desk_draft(staging_filename: str) -> str:
     return "\n\n".join(paragraphs)
 
 
+def _audit_panel_html(staging_filename):
+    """Small panel above the review layout: verdict of scripts/audit_issue.py for THIS draft.
+
+    Read from blog/staging/issue-audit.json (written by generate-blog.py). Empty string when
+    there is no audit for this file, so older drafts and redrafts never show a stale verdict.
+    """
+    import html as _h, json as _j
+    try:
+        data = _j.load(open("blog/staging/issue-audit.json", encoding="utf-8"))
+    except Exception:
+        return ""
+    if data.get("file") != staging_filename:
+        return ""
+    verdict = data.get("verdict", "OK")
+    colour = {"OK": "#166534", "REVIEW": "#92400e", "BLOCK": "#b91c1c"}.get(verdict, "#92400e")
+    rows = "".join(
+        f'<li><strong>{_h.escape(f["code"])}</strong>: {_h.escape(f["what"])} '
+        f'<em>Fix: {_h.escape(f["fix"])}</em></li>' for f in data.get("findings", []))
+    if not rows:
+        rows = "<li>No problems found by the automatic checks.</li>"
+    return (
+        f'<div style="margin:0.75rem 1rem;padding:0.7rem 0.9rem;border:1px solid {colour};'
+        f'border-left:6px solid {colour};border-radius:8px;background:#fff;font-size:0.9rem;">'
+        f'<strong style="color:{colour};">Automatic issue check: {verdict}</strong>'
+        f'<ul style="margin:0.4rem 0 0 1.1rem;padding:0;">{rows}</ul></div>'
+    )
+
+
 def build_preview_html(staging_filename: str, month_year: str, run_id: str, regenerated: bool = False) -> str:
     repo = os.environ.get("GITHUB_REPOSITORY", "imetrobert/imetrobert.github.io")
 
@@ -244,6 +272,7 @@ def build_preview_html(staging_filename: str, month_year: str, run_id: str, rege
         "The model left this section empty. Whatever you type here is what publishes."
     )
 
+    audit_panel = _audit_panel_html(staging_filename)
     return f"""<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -769,6 +798,7 @@ def build_preview_html(staging_filename: str, month_year: str, run_id: str, rege
   </div>
 </div>
 
+{audit_panel}
 <div class="layout">
 
   <div class="sidebar">

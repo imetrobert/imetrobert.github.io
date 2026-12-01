@@ -59,6 +59,20 @@ def main():
             print(f"WARNING: Could not parse --coverage-month '{args.coverage_month}' "
                   f"(expected format 'Month YYYY', e.g. 'June 2026'). Using current month instead.")
 
+    # Keep every printed line so audit_issue can save the important flags next to the draft.
+    class _Tee:
+        def __init__(self, stream):
+            self.stream, self.lines = stream, []
+        def write(self, text):
+            self.lines.extend(text.splitlines())
+            return self.stream.write(text)
+        def flush(self):
+            return self.stream.flush()
+        def __getattr__(self, name):
+            return getattr(self.stream, name)
+    _tee = _Tee(sys.stdout)
+    sys.stdout = _tee
+
     try:
         result = generate_blog_with_gemini(api_key, args.topic, coverage_date=coverage_date)
         log_model_outline(result["content"])
@@ -113,6 +127,11 @@ def main():
         else:
             print("Staging mode — blog/index.html NOT updated (production unchanged)")
 
+        try:
+            import audit_issue
+            print(audit_issue.render(audit_issue.audit(out_path, run_lines=_tee.lines)))
+        except Exception as _e:  # advice only: never fail a run because the audit failed
+            print(f"  (issue audit could not run: {_e})")
         print("SUCCESS.")
         import runlog
         runlog.ok("monthly" if args.output == "posts" else "regenerate",

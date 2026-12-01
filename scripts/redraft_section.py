@@ -343,6 +343,11 @@ def redraft(path, section, guidance="", month_year=None):
         return False
 
     sim = similarity(new_block_text, old_text)
+    try:   # advice only: refresh the saved issue audit for the redrafted page
+        import audit_issue
+        audit_issue.audit(path)
+    except Exception as _e:
+        print(f"  (issue audit could not run: {_e})")
     runlog.ok(kind, f"'{label}' redrafted by {model} ({len(text.split())} words, "
                     f"{round((1 - sim) * 100)}% different from before).",
               section=section, file=base, model=model, words=len(text.split()))
