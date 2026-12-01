@@ -54,7 +54,7 @@ Photo: the portrait is `profile.jpg` in the repo root (no WebP twin); upload a n
 
 Recipes for the usual homepage edits (phone, bio, awards, styling, images): `docs/common-edits.md` (open it first).
 
-## Something went wrong? Read `docs/DIAGNOSE.md` first
+## Something went wrong? Read `docs/DIAGNOSE.md` first (and `docs/IF-ALL-ELSE-FAILS.md` if stuck)
 Run Actions > **Blog health report** (or `python3 scripts/diagnose.py`) and paste the summary: failures come with a plain
 error code and next step from `blog/staging/run-log.json`. Tests: `python3 -W ignore scripts/test_pipeline.py` and
 `python3 scripts/test_model_scout.py`, `scripts/test_rollback.py`, `scripts/test_linkedin.py` (workflow **Blog tests** runs them on every push to `scripts/` and weekly).

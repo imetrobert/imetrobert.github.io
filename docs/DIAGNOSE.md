@@ -3,6 +3,8 @@
 Written for a chat with a small token budget and NO knowledge of this repo. Do not explore the repo. Do not read the big
 scripts (generate-preview-page.py 112 KB, renderer.py 80 KB, gemini.py 81 KB, parser.py 47 KB, utils.py 49 KB).
 
+If a chat is stuck or the situation is not covered here, read `docs/IF-ALL-ELSE-FAILS.md` (buttons-only recovery for a phone).
+
 ## Step 1: get the report (30 seconds, from a phone)
 GitHub > imetrobert/imetrobert.github.io > Actions > **Blog health report** > Run workflow. Open the finished run, copy the
 summary text. That report holds: the last 8 pipeline events, the most recent failure with a plain explanation and next step,
