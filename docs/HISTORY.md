@@ -31,3 +31,5 @@ Monthly AI briefing at imetrobert.com/blog, branded "AI With Robert for Business
 
 ## Open items (as of 2026-12-01)
 December issue draft staged; he plans one more regenerate to get a third Canadian Spotlight item with a household brand. Unclear whether typed comments reach the regenerate run (check the log). Gemini 4 standby models returned 429 until about 2026-12-15. 15 archived posts and blog/index.html keep the old lowercase brand until regenerated. A two-step issue pipeline (search step then no-search writer) is an idea only.
+
+- 2026-12-01: a Regenerate comment containing an apostrophe or double quote made the run fail in under a second (exit code 2, "unexpected EOF"), because the comment was pasted into the shell command. Workflow inputs (regenerate prompt, redraft guidance) now pass through environment variables. If a run ever fails instantly with a shell syntax error, look for text from a workflow input pasted into a `run:` line.
