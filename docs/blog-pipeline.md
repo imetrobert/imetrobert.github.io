@@ -789,3 +789,5 @@ Why: on 2026-11-30 three regenerates and a monthly run in one Pacific day got `4
 - `usage.json` now records `refused` (model: requests served before Google refused it that day) and failed runs commit it (`scripts/commit_runlog.sh`). The preview page shows a red warning above Regenerate after a refusal, and an amber one at 15+ requests.
 - Google's daily quota resets at midnight Pacific = 3:00 AM Eastern. Test: `python3 scripts/test_quota_guard.py` (runs in Blog tests).
 
+- Optional drafts use a Lite model first (2026-12-01): the LinkedIn draft, promo kit, comment replies and content-gap report make no search calls, so `utils.draft_model_order()` puts `LITE_DRAFT_MODELS` (a separate, larger free pool) ahead of the usual chain, which stays as fallback. The issue, regenerates and redrafts do not change. Drafts may read slightly flatter; you review them before posting.
+- Model Scout runs monthly (the 15th) and only PROBES. The full trial (as costly as an issue) runs only when you press "Test for new models now" (`SCOUT_FULL_TRIAL=1` for manual runs). A scheduled probe that passes is logged but never promoted.

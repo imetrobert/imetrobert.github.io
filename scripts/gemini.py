@@ -224,7 +224,7 @@ def _call_gemini(api_key, prompt, max_output_tokens, temperature=0.55,
                           f"with {_ctx}. That is very unlikely to be rate limiting — a "
                           f"429 on a model you have barely called usually means it has "
                           f"NO free-tier quota on your Cloud project. Being listed by "
-                          f"the API does not mean you can call it. The weekly model scout "
+                          f"the API does not mean you can call it. The monthly model scout "
                           f"re-tests the leader and demotes it; pin another model on "
                           f"the approval page if you do not want to wait for it.")
                 else:

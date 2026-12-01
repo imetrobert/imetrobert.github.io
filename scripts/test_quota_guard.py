@@ -110,6 +110,15 @@ class Cache(unittest.TestCase):
         self.assertEqual(utils.load_plan_research_cache("X", path="/nonexistent/c.json"), "")
 
 
+class Drafts(unittest.TestCase):
+    def test_no_search_drafts_start_on_lite_and_keep_the_usual_chain_as_fallback(self):
+        order = utils.draft_model_order()
+        self.assertTrue(order[0].endswith("flash-lite"))
+        self.assertEqual(order[:3], utils.LITE_DRAFT_MODELS)
+        self.assertIn("gemini-2.5-flash", order)          # still reachable if every Lite is refused
+        self.assertEqual(len(order), len(set(order)))      # no model listed twice
+
+
 class Ledger(unittest.TestCase):
     def test_refusal_is_recorded_once_per_day_with_served_count(self):
         path = os.path.join(tempfile.mkdtemp(), "u.json")

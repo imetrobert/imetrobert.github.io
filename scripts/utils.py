@@ -455,6 +455,19 @@ def save_plan_research_cache(month_year, block, now=None, path=None):
         pass
 
 
+# Drafts that use NO search (LinkedIn post, promo kit, comment replies, content-gap
+# report) go to Lite models first. Lite models have their own, much larger free daily
+# pool (the jobs repo measured ~500/day against ~20/day for a full Flash), so these
+# optional drafts can no longer use up the requests an issue or a regenerate needs.
+# The usual chain stays at the tail, so a draft still works if every Lite is refused.
+LITE_DRAFT_MODELS = ["gemini-3.5-flash-lite", "gemini-3.1-flash-lite", "gemini-2.5-flash-lite"]
+
+
+def draft_model_order(cfg=None):
+    rest = [m for m in resolve_model_order(cfg) if m not in LITE_DRAFT_MODELS]
+    return list(LITE_DRAFT_MODELS) + rest
+
+
 def requests_today(path=None):
     """Requests this pipeline has made in the current quota day."""
     entry = _read_ledger(path).get(quota_day()) or {}

@@ -261,8 +261,14 @@ def _reject(cfg, model, reason, days, now):
     cfg.get("qualified", {}).pop(model, None)
 
 
-def run_scout(api_key, cfg, discovered=None, probe_fn=probe, trial_fn=trial, now=None):
-    """Update cfg in place. Returns True if anything changed."""
+def run_scout(api_key, cfg, discovered=None, probe_fn=probe, trial_fn=trial, now=None, full_trial=None):
+    """Update cfg in place. Returns True if anything changed.
+
+    full_trial=False (the scheduled monthly run) only probes: a tiny request per model.
+    The full trial is a whole issue-sized grounded request, as expensive as a regenerate,
+    so it runs only when YOU press "Test for new models now" (SCOUT_FULL_TRIAL=1)."""
+    if full_trial is None:
+        full_trial = os.getenv("SCOUT_FULL_TRIAL", "1") != "0"
     now = now or now_utc()
     before = (dict(cfg.get("qualified") or {}), dict(cfg.get("rejected") or {}))
     cfg.setdefault("qualified", {})
@@ -286,6 +292,10 @@ def run_scout(api_key, cfg, discovered=None, probe_fn=probe, trial_fn=trial, now
         if not res["ok"]:
             _reject(cfg, model, res["reason"], REJECT_COOLDOWN_DAYS, now)
             _log(cfg, f"{model}: rejected at probe ({res['reason']})")
+            continue
+        if not full_trial:
+            _log(cfg, f"{model}: probe passed. Not promoted: the full trial runs only when you "
+                      f"press 'Test for new models now' (it costs as much as an issue).")
             continue
         _log(cfg, f"{model}: probe passed, running a full trial issue")
         t = trial_fn(api_key, model)

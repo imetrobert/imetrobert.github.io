@@ -75,7 +75,7 @@ Non-negotiables (full reasoning in `docs/blog-pipeline.md`):
   `inject_take.py`; do not rename them.
 - Monthly generation must be search-grounded; no silent ungrounded retry. Only PROVEN models
   may lead: the baseline (`gemini-2.5-flash`, `-flash-lite`, `gemini-2.0-flash`) plus whatever
-  `scripts/model_scout.py` has qualified in `blog/model-config.json` (weekly `model-scout.yml`,
+  `scripts/model_scout.py` has qualified in `blog/model-config.json` (monthly probe in `model-scout.yml`; the full trial runs only on demand,
   or "Test for new models now" on the preview page). Best proven model leads automatically;
   "Pin" on the preview page overrides. Never make an unproven model lead.
 - Rollback + rerun of the latest issue: button on the "nothing pending" page -> `rollback-blog.yml` / `scripts/rollback_post.py`

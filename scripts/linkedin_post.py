@@ -146,10 +146,11 @@ def generate(filename, feedback="", call=None):
     prompt = build_prompt(title, text, link, previous, feedback)
     if call is None:
         from gemini import _call_gemini
+        from utils import draft_model_order
         key = os.environ.get("GEMINI_API_KEY", "")
         if not key:
             raise RuntimeError("GEMINI_API_KEY is not set")
-        call = lambda p: _call_gemini(key, p, 8000, temperature=0.8, use_search=False, min_chars=300, reject_truncated=True)["content"]
+        call = lambda p: _call_gemini(key, p, 8000, temperature=0.8, use_search=False, min_chars=300, reject_truncated=True, models=draft_model_order())["content"]
     raw, post, comment = None, None, None
     last_err = None
     for _ in range(3):                           # two retries on a bad format

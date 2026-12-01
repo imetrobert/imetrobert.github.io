@@ -61,6 +61,12 @@ class Probe(unittest.TestCase):
 
 class Scout(unittest.TestCase):
     def passing_trial(self, k, m): return {"ok": True, "reason": "ok", "checks": {"desk_words": 400}}
+    def test_probe_only_run_never_runs_the_expensive_trial(self):
+        c = cfg()
+        def no_trial(k, m): raise AssertionError("the full trial must not run on a probe-only scout")
+        ms.run_scout("k", c, ["gemini-3.7-flash"], probe_fn=lambda k, m: {"ok": True, "reason": "ok"},
+                     trial_fn=no_trial, now=NOW, full_trial=False)
+        self.assertNotIn("gemini-3.7-flash", c["qualified"])
     def test_qualifies_and_leads(self):
         c = cfg()
         changed = ms.run_scout("k", c, ["gemini-3.7-flash", "gemini-3.5-flash"],

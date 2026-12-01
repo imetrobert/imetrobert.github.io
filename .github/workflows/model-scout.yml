@@ -1,6 +1,7 @@
 name: Model Scout (find the best working free Gemini model)
 
-# Weekly, and on demand from the approval page ("Test for new models now").
+# Monthly (the 15th, away from the end-of-month issue), probe only; the full trial runs
+# only on demand from the approval page ("Test for new models now").
 # Tests newer Gemini models (a tiny search-grounded probe, then one full trial
 # issue graded for completeness) and records the ones that pass in
 # blog/model-config.json. The blog then leads with the best PROVEN model.
@@ -10,7 +11,7 @@ name: Model Scout (find the best working free Gemini model)
 
 on:
   schedule:
-    - cron: '30 12 * * 1'
+    - cron: '30 12 15 * *'
   workflow_dispatch:
 
 permissions:
@@ -45,6 +46,8 @@ jobs:
       - name: Run the model scout
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          # A full trial is an issue-sized request: only when you ask for it.
+          SCOUT_FULL_TRIAL: ${{ github.event_name == 'workflow_dispatch' && '1' || '0' }}
         run: python3 scripts/model_scout.py
 
       - name: Commit the result
