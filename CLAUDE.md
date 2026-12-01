@@ -123,3 +123,5 @@ Read only the section you need (`grep -n '^## ' docs/blog-reference.md`):
 - Editing without Claude Code (plain claude.ai chat, no repo access)
 - Everything else
 - Facts and where to look
+
+Decisions and history (why things are the way they are; read only when asked why or before reversing a decision): `docs/HISTORY.md`.

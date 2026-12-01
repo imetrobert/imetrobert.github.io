@@ -1,0 +1,33 @@
+# History and decisions (for free Claude)
+
+Read this only to learn WHY something is the way it is, or before reversing a decision. The current rules and recipes are in `CLAUDE.md` and `docs/common-edits.md`; always open the real file before editing. Condensed on 2026-12-01 from Robert's working notes. This repo is public, so no personal, financial or account details are kept here. When a significant change is made, add one dated line at the end.
+
+## What this is
+Monthly AI briefing at imetrobert.com/blog, branded "AI With Robert for Business: The Briefing" (capital W since 2026-11-30). Pipeline: Gemini (free tier) -> parser -> renderer -> staged draft -> review page -> Approve publishes. Workflows share the concurrency group `blog-pipeline`.
+
+## Audience and editorial rules he set (do not change without his say-so)
+- From the December 2026 issue (#16, covering November) it is written for owners and small teams of Canadian small businesses (1-20 employees; independent professionals and service firms in Montreal's West End, Greater Montreal and across Canada): what the low-cost AI plans (ChatGPT, Claude, Gemini, Microsoft 365 Copilot) can now do, with use-case teasers (tease, not teach) and one call to action to the Business site's free feasibility check. Principle: write for the business owner, not the AI industry.
+- Friendly, helpful, relatable tone; no repetition of a story across sections; never feature competing AI consulting, training or certification offers; every announcement carries a real Canadian small-business example; prompts-to-workflows gap addressed in From Robert's Desk (general patterns, no client stories). He approved the 2026-11-26 sample as the baseline.
+- Do not report negative stories about Bell Canada (prompt omits them; a BELL CHECK log line flags slips).
+- Section headers and parser are a three-file contract (gemini.py, parser.py, renderer.py): change all three or a section silently vanishes.
+
+## Key decisions and why
+- Grounding: the monthly issue must be built from live Google Search. An ungrounded run on 2026-10-31 wrote the November issue from stale facts, so ungrounded results are rejected, with no silent retry.
+- Models: only PROVEN models may lead (baseline plus those model_scout.py qualified). gemini-3.8-flash once led unproven and failed. Chain is now gemini-2.5-flash then gemini-2.5-flash-lite; 2.0-flash was removed (retired). Lite answers ungrounded, so it can never write the issue; it drafts non-search work.
+- Free quota: per Google project and per model, resets 3:00 AM Eastern; flash 5 RPM / 20 RPD, flash-lite 10 RPM / 20 RPD (refused requests count). One generation uses about 5-9 requests. Quota guard: 429 remembered 240 s, 404 for the process, usage ledger blog/staging/usage.json, plan research cached 72 h, preview-page quota warning. Regenerate after 3 AM ET and not more than twice a day.
+- Plan research (scripts/plan_research.py): one grounded request per vendor, a finding is kept only if grounding shows the vendor's own domain or a listed outlet; official-body items must cite the body. Source links are Google search links built from publication + headline on purpose (never invented or dead).
+- Sign-in gate on review pages (blog/staging/gate.js, app id blog-review). Static site: a staged draft is still reachable by exact address.
+- Rollback (rollback-blog.yml): old URL becomes a noindex redirect stub; rerun uses the issue's own coverage month; refuses unless newest issue, nothing staged, an earlier issue remains.
+- LinkedIn draft, promo kit and reply helper run after approve (continue-on-error); audience is the Business site's owners.
+- IndexNow (key file at repo root must stay published) pings Bing after publish.
+- The approval page must never use location.reload (cache-busting forceRefresh instead).
+
+## Free-Claude tooling (built 2026-12-01; his top priority)
+- scripts/audit_issue.py writes blog/staging/issue-audit.json after each generation or redraft (OK/REVIEW/BLOCK plus fixes); shown on the review page; Approve asks to confirm on BLOCK.
+- Every generation saves the model's raw answer (last-raw-output.json). Workflow "Replay draft" re-renders the draft from it with no Gemini request after a code fix.
+- Workflow "Rehearse publish" dry-runs Approve on a copy (16 checks) and saves blog/staging/rehearsal.json; buttons on the review page and Pipeline health page.
+- docs/DIAGNOSE.md (Steps 1b and 1c, copy-paste prompts) and docs/IF-ALL-ELSE-FAILS.md (buttons-only recovery).
+- Known defects fixed: generic headline when the model omits the HEADLINE header (parser recovers it), summary line about a dropped story, garbled adoption number, CIRA unrecognised. "Claude Ultra" is a real plan (renamed 2026-10-30), do not flag it.
+
+## Open items (as of 2026-12-01)
+December issue draft staged; he plans one more regenerate to get a third Canadian Spotlight item with a household brand. Unclear whether typed comments reach the regenerate run (check the log). Gemini 4 standby models returned 429 until about 2026-12-15. 15 archived posts and blog/index.html keep the old lowercase brand until regenerated. A two-step issue pipeline (search step then no-search writer) is an idea only.
