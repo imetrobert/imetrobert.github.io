@@ -75,10 +75,15 @@ def create_html_blog_post(content, title, excerpt, coverage_date=None, is_draft=
 
     meta_desc = re.sub(r'\s+', ' ', excerpt).strip()
     if len(meta_desc) > 155:
-        truncated = meta_desc[:152]
-        if ' ' in truncated:
-            truncated = truncated[:truncated.rfind(' ')]
-        meta_desc = truncated.rstrip('.,;:- ') + '...'
+        # Prefer ending at the last full sentence (80+ chars) so search snippets do not stop mid-thought.
+        _ends = [m.end() for m in re.finditer(r'[.!?](?=\s|$)', meta_desc[:155]) if m.end() >= 80]
+        if _ends:
+            meta_desc = meta_desc[:_ends[-1]].strip()
+        else:
+            truncated = meta_desc[:152]
+            if ' ' in truncated:
+                truncated = truncated[:truncated.rfind(' ')]
+            meta_desc = truncated.rstrip('.,;:- ') + '...'
 
     # Raw (unescaped) versions go into JSON-LD via json.dumps, which does its
     # own string escaping. HTML-escaped versions go everywhere else — meta
