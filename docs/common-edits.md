@@ -23,6 +23,13 @@ Replace `cover-2027.png`, `profile.jpg` or `blog/og-blog.jpg` in place with the 
 ## 6. Blog wording, voice or sections
 That is a prompt or code change in `scripts/` (`gemini.py` emits, `parser.py` splits, `renderer.py` renders: change all three together), never an edit of a published post. Read "Audience and focus since the December 2026 issue" at the top of `docs/blog-pipeline.md` first. Use `grep -n` on the big scripts; do not read them whole.
 
+## 6b. Regenerate the issue with a comment (the example-rich version that worked)
+On the review page type the comment in the comments box, then tap Regenerate (one run costs about 7 of the 20 free Gemini requests; do it after 3:00 AM Eastern and at most twice a day; check the quota note on Pipeline health first). Quotes and apostrophes are safe since 2026-12-01. The comment that produced the December 2026 issue (relatable examples, 3 Spotlight items) was:
+
+> For every item in Key AI Developments and Canadian Spotlight, add one short, concrete example of a real small Canadian business owner using it, in a job I would recognise: a Montreal accountant, dental office, property manager, plumber, consultant or retail shop with 1 to 20 people. Show the before and after in plain words, for example: instead of re-typing receipts every Friday, she lets the tool do the first pass. The reader should think: that is my Tuesday, I wish I knew how to set that up. Keep it believable and general, with no invented names, numbers or results, and no mention of consultants or training. Canadian Spotlight needs 3 items, each about a brand Canadians know (a bank, telco, grocer or retailer) and what it means for a business my size.
+
+Afterwards: read the issue-check box, tap Rehearse publish, wait for PASS, then Approve. A regenerate overwrites the draft and its saved raw answer, so Replay draft cannot bring the old draft back. Change only the trades or the brands in the comment for a different angle; do not remove the "no invented names, numbers or results" sentence.
+
 ## 7. Never do
 - Hand-edit anything under `blog/posts/`, `blog/index.html`, `sitemap.xml`, `feed.xml`, `llms.txt`.
 - Index `/blog/staging/` (robots Disallow and noindex on every page there).

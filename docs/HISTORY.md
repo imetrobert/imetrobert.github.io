@@ -37,3 +37,4 @@ The December 2026 issue is published (third regenerate; audit OK; Rehearse publi
 
 - 2026-12-01: SEO/AIO check of the December post found the meta description (and og/twitter/JSON-LD copies) ending in a cut-off "This..."; renderer.py now ends the description at the last full sentence (80+ chars) and the live post and latest.html were patched by hand. Same day blog_index.tidy_excerpt() does this for the index card and feed. The page title is long (166 characters) because it is headline + brand suffix; shortening the suffix is a possible later tweak.
 - 2026-12-01: page title tag no longer ends with "| Robert Simon" (renderer.py seo_title; December post and latest.html patched). Older archive posts keep the suffix.
+- 2026-12-01: the regenerate comment that worked is now recipe 6b in docs/common-edits.md.
