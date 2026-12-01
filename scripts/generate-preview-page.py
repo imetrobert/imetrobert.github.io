@@ -1085,6 +1085,10 @@ def build_preview_html(staging_filename: str, month_year: str, run_id: str, rege
       <button class="btn btn-primary" id="approve-btn" style="width:100%;padding:0.875rem;" onclick="triggerApprove()">
         ✅ Approve &amp; Publish
       </button>
+      <button class="btn btn-outline" id="rehearse-btn" style="width:100%;margin-top:0.5rem;" onclick="runRehearsal()">
+        🧪 Rehearse publish (dry run)
+      </button>
+      <div id="rehearsal-status" style="font-size:0.8rem;margin-top:0.4rem;color:#64748b;">Checking the last rehearsal…</div>
     </div>
 
     <div class="sidebar-section sec-discard">
@@ -1700,6 +1704,44 @@ def build_preview_html(staging_filename: str, month_year: str, run_id: str, rege
     t.onclick = function () {{ runScout(t); }};
     box.appendChild(t);
   }}
+
+  // Rehearse publish: runs every Approve step on a copy of the repo and changes nothing.
+  // The workflow saves blog/staging/rehearsal.json, shown here and on the pipeline health page.
+  const REHEARSE_WF = "rehearse-publish.yml";
+
+  async function loadRehearsal() {{
+    const el = document.getElementById("rehearsal-status");
+    if (!el) return;
+    try {{
+      const r = await fetch("rehearsal.json?v=" + Date.now(), {{ cache: "no-store" }});
+      if (!r.ok) {{ el.textContent = "Not rehearsed yet. Tap the button before approving."; return; }}
+      const d = await r.json();
+      if (d.file !== STAGING_FILE) {{ el.textContent = "The last rehearsal was for an older draft. Run it again before approving."; return; }}
+      if (d.result === "PASS") {{
+        el.style.color = "#166534";
+        el.textContent = "Last rehearsal: PASS (" + d.passed + " of " + d.total + " checks). Safe to approve.";
+      }} else {{
+        el.style.color = "#b91c1c";
+        el.textContent = "Last rehearsal: FAIL - " + (d.failed || []).map(function (f) {{ return f.check; }}).join("; ") + ". Open the Pipeline health page.";
+      }}
+    }} catch (e) {{ el.textContent = "Could not read the last rehearsal."; }}
+  }}
+
+  async function runRehearsal() {{
+    const btn = document.getElementById("rehearse-btn");
+    btn.disabled = true;
+    const res = await triggerWorkflow(REHEARSE_WF, {{}});
+    btn.disabled = false;
+    if (!res) return;
+    if (res.status === 204) {{
+      document.getElementById("rehearsal-status").textContent = "Rehearsal started. Reload this page in about a minute to see the result.";
+      showToast("Rehearsal started.", "success");
+    }} else {{
+      const body = await res.json().catch(function () {{ return {{}}; }});
+      showToast(apiErrorMessage(res, body), "error");
+    }}
+  }}
+  loadRehearsal();
 
   async function runScout(btn) {{
     btn.disabled = true;
