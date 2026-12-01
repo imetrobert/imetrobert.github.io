@@ -95,13 +95,12 @@ MODEL_CONFIG_PATH = "blog/model-config.json"
 # measured about 20 a day for full Flash models on a free key. Treat this as "small".
 MODEL_DAILY_LIMITS = {
     "gemini-2.5-flash": 20,
-    "gemini-2.5-flash-lite": 1000,
-    "gemini-2.0-flash": 1500,
+    "gemini-2.5-flash-lite": 20,
 }
 
 # Fallback order when there is no config file. Flash leads because the issue is
 # half judgment now and the lighter models flatten it into restated news.
-DEFAULT_MODEL_ORDER = ["gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-2.0-flash"]
+DEFAULT_MODEL_ORDER = ["gemini-2.5-flash", "gemini-2.5-flash-lite"]
 
 
 def load_model_config(path=None):

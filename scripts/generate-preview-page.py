@@ -1600,7 +1600,7 @@ def build_preview_html(staging_filename: str, month_year: str, run_id: str, rege
   // unproven model; the only manual controls are Pin (force a proven model to
   // lead) and Auto (hand the choice back to the scout).
   const SCOUT_WF = "model-scout.yml";
-  const BASELINE_MODELS = ["gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-2.0-flash"];
+  const BASELINE_MODELS = ["gemini-2.5-flash", "gemini-2.5-flash-lite"];
 
   function provenModels(cfg) {{
     return Object.keys(cfg.qualified || {{}}).concat(BASELINE_MODELS);

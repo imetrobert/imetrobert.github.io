@@ -117,7 +117,7 @@ def main():
     cfg_path = "blog/model-config.json"
     if os.path.exists(cfg_path):
         cfg = json.loads(read(cfg_path))
-        cfg["order"] = ["gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-2.0-flash"]
+        cfg["order"] = ["gemini-2.5-flash", "gemini-2.5-flash-lite"]
         write(cfg_path, json.dumps(cfg, indent=2) + "\n")
         print(f"  model order: {cfg['order']}")
 
