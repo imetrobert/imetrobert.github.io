@@ -115,9 +115,9 @@
   },
   "2026-12-01": {
     "models": {
-      "gemini-2.5-flash": 6
+      "gemini-2.5-flash": 7
     },
-    "requests": 6,
-    "tokens": 591631
+    "requests": 7,
+    "tokens": 663221
   }
 }
