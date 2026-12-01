@@ -459,11 +459,12 @@ def save_plan_research_cache(month_year, block, now=None, path=None):
 
 
 # Drafts that use NO search (LinkedIn post, promo kit, comment replies, content-gap
-# report) go to Lite models first. Lite models have their own, much larger free daily
-# pool (the jobs repo measured ~500/day against ~20/day for a full Flash), so these
-# optional drafts can no longer use up the requests an issue or a regenerate needs.
-# The usual chain stays at the tail, so a draft still works if every Lite is refused.
-LITE_DRAFT_MODELS = ["gemini-3.5-flash-lite", "gemini-3.1-flash-lite", "gemini-2.5-flash-lite"]
+# report) go to Lite first, so they do not spend the full-Flash requests an issue needs.
+# Each model has its OWN daily pool. Measured in AI Studio on 2026-11-30 for the "monthly
+# blog" project: gemini-2.5-flash 20/day (5/min), gemini-2.5-flash-lite 20/day (10/min).
+# The 3.x Lite models are not in this project, so they are not listed: asking for them
+# only wasted a request per process. The usual chain stays at the tail as the fallback.
+LITE_DRAFT_MODELS = ["gemini-2.5-flash-lite"]
 
 
 def draft_model_order(cfg=None):
