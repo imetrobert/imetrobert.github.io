@@ -8,8 +8,8 @@ import parser as P
 
 def page(title="Claude Pro can now work inside Excel files", summary="OpenAI adds an accounting plugin for bookkeepers today",
          faq="30% of firms use AI", brand="AI With Robert for Business", extra="", spot=3, dev=4):
-    devs = "".join('<div class="dev-company">X</div>' for _ in range(dev))
-    spots = "".join('<div class="spot-org">Y</div>' for _ in range(spot))
+    devs = "".join('<div class="dev-body">X</div>' for _ in range(dev))
+    spots = "".join('<div class="spot-body">Y</div>' for _ in range(spot))
     desk = "word " * 120
     return (f"<html><body><h1>{title}</h1><p>{brand}</p>"
             f"<h2>This Month in Three Lines</h2><ul><li>{summary}</li></ul>"
