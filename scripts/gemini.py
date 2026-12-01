@@ -10,7 +10,7 @@ from utils import (BRAND, clean_ai_content, STOCK_VOICE_PHRASES, CANADIAN_HOUSEH
                    record_gemini_request, requests_today, load_model_config,
                    save_model_config, new_models_available,
                    resolve_model_order,
-    mark_model_unavailable, model_unavailable, record_gemini_refusal, QUOTA_RESET_NOTE,
+    mark_model_unavailable, model_unavailable, record_gemini_refusal, model_requests_today, QUOTA_RESET_NOTE,
     load_plan_research_cache, save_plan_research_cache, REFUSAL_MEMORY_SECONDS)
 
 
@@ -216,17 +216,22 @@ def _call_gemini(api_key, prompt, max_output_tokens, temperature=0.55,
                 # on every single request. Left unsaid, the pipeline silently
                 # spends two requests and ~75s of waiting on it every run.
                 if attempt == 0:
-                    _reqs, _ = requests_today()
-                    _lim = load_model_config().get("limits", {}).get(model)
-                    _ctx = (f"{_reqs} request(s) recorded today against a limit of "
-                            f"{_lim}" if _lim else f"{_reqs} request(s) recorded today")
-                    print(f"  LEADER UNUSABLE: {model} returned 429 on both attempts "
-                          f"with {_ctx}. That is very unlikely to be rate limiting — a "
-                          f"429 on a model you have barely called usually means it has "
-                          f"NO free-tier quota on your Cloud project. Being listed by "
-                          f"the API does not mean you can call it. The monthly model scout "
-                          f"re-tests the leader and demotes it; pin another model on "
-                          f"the approval page if you do not want to wait for it.")
+                    _served = model_requests_today(model)
+                    if _served >= 5:
+                        # Several requests went through today and then Google said stop:
+                        # that is the free DAILY cap, which for a full Flash model is small
+                        # (about 13 to 20 on this project), not a misconfigured model.
+                        print(f"  LEADER REFUSED: {model} returned 429 on both attempts after "
+                              f"{_served} request(s) today. Free daily caps on full Flash models "
+                              f"are small (measured about 13 to 20 on this project), so this is "
+                              f"most likely the daily limit, not a fault. {QUOTA_RESET_NOTE}")
+                    else:
+                        print(f"  LEADER UNUSABLE: {model} returned 429 on both attempts with "
+                              f"only {_served} request(s) today. That is not the daily limit: it "
+                              f"usually means the model has NO free-tier quota on your Cloud "
+                              f"project. Being listed by the API does not mean you can call it. "
+                              f"The monthly model scout re-tests the leader; pin another model "
+                              f"on the approval page if you do not want to wait for it.")
                 else:
                     print("  Rate limited. Trying next model after wait.")
                 continue

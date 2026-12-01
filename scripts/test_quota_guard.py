@@ -114,9 +114,22 @@ class Drafts(unittest.TestCase):
     def test_no_search_drafts_start_on_lite_and_keep_the_usual_chain_as_fallback(self):
         order = utils.draft_model_order()
         self.assertTrue(order[0].endswith("flash-lite"))
-        self.assertEqual(order[:3], utils.LITE_DRAFT_MODELS)
+        self.assertEqual(order[:len(utils.LITE_DRAFT_MODELS)], utils.LITE_DRAFT_MODELS)
         self.assertIn("gemini-2.5-flash", order)          # still reachable if every Lite is refused
         self.assertEqual(len(order), len(set(order)))      # no model listed twice
+
+
+class Wording(unittest.TestCase):
+    def test_default_limit_is_small_not_1500(self):
+        self.assertLessEqual(utils.MODEL_DAILY_LIMITS["gemini-2.5-flash"], 50)
+        self.assertLessEqual(utils.load_model_config()["limits"]["gemini-2.5-flash"], 50)
+
+    def test_model_requests_today(self):
+        path = os.path.join(tempfile.mkdtemp(), "u.json")
+        for _ in range(7):
+            utils.record_gemini_request("m", 1, path=path)
+        self.assertEqual(utils.model_requests_today("m", path=path), 7)
+        self.assertEqual(utils.model_requests_today("other", path=path), 0)
 
 
 class Ledger(unittest.TestCase):
