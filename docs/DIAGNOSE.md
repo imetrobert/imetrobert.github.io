@@ -53,7 +53,7 @@ Gemini's free tier allows only about 20 requests a day per model, so first find 
 2. **Replay (no quota).** After fixing parser, renderer, filters or section titles, Actions > **Replay draft** > Run workflow re-renders the staged draft
    from that saved answer. Same stories, new code, zero Gemini requests. Offline: `python3 scripts/replay_raw.py --dry-run` prints the audit without writing.
    Replay cannot fix a bad answer (wrong facts, too few stories): that needs one Regenerate.
-3. **Rehearsal (no quota, changes nothing).** Actions > **Rehearse publish** > Run workflow runs every step of Approve on a temporary copy and prints
+3. **Rehearsal (no quota, changes nothing).** The review page (Approve section, "Rehearse publish (dry run)") and the Pipeline health page have a button; the last result (PASS/FAIL and which check failed) is shown on both and saved in `blog/staging/rehearsal.json`. Or Actions > **Rehearse publish** > Run workflow. It runs every step of Approve on a temporary copy and prints
    PASS or FAIL per step (index, sitemap, RSS, llms.txt, pillar pages, indexable tag). Run it before approving. Offline: `python3 scripts/rehearse_publish.py`.
    Approving a draft the preview page marks BLOCK now asks for confirmation first.
 

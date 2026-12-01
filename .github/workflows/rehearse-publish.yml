@@ -1,14 +1,19 @@
 name: Rehearse publish (dry run of Approve, changes nothing)
 
 # Runs every step of "Approve & Publish" on a temporary COPY of the repo, with no Gemini key, and reports PASS/FAIL per
-# step in the run summary. Run it before approving an issue, or after any change to the publish scripts.
-# It never commits. See scripts/rehearse_publish.py and docs/DIAGNOSE.md "Rehearsal".
+# step in the run summary. It also saves blog/staging/rehearsal.json (the last result), which the review page and the
+# pipeline health page show. It never changes the draft or any published file.
+# Buttons: review page (Approve section) and Pipeline health page. See scripts/rehearse_publish.py and docs/DIAGNOSE.md "Rehearsal".
 
 on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
+
+concurrency:
+  group: blog-pipeline
+  cancel-in-progress: false
 
 jobs:
   rehearse:
@@ -16,6 +21,9 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          fetch-depth: 0
       - name: Set up Python
         uses: actions/setup-python@v7
         with:
@@ -28,5 +36,15 @@ jobs:
       - name: Rehearse the publish of the staged draft
         run: |
           set -o pipefail
-          python3 -W ignore scripts/rehearse_publish.py | tee rehearsal.txt
+          python3 -W ignore scripts/rehearse_publish.py --save | tee rehearsal.txt
           { echo '## Rehearsal of Approve & Publish'; echo '```'; cat rehearsal.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+      - name: Save the result (even when a check failed)
+        if: always()
+        run: |
+          [ -f blog/staging/rehearsal.json ] || exit 0
+          git config --local user.email "action@github.com"
+          git config --local user.name "Blog Rehearsal"
+          git add blog/staging/rehearsal.json
+          if git diff --staged --quiet; then exit 0; fi
+          git commit -m "Rehearsal result: $(date +%Y-%m-%d)"
+          bash scripts/git_push_retry.sh || echo "result push failed (not fatal)"

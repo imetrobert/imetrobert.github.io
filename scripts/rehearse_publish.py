@@ -9,6 +9,7 @@ costs no Gemini requests, and changes nothing in the real repo.
 
     python3 scripts/rehearse_publish.py                 # newest staged draft
     python3 scripts/rehearse_publish.py path/to/draft   # any staged-format html
+    python3 scripts/rehearse_publish.py --save          # also write blog/staging/rehearsal.json (used by the workflow)
 
 Prints PASS/FAIL per step and per check, then a one-line verdict. Exit code 1 when something failed.
 The 'Rehearse publish' workflow runs it and shows the result in the run summary.
@@ -39,6 +40,8 @@ def run(cmd, cwd, env=None, shell=False):
 
 
 def main(argv):
+    save = "--save" in argv
+    argv = [a for a in argv if a != "--save"]
     draft = argv[1] if len(argv) > 1 else newest_staged()
     if not draft or not os.path.exists(draft):
         print("REHEARSAL: nothing staged to rehearse.")
@@ -113,6 +116,14 @@ def main(argv):
 
     shutil.rmtree(tmp, ignore_errors=True)
     failed = [r for r in results if not r[1]]
+    if save:   # read by the health page and the review page (blog/staging/rehearsal.json)
+        import json
+        from datetime import datetime, timezone
+        with open(os.path.join(ROOT, "blog", "staging", "rehearsal.json"), "w", encoding="utf-8") as f:
+            json.dump({"at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "file": name,
+                       "result": "FAIL" if failed else "PASS", "passed": len(results) - len(failed), "total": len(results),
+                       "failed": [{"check": r[0], "detail": r[2][:300]} for r in failed]}, f, indent=1)
+            f.write("\n")
     print(f"REHEARSAL RESULT: {'PASS' if not failed else 'FAIL'} ({len(results) - len(failed)} of {len(results)} checks passed)")
     if failed:
         print("  Failed: " + "; ".join(r[0] for r in failed))

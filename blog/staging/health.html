@@ -41,6 +41,8 @@
       <button id="b-health" onclick="run('blog-health.yml','Health report')">Run health report</button>
       <button id="b-tests" class="sec" onclick="run('blog-tests.yml','Tests')">Run tests</button>
       <button id="b-scout" class="sec" onclick="run('model-scout.yml','Model scout')">Test for new models</button>
+      <button id="b-rehearse" onclick="run('rehearse-publish.yml','Rehearse publish')">Rehearse publish (dry run)</button>
+      <button id="b-replay" class="sec" onclick="run('replay-draft.yml','Replay draft')">Replay draft (no quota)</button>
     </div>
     <div id="msg" class="muted"></div>
     <div class="row" style="margin:0.6rem 0 0">
@@ -49,6 +51,9 @@
     </div>
     <p class="muted" style="margin:0.4rem 0 0">Uses the GitHub token saved in this browser (the same one the review page uses). The health report appears under Actions; open the run and copy its summary into any chat to investigate with very few tokens.</p>
   </div>
+
+  <h2>Last rehearsal of Approve &amp; Publish</h2>
+  <div id="rehearsal" class="card muted">Loading...</div>
 
   <h2>Latest run of each workflow</h2>
   <div id="wf" class="card muted">Loading...</div>
@@ -66,7 +71,7 @@
 <script>
 const REPO = "imetrobert/imetrobert.github.io", API = "https://api.github.com";
 const WFS = [["monthly-blog.yml","Monthly generation"],["redraft-section.yml","Section redraft"],["regenerate-blog.yml","Regenerate issue"],
-  ["approve-blog.yml","Approve / publish"],["discard-blog.yml","Discard"],["rollback-blog.yml","Roll back issue"],["linkedin-post.yml","LinkedIn draft"],["promo-kit.yml","Promo kit"],["reply-helper.yml","Reply helper"],["model-scout.yml","Model scout"],["blog-tests.yml","Blog tests"],["blog-health.yml","Health report"]];
+  ["approve-blog.yml","Approve / publish"],["discard-blog.yml","Discard"],["rollback-blog.yml","Roll back issue"],["linkedin-post.yml","LinkedIn draft"],["promo-kit.yml","Promo kit"],["reply-helper.yml","Reply helper"],["model-scout.yml","Model scout"],["blog-tests.yml","Blog tests"],["blog-health.yml","Health report"],["rehearse-publish.yml","Rehearse publish"],["replay-draft.yml","Replay draft"]];
 const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const when = iso => iso ? new Date(iso).toLocaleString("en-CA", {month:"short", day:"numeric", hour:"2-digit", minute:"2-digit"}) : "";
 
@@ -135,6 +140,18 @@ async function run(wf, label) {
   } catch (e) { msg.textContent = "Could not reach GitHub. Check your connection."; }
   btn.disabled = false; setTimeout(loadWorkflows, 5000);
 }
-loadLog(); loadWorkflows();
+async function loadRehearsal() {
+  const el = document.getElementById("rehearsal");
+  try {
+    const r = await fetch("/blog/staging/rehearsal.json?v=" + Date.now(), {cache: "no-store"});
+    if (!r.ok) { el.textContent = "No rehearsal yet. Tap Rehearse publish (dry run) above; it checks every step of Approve on a copy and changes nothing."; return; }
+    const d = await r.json(), ok = d.result === "PASS";
+    el.className = "card";
+    el.innerHTML = '<strong style="color:' + (ok ? "#166534" : "#b91c1c") + '">' + esc(d.result) + "</strong> - " + d.passed + " of " + d.total + " checks, " + esc(when(d.at)) +
+      '<div class="muted">Draft: ' + esc(d.file) + "</div>" +
+      (d.failed || []).map(f => '<div style="color:#b91c1c;margin-top:0.3rem">FAILED: ' + esc(f.check) + "<br><span class='muted'>" + esc(f.detail) + "</span></div>").join("");
+  } catch (e) { el.textContent = "Could not load the last rehearsal."; }
+}
+loadLog(); loadWorkflows(); loadRehearsal();
 </script>
 </body></html>
