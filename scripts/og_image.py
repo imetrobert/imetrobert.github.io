@@ -72,7 +72,7 @@ def _decor(img):
     img.alpha_composite(layer)
 
 
-def build_og_image(out_path, issue_label, headline="AI with Robert",
+def build_og_image(out_path, issue_label, headline="AI With Robert",
                    subhead="for Business"):
     """Render the card in the Business site's share-card style: pale blue ground, the Business logo
     on the left, navy and gold text on the right. `issue_label` fills the badge, e.g. 'AUGUST 2026'."""

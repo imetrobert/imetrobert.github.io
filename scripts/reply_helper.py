@@ -18,7 +18,7 @@ OUT = "blog/staging/reply.json"
 
 
 def build_prompt(comment, context):
-    return f"""You draft LinkedIn replies for Robert Simon, an independent AI consultant in Montreal (AI with Robert for Business). Someone commented on his post. Write THREE different reply options in his voice: warm, direct, practical, one to three short sentences each, under 400 characters. Option 1 is brief and gracious. Option 2 adds one useful point or example drawn from the issue below. Option 3 ends with a short question that keeps the conversation going. Plain text, no emoji, no hashtags, no links. Never sell or mention his services or prices. Never claim clients, data or results of his own. If the comment is a disagreement, acknowledge the point honestly instead of being defensive. If it is spam or abusive, reply with exactly NO REPLY on each option.
+    return f"""You draft LinkedIn replies for Robert Simon, an independent AI consultant in Montreal (AI With Robert for Business). Someone commented on his post. Write THREE different reply options in his voice: warm, direct, practical, one to three short sentences each, under 400 characters. Option 1 is brief and gracious. Option 2 adds one useful point or example drawn from the issue below. Option 3 ends with a short question that keeps the conversation going. Plain text, no emoji, no hashtags, no links. Never sell or mention his services or prices. Never claim clients, data or results of his own. If the comment is a disagreement, acknowledge the point honestly instead of being defensive. If it is spam or abusive, reply with exactly NO REPLY on each option.
 
 THE COMMENT:
 {comment}
