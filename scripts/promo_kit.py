@@ -83,10 +83,11 @@ def feas_link_fr(camp):
 
 def _call_model(prompt):
     from gemini import _call_gemini
+    from utils import draft_model_order
     key = os.environ.get("GEMINI_API_KEY", "")
     if not key:
         raise RuntimeError("GEMINI_API_KEY is not set")
-    return _call_gemini(key, prompt, 8000, temperature=0.8, use_search=False, min_chars=300, reject_truncated=True)["content"]
+    return _call_gemini(key, prompt, 8000, temperature=0.8, use_search=False, min_chars=300, reject_truncated=True, models=draft_model_order())["content"]
 
 
 def _clean_post(text, lo, hi, what):

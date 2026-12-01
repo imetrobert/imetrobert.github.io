@@ -62,6 +62,13 @@ def main():
     try:
         result = generate_blog_with_gemini(api_key, args.topic, coverage_date=coverage_date)
         log_model_outline(result["content"])
+        from utils import negative_bell_sentences
+        _bell = negative_bell_sentences(result["content"])
+        if _bell:
+            print("  BELL CHECK: the issue still mentions Bell next to a negative word. Policy is no "
+                  "negative Bell stories. Review before approving; these sentences:")
+            for _s in _bell:
+                print(f"    - {_s}")
         labels = get_issue_labels(coverage_date)
         title, excerpt = extract_title_and_excerpt(
             result["content"], labels["issue_month_year"], labels["coverage_month_name"]

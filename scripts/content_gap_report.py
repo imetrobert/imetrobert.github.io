@@ -87,7 +87,8 @@ def main():
         print("GEMINI_API_KEY is not set")
         return 1
     from gemini import _call_gemini
-    d = generate(lambda p: _call_gemini(key, p, 8000, temperature=0.6, use_search=False, min_chars=100, reject_truncated=True)["content"])
+    from utils import draft_model_order
+    d = generate(lambda p: _call_gemini(key, p, 8000, temperature=0.6, use_search=False, min_chars=100, reject_truncated=True, models=draft_model_order())["content"])
     log = {"suggestions": []}
     if os.path.exists(OUT):
         try:

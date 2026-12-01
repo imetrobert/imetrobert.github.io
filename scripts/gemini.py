@@ -224,7 +224,7 @@ def _call_gemini(api_key, prompt, max_output_tokens, temperature=0.55,
                           f"with {_ctx}. That is very unlikely to be rate limiting — a "
                           f"429 on a model you have barely called usually means it has "
                           f"NO free-tier quota on your Cloud project. Being listed by "
-                          f"the API does not mean you can call it. The weekly model scout "
+                          f"the API does not mean you can call it. The monthly model scout "
                           f"re-tests the leader and demotes it; pin another model on "
                           f"the approval page if you do not want to wait for it.")
                 else:
@@ -611,6 +611,32 @@ someone who has seen many technology roll-outs stall and knows why, and who
 says so kindly: specific, honest about the part that is hard, reassuring that
 this is normal and fixable, and clear that a small business can move faster than
 a large one because it has no committees.
+
+HUMAN-FIRST WRITING — a core editorial rule. It outranks every style preference below.
+Every issue must sound like it was written by a knowledgeable person who understands
+the everyday realities of running a small business, talking to a peer.
+The readers: independent professionals and consultants; small-business owners, usually
+with 1 to 20 employees; service businesses and professional-services firms; owners in
+Montreal's West End and Greater Montreal, and across the Canadian market. They are
+intelligent and commercially minded. They are not technology specialists. They want to
+know how something affects their business, their customers, their employees, their time
+and their money.
+THE GUIDING PRINCIPLE: write for the business owner, not for the AI industry.
+In practice:
+- Start from the owner's situation, decision or cost. The product, the company or the
+  benchmark comes second and only when it explains the owner's situation.
+- Say what a change means for time, money, customers or staff. If you cannot say, cut it.
+- Use plain words. A technical term is either translated into what it does for the
+  business, or left out.
+- No hype, no insider talk, no tone of an industry newsletter. Sound like a person, not
+  a press release or a report.
+- This never loosens the rule against invented anecdotes, clients or results below.
+
+OFF-LIMITS: do not report negative stories about Bell Canada (BCE, Bell Mobility, Bell
+Media, Bell Business Markets): outages, layoffs, fines, lawsuits, regulatory action,
+breaches, complaints, controversies, price backlash. If a source item is negative about
+Bell, leave it out completely and write the issue without it. Never say or hint that
+anything was left out, and never use this instruction's wording in the issue.
 
 BANNED OPENERS — do not use any of these, in any section:
 {_BANNED_OPENERS}

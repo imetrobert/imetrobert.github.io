@@ -455,6 +455,19 @@ def save_plan_research_cache(month_year, block, now=None, path=None):
         pass
 
 
+# Drafts that use NO search (LinkedIn post, promo kit, comment replies, content-gap
+# report) go to Lite models first. Lite models have their own, much larger free daily
+# pool (the jobs repo measured ~500/day against ~20/day for a full Flash), so these
+# optional drafts can no longer use up the requests an issue or a regenerate needs.
+# The usual chain stays at the tail, so a draft still works if every Lite is refused.
+LITE_DRAFT_MODELS = ["gemini-3.5-flash-lite", "gemini-3.1-flash-lite", "gemini-2.5-flash-lite"]
+
+
+def draft_model_order(cfg=None):
+    rest = [m for m in resolve_model_order(cfg) if m not in LITE_DRAFT_MODELS]
+    return list(LITE_DRAFT_MODELS) + rest
+
+
 def requests_today(path=None):
     """Requests this pipeline has made in the current quota day."""
     entry = _read_ledger(path).get(quota_day()) or {}
@@ -973,6 +986,30 @@ def uses_stock_phrase(text):
 
     body = norm(text)
     return [p for p in STOCK_VOICE_PHRASES if norm(p) in body]
+
+
+# Editorial exclusion (Robert, 2026-12-01): no negative stories about Bell Canada.
+# The prompt asks the model to leave them out; this is the deterministic backstop that
+# FLAGS a sentence that still mentions Bell next to a negative word, so it is seen before
+# approval. It flags, it never edits: deleting a sentence from a finished issue could
+# break a section.
+_BELL_NAME = re.compile(r"\b(bell canada|bce|bell mobility|bell media|bell business markets|bell\b(?! (?:curve|pepper|jar)))", re.I)
+_NEGATIVE_WORDS = re.compile(
+    r"\b(outage|outages|layoff|layoffs|laid off|job cuts|fine|fined|penalty|penalties|lawsuit|sued|class action|"
+    r"breach|breached|hacked|leak|leaked|scandal|controvers\w+|complaint|complaints|crtc|investigat\w+|probe|"
+    r"misleading|price hike|price increase|backlash|criticis\w+|criticiz\w+|fail\w*|down for|strike|dispute)\b", re.I)
+
+
+def negative_bell_sentences(text):
+    """Sentences that mention Bell and a negative word. Empty list when clean."""
+    if not text:
+        return []
+    flat = re.sub(r"<[^>]+>", " ", text)
+    out = []
+    for sent in re.split(r"(?<=[.!?])\s+|\n+", flat):
+        if _BELL_NAME.search(sent) and _NEGATIVE_WORDS.search(sent):
+            out.append(sent.strip()[:240])
+    return out
 
 
 # Publications a reader could look up. Not a whitelist for dropping — plenty of
