@@ -16,6 +16,21 @@ from utils import BRAND, BRAND_SHORT, BRAND_TAGLINE, AUTHOR, publisher_jsonld, f
 SITE = "https://www.imetrobert.com"
 
 
+
+def tidy_excerpt(text, limit=200):
+    """Shorten to about `limit` characters without stopping mid-sentence: end at the last full
+    sentence if one fits (and is at least 80 characters), else at a word with an ellipsis."""
+    text = (text or "").strip()
+    if len(text) <= limit:
+        return text
+    cut = text[:limit]
+    ends = [m.end() for m in re.finditer(r'[.!?](?=\s|$)', cut)]
+    ends = [e for e in ends if e >= 80]
+    if ends:
+        return cut[:ends[-1]].strip()
+    return cut.rsplit(" ", 1)[0].rstrip(",;:- ") + "\u2026"
+
+
 def _permalink(post):
     """The dated URL for an issue — never latest.html.
 
@@ -113,13 +128,13 @@ def extract_post_info(html_file):
     excerpt = None
     intro = soup.find("p", class_="intro-lead") or soup.find("div", class_="intro-text")
     if intro:
-        excerpt = re.sub(r'\s+', ' ', intro.get_text()).strip()[:200]
+        excerpt = tidy_excerpt(re.sub(r'\s+', ' ', intro.get_text()).strip())
     if not excerpt:
         article = soup.find("div", class_="article-content")
         if article:
             p = article.find("p")
             if p:
-                excerpt = re.sub(r'\s+', ' ', p.get_text()).strip()[:200]
+                excerpt = tidy_excerpt(re.sub(r'\s+', ' ', p.get_text()).strip())
     if not excerpt:
         excerpt = "Read the latest AI insights for Canadian business leaders."
 

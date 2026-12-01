@@ -1,14 +1,7 @@
 {
-  "at": "2026-12-01T14:06:57Z",
-  "file": "2026-12-01-chatgpts-new-accounting-plugin-can-reconcile-transactions-what-it.html",
+  "at": "2026-12-01T14:47:06Z",
+  "file": "issue.html",
   "verdict": "OK",
   "findings": [],
-  "run_flags": [
-    "  QUOTA: 8 request(s) today from this pipeline (733,934 tokens). Daily requests are the free-tier limit repeated testing actually hits. Other apps using this API key draw on the same quota and are not counted here.",
-    "  Parsed: 6 developments, 3 spotlight, 3 actions, 5 stats, 3 summary points, 3 predictions, question=yes",
-    "  SPOTLIGHT BRANDS: 1 of 3 Canadian items name a household brand (Shopify); those run first.",
-    "  SOURCING: 6 developments \u2014 0 independent, 6 first-party, 0 unverified.",
-    "  ALL FIRST-PARTY: every development rests on the subject's own announcement. For company news that is the authoritative source, not a defect \u2014 but nothing this month was independently reported, so anything a company would have reason to spin is uncorroborated. Worth a read before publishing.",
-    "  UNRECOGNISED SOURCES (1): RBC. Not a known outlet, not the subject's own newsroom, not a government body. Verify each is a real publication before publishing."
-  ]
+  "run_flags": []
 }
