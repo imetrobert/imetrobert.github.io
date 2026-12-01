@@ -1,24 +1,13 @@
 {
-  "at": "2026-12-01T13:34:32Z",
-  "file": "2026-12-01-chatgpts-new-accounting-plugin-can-reconcile-transactions-and-draft.html",
-  "verdict": "REVIEW",
-  "findings": [
-    {
-      "code": "FEW_SPOTLIGHT",
-      "level": "REVIEW",
-      "what": "Fewer than 3 Canadian Spotlight items.",
-      "fix": "Regenerate with a comment such as: add one household-name Canadian business example.",
-      "detail": "2 spotlight items"
-    }
-  ],
+  "at": "2026-12-01T14:06:57Z",
+  "file": "2026-12-01-chatgpts-new-accounting-plugin-can-reconcile-transactions-what-it.html",
+  "verdict": "OK",
+  "findings": [],
   "run_flags": [
-    "  QUOTA: 7 request(s) today from this pipeline (663,221 tokens). Daily requests are the free-tier limit repeated testing actually hits. Other apps using this API key draw on the same quota and are not counted here.",
-    "  source-quality: dropping 'Shopify' \u2014 cited to 'Common Thread Collective', which is not a publication (a self-publishing platform, a bare domain, or somebody's byline).",
-    "  summary-consistency: removing summary line about dropped story 'Shopify': Shopify's latest AI updates offer merchants new ways to manage their stores and",
-    "  Parsed: 5 developments, 2 spotlight, 3 actions, 5 stats, 2 summary points, 3 predictions, question=yes",
-    "  NOTE: only 2 Canadian Spotlight items; the issue asks for 3.",
-    "  SPOTLIGHT BRANDS: none of the 2 Canadian items names a household brand \u2014 0 of 2 are government items. That is the shape this section is meant to avoid: a reader recognises their bank, telecom or retailer, not a funding program. Worth a regenerate.",
-    "  SOURCING: 5 developments \u2014 0 independent, 5 first-party, 0 unverified.",
+    "  QUOTA: 8 request(s) today from this pipeline (733,934 tokens). Daily requests are the free-tier limit repeated testing actually hits. Other apps using this API key draw on the same quota and are not counted here.",
+    "  Parsed: 6 developments, 3 spotlight, 3 actions, 5 stats, 3 summary points, 3 predictions, question=yes",
+    "  SPOTLIGHT BRANDS: 1 of 3 Canadian items name a household brand (Shopify); those run first.",
+    "  SOURCING: 6 developments \u2014 0 independent, 6 first-party, 0 unverified.",
     "  ALL FIRST-PARTY: every development rests on the subject's own announcement. For company news that is the authoritative source, not a defect \u2014 but nothing this month was independently reported, so anything a company would have reason to spin is uncorroborated. Worth a read before publishing.",
     "  UNRECOGNISED SOURCES (1): RBC. Not a known outlet, not the subject's own newsroom, not a government body. Verify each is a real publication before publishing."
   ]
