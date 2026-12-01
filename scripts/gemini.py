@@ -101,7 +101,7 @@ def generate_blog_with_gemini(api_key, topic=None, coverage_date=None):
 # Fallback only. The live order comes from blog/model-config.json via
 # load_model_config(), so adopting a newly launched model is a preview-page
 # decision rather than a code edit. See utils.MODEL_CONFIG_PATH.
-MODELS_TO_TRY = ["gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-2.0-flash"]
+MODELS_TO_TRY = ["gemini-2.5-flash", "gemini-2.5-flash-lite"]
 
 # Busy, not broken. These buy the same model a second attempt before the run
 # settles for a weaker one — see the retry loop in _call_gemini.

@@ -115,7 +115,7 @@ class Scout(unittest.TestCase):
                                trial_fn=self.passing_trial, now=NOW)
         self.assertTrue(changed)
         self.assertEqual(utils.resolve_model_order(c)[0], "gemini-3.7-flash")
-        self.assertEqual(c["order"][-1], "gemini-2.0-flash")       # baseline stays as the safety net
+        self.assertEqual(c["order"][-1], "gemini-2.5-flash-lite")  # baseline stays as the safety net
         self.assertNotIn("gemini-3.5-flash", c["qualified"])         # older than the winner: not tested after it
         self.assertEqual(c["available"], [])
     def test_probe_failure_rejects_and_next_candidate_tried(self):
