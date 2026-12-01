@@ -1639,7 +1639,7 @@ def build_preview_html(staging_filename: str, month_year: str, run_id: str, rege
     }}
     const q = cfg.qualified || {{}};
     Object.keys(q).forEach(function (m) {{
-      scoutLine(box, "Proven: " + m + " (verified " + String(q[m].verified || q[m].at || "").slice(0, 10) + ")", "#86efac");
+      scoutLine(box, "Proven" + (q[m].role === "standby" ? " (second pool)" : "") + ": " + m + " (verified " + String(q[m].verified || q[m].at || "").slice(0, 10) + ")", "#86efac");
     }});
     const rej = cfg.rejected || {{}};
     Object.keys(rej).slice(-3).forEach(function (m) {{

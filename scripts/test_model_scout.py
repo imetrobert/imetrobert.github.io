@@ -59,6 +59,47 @@ class Probe(unittest.TestCase):
         def boom(*a, **k): raise OSError("x")
         self.assertFalse(ms.probe("k", "m", post=boom, sleep=lambda s: None)["ok"])
 
+class Standby(unittest.TestCase):
+    ok = staticmethod(lambda k, m: {"ok": True, "reason": "ok"})
+    trial = staticmethod(lambda k, m: {"ok": True, "reason": "ok", "checks": {"desk_words": 400}})
+
+    def test_picks_gemini_4_only_and_respects_dismissed_and_cooldown(self):
+        found = ["gemini-4-hydrogen", "gemini-4-neon", "gemini-4-argon", "gemini-3.8-flash", "gemini-4-pro", "gemini-4-flash-lite"]
+        c = cfg(dismissed=["gemini-4-argon"])
+        got = ms.pick_standby_candidates(found, c, NOW)
+        self.assertEqual(sorted(got), ["gemini-4-hydrogen", "gemini-4-neon"])
+        rej = {"gemini-4-neon": {"retry_after": (NOW + timedelta(days=3)).strftime("%Y-%m-%dT%H:%M:%SZ")}}
+        self.assertEqual(ms.pick_standby_candidates(found, cfg(dismissed=["gemini-4-argon"], rejected=rej), NOW), ["gemini-4-hydrogen"])
+
+    def test_full_trial_makes_it_standby_right_after_the_leader_never_the_leader(self):
+        c = cfg()
+        ms.run_scout("k", c, ["gemini-4-hydrogen"], probe_fn=self.ok, trial_fn=self.trial, now=NOW, full_trial=True)
+        self.assertEqual(c["qualified"]["gemini-4-hydrogen"]["role"], "standby")
+        order = utils.resolve_model_order(c)
+        self.assertEqual(order[0], "gemini-2.5-flash")
+        self.assertEqual(order[1], "gemini-4-hydrogen")
+        self.assertIn("gemini-2.5-flash-lite", order)
+
+    def test_probe_only_never_adds_it(self):
+        c = cfg()
+        def no_trial(k, m): raise AssertionError("no trial on a probe-only run")
+        ms.run_scout("k", c, ["gemini-4-hydrogen"], probe_fn=self.ok, trial_fn=no_trial, now=NOW, full_trial=False)
+        self.assertNotIn("gemini-4-hydrogen", c["qualified"])
+
+    def test_failed_probe_is_rejected_with_a_cooldown(self):
+        c = cfg()
+        ms.run_scout("k", c, ["gemini-4-neon"], probe_fn=lambda k, m: {"ok": False, "reason": "429: no free-tier quota"},
+                     trial_fn=self.trial, now=NOW, full_trial=True)
+        self.assertIn("gemini-4-neon", c["rejected"])
+        self.assertNotIn("gemini-4-neon", c["qualified"])
+
+    def test_standby_is_demoted_when_it_stops_working(self):
+        c = cfg()
+        ms.run_scout("k", c, ["gemini-4-hydrogen"], probe_fn=self.ok, trial_fn=self.trial, now=NOW, full_trial=True)
+        ms.run_scout("k", c, [], probe_fn=lambda k, m: {"ok": False, "reason": "404"}, trial_fn=self.trial, now=NOW, full_trial=False)
+        self.assertNotIn("gemini-4-hydrogen", utils.resolve_model_order(c))
+
+
 class Scout(unittest.TestCase):
     def passing_trial(self, k, m): return {"ok": True, "reason": "ok", "checks": {"desk_words": 400}}
     def test_probe_only_run_never_runs_the_expensive_trial(self):

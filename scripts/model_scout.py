@@ -37,7 +37,7 @@ import requests
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(os.getcwd(), "scripts"))
 
-from utils import (DEFAULT_MODEL_ORDER, discover_models, is_text_generation_model,
+from utils import (is_standby_candidate, DEFAULT_MODEL_ORDER, discover_models, is_text_generation_model,
                    load_model_config, model_rank_key, record_gemini_request,
                    resolve_model_order, save_model_config, version_tuple)
 
@@ -46,6 +46,7 @@ _BASE = "https://generativelanguage.googleapis.com/v1beta/models"
 REJECT_COOLDOWN_DAYS = 14      # probe failures: quota/availability changes
 QUALITY_COOLDOWN_DAYS = 30     # wrote a poor issue: models change slowly
 MAX_CANDIDATES_PER_RUN = 2
+MAX_STANDBY_PER_RUN = 2        # second-pool candidates probed per run: each probe is a request
 MIN_LEADER_RPD = 200           # known free-tier daily limit below this: never lead
 LOG_KEEP = 12
 
@@ -108,6 +109,25 @@ def pick_candidates(discovered, cfg, now=None):
             continue
         out.append(name)
     return sorted(out, key=model_rank_key)[:MAX_CANDIDATES_PER_RUN]
+
+
+def pick_standby_candidates(discovered, cfg, now=None):
+    """Gemini 4+ models worth testing as a SECOND quota pool (see utils.is_standby_candidate).
+    Skips what is already qualified, hidden on the preview page, or rejected recently."""
+    now = now or now_utc()
+    qualified = set((cfg.get("qualified") or {}).keys())
+    rejected = cfg.get("rejected") or {}
+    out = []
+    for name in discovered:
+        if not is_standby_candidate(name) or name in qualified or name in DEFAULT_MODEL_ORDER:
+            continue
+        if name in (cfg.get("dismissed") or []):
+            continue
+        retry_after = parse_iso((rejected.get(name) or {}).get("retry_after", ""))
+        if retry_after and now < retry_after:
+            continue
+        out.append(name)
+    return sorted(out, key=model_rank_key)[:MAX_STANDBY_PER_RUN]
 
 
 # --------------------------------------------------------------------------
@@ -308,10 +328,35 @@ def run_scout(api_key, cfg, discovered=None, probe_fn=probe, trial_fn=trial, now
         _log(cfg, f"{model}: QUALIFIED {t['checks']}")
         break
 
+    # 2b. Second pool: a Gemini 4+ model that passes becomes STANDBY, placed right after the
+    #     leader (utils.resolve_model_order), so when the leader's small daily quota is spent
+    #     the next request goes to a model with its own quota. Same bar as a leader: a grounded
+    #     probe, then (manual runs only) a full trial issue.
+    for model in pick_standby_candidates(discovered, cfg, now):
+        res = probe_fn(api_key, model)
+        if not res["ok"]:
+            _reject(cfg, model, res["reason"], REJECT_COOLDOWN_DAYS, now)
+            _log(cfg, f"{model}: standby candidate rejected at probe ({res['reason']})")
+            continue
+        if not full_trial:
+            _log(cfg, f"{model}: standby probe passed. Not added: the full trial runs only when you "
+                      f"press 'Test for new models now'.")
+            continue
+        _log(cfg, f"{model}: standby probe passed, running a full trial issue")
+        t = trial_fn(api_key, model)
+        if not t["ok"]:
+            _reject(cfg, model, t["reason"], QUALITY_COOLDOWN_DAYS, now)
+            _log(cfg, f"{model}: standby rejected after trial ({t['reason']})")
+            continue
+        cfg["qualified"][model] = {"at": iso(now), "verified": iso(now), "checks": t["checks"],
+                                   "role": "standby"}
+        cfg["rejected"].pop(model, None)
+        _log(cfg, f"{model}: QUALIFIED as STANDBY (second quota pool) {t['checks']}")
+
     # 3. Bookkeeping: the new order, and no stale "offer" for the old UI.
     cfg["order"] = resolve_model_order({**cfg, "mode": "auto"})
     cfg["available"] = []
-    cfg["known"] = sorted(set(cfg.get("known") or []) | {m for m in discovered if is_candidate(m)})
+    cfg["known"] = sorted(set(cfg.get("known") or []) | {m for m in discovered if is_candidate(m) or is_standby_candidate(m)})
     cfg.setdefault("scout", {})["last_run"] = iso(now)
     return before != (cfg["qualified"], cfg["rejected"])
 
