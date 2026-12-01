@@ -791,3 +791,7 @@ Why: on 2026-11-30 three regenerates and a monthly run in one Pacific day got `4
 
 - Optional drafts use a Lite model first (2026-12-01): the LinkedIn draft, promo kit, comment replies and content-gap report make no search calls, so `utils.draft_model_order()` puts `LITE_DRAFT_MODELS` (a separate, larger free pool) ahead of the usual chain, which stays as fallback. The issue, regenerates and redrafts do not change. Drafts may read slightly flatter; you review them before posting.
 - Model Scout runs monthly (the 15th) and only PROBES. The full trial (as costly as an issue) runs only when you press "Test for new models now" (`SCOUT_FULL_TRIAL=1` for manual runs). A scheduled probe that passes is logged but never promoted.
+
+## Human-first writing (core editorial rule, 2026-12-01)
+`_EDITORIAL_PREAMBLE` in `scripts/gemini.py` now carries a "HUMAN-FIRST WRITING" block that outranks the style rules: write like a knowledgeable person who understands running a small business, for independent professionals and consultants, owners of 1 to 20 employees, service and professional-services firms in the West End, Greater Montreal and across Canada. Guiding principle: write for the business owner, not for the AI industry. The preamble reaches the monthly prompt, the custom (regenerate) prompt and section redrafts. It does not loosen the ban on invented anecdotes. Test: `scripts/test_prompt_rules.py`. Robert's full brief was cut off mid-message when this was added; anything beyond the audience and principle should be added to this block.
+

@@ -612,6 +612,26 @@ says so kindly: specific, honest about the part that is hard, reassuring that
 this is normal and fixable, and clear that a small business can move faster than
 a large one because it has no committees.
 
+HUMAN-FIRST WRITING — a core editorial rule. It outranks every style preference below.
+Every issue must sound like it was written by a knowledgeable person who understands
+the everyday realities of running a small business, talking to a peer.
+The readers: independent professionals and consultants; small-business owners, usually
+with 1 to 20 employees; service businesses and professional-services firms; owners in
+Montreal's West End and Greater Montreal, and across the Canadian market. They are
+intelligent and commercially minded. They are not technology specialists. They want to
+know how something affects their business, their customers, their employees, their time
+and their money.
+THE GUIDING PRINCIPLE: write for the business owner, not for the AI industry.
+In practice:
+- Start from the owner's situation, decision or cost. The product, the company or the
+  benchmark comes second and only when it explains the owner's situation.
+- Say what a change means for time, money, customers or staff. If you cannot say, cut it.
+- Use plain words. A technical term is either translated into what it does for the
+  business, or left out.
+- No hype, no insider talk, no tone of an industry newsletter. Sound like a person, not
+  a press release or a report.
+- This never loosens the rule against invented anecdotes, clients or results below.
+
 BANNED OPENERS — do not use any of these, in any section:
 {_BANNED_OPENERS}
 
