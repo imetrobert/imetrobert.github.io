@@ -282,5 +282,25 @@
   "next": "",
   "detail": "generated staging for November 2026",
   "month": "November 2026"
+ },
+ {
+  "at": "2026-12-01T14:35:55Z",
+  "run": "46669178140",
+  "kind": "linkedin",
+  "status": "ok",
+  "code": "OK",
+  "message": "Finished normally.",
+  "next": "",
+  "detail": "LinkedIn draft ready for 2026-12-01-chatgpts-new-accounting-plugin-can-reconcile-transactions-what-it.html"
+ },
+ {
+  "at": "2026-12-01T14:35:59Z",
+  "run": "46669178140",
+  "kind": "promo",
+  "status": "ok",
+  "code": "OK",
+  "message": "Finished normally.",
+  "next": "",
+  "detail": "Promo kit ready for 2026-12-01-chatgpts-new-accounting-plugin-can-reconcile-transactions-what-it.html"
  }
 ]
