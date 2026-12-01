@@ -374,6 +374,11 @@ built from `pathname`, not `href`, so repeat presses don't stack params.
   fires `load` for `about:blank` while the page is still parsing — before the
   script at the end of `<body>` exists.
 
+**Force Refresh button asks GitHub first (`pressRefresh()` in `generate-preview-page.py`).** If a regenerate, redraft or monthly run is queued or in progress
+it stays on the page and shows "Not ready yet ... started M:SS ago" with a link to the run; the elapsed time is recomputed on every press. With no saved
+token, no active run, or an unreachable GitHub it reloads exactly as before. `forceRefresh()` itself is unchanged: the stale-page bar and the
+"new version is live" path call it directly and must never be blocked.
+
 ### Preview page tracks the real GitHub run (regenerate and redraft)
 
 Added 2026-11-11. Completion used to be guessed by searching the live page for the text
