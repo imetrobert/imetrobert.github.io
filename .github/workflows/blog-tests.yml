@@ -36,6 +36,8 @@ jobs:
         run: python3 -W ignore scripts/test_prompt_rules.py
       - name: Quota guard
         run: python3 -W ignore scripts/test_quota_guard.py
+      - name: Headline recovery
+        run: python3 -W ignore scripts/test_headline_recovery.py
       - name: Rollback
         run: python3 -W ignore scripts/test_rollback.py
       - name: LinkedIn draft

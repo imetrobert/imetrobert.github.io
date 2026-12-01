@@ -157,6 +157,16 @@ def parse_sections(content):
         content = content[:restart]
         content_upper = content_upper[:restart]
 
+    # A run on 2026-12-01 wrote the headline as the first line and then went straight
+    # to INTRODUCTION without the word HEADLINE, so the title fell back to the generic
+    # month title. A single short line before the first header is that headline;
+    # _clean_headline still vets it, so prompt text or a paragraph cannot slip through.
+    if "HEADLINE" not in positions and positions:
+        preamble = content[:min(positions.values())].strip()
+        if preamble and "\n" not in preamble and 15 <= len(preamble) <= 160:
+            print("  HEADLINE RECOVERED: the model wrote the headline line without the HEADLINE header.")
+            sections["HEADLINE"] = preamble
+
     sorted_headers = sorted(positions.keys(), key=lambda h: positions[h])
     for i, header in enumerate(sorted_headers):
         start = positions[header] + lengths[header]

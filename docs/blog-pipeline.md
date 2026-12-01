@@ -804,3 +804,6 @@ Why: on 2026-11-30 three regenerates and a monthly run in one Pacific day got `4
 
 ### Free-tier-only chain (added 2026-12-01)
 `gemini-2.0-flash` is retired (always 404) and was removed from the chain, the config and the preview page. Lite's recorded limit is 20 a day (measured in AI Studio), not 1000. The scout already rejects any model whose probe returns 429 (no free quota), so models with 0 daily requests never qualify.
+
+### Headline written without its header (added 2026-12-01)
+On 2026-12-01 the model wrote the headline as the first line and went straight to INTRODUCTION, so the issue got the generic title "The Briefing — December 2026". `parser.parse_sections` now treats a single 15-160 character line before the first header as the headline when no HEADLINE header exists (log: "HEADLINE RECOVERED"); `_clean_headline` still vets it. Test: `scripts/test_headline_recovery.py`. If a title is still generic, use Regenerate or the redraft box; the run log shows "EMPTY HEADLINE".
