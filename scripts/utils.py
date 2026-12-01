@@ -90,8 +90,11 @@ USAGE_LEDGER_PATH = "blog/staging/usage.json"
 #     surfaced for a decision, never switched to automatically.
 MODEL_CONFIG_PATH = "blog/model-config.json"
 
+# NOT official: Google publishes no API for these. gemini-2.5-flash was 1500 here until
+# 2026-12-01; on 2026-11-30 Google refused it after about 13 requests, and the jobs repo
+# measured about 20 a day for full Flash models on a free key. Treat this as "small".
 MODEL_DAILY_LIMITS = {
-    "gemini-2.5-flash": 1500,
+    "gemini-2.5-flash": 20,
     "gemini-2.5-flash-lite": 1000,
     "gemini-2.0-flash": 1500,
 }
@@ -466,6 +469,15 @@ LITE_DRAFT_MODELS = ["gemini-3.5-flash-lite", "gemini-3.1-flash-lite", "gemini-2
 def draft_model_order(cfg=None):
     rest = [m for m in resolve_model_order(cfg) if m not in LITE_DRAFT_MODELS]
     return list(LITE_DRAFT_MODELS) + rest
+
+
+def model_requests_today(model, path=None):
+    """Requests this pipeline sent to one model in today's quota day (0 if none)."""
+    entry = _read_ledger(path).get(quota_day()) or {}
+    try:
+        return int((entry.get("models") or {}).get(model, 0))
+    except Exception:
+        return 0
 
 
 def requests_today(path=None):

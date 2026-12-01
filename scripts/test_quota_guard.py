@@ -119,6 +119,19 @@ class Drafts(unittest.TestCase):
         self.assertEqual(len(order), len(set(order)))      # no model listed twice
 
 
+class Wording(unittest.TestCase):
+    def test_default_limit_is_small_not_1500(self):
+        self.assertLessEqual(utils.MODEL_DAILY_LIMITS["gemini-2.5-flash"], 50)
+        self.assertLessEqual(utils.load_model_config()["limits"]["gemini-2.5-flash"], 50)
+
+    def test_model_requests_today(self):
+        path = os.path.join(tempfile.mkdtemp(), "u.json")
+        for _ in range(7):
+            utils.record_gemini_request("m", 1, path=path)
+        self.assertEqual(utils.model_requests_today("m", path=path), 7)
+        self.assertEqual(utils.model_requests_today("other", path=path), 0)
+
+
 class Ledger(unittest.TestCase):
     def test_refusal_is_recorded_once_per_day_with_served_count(self):
         path = os.path.join(tempfile.mkdtemp(), "u.json")
