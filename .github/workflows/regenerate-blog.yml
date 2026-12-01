@@ -82,13 +82,15 @@ jobs:
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           PYTHONPATH: ${{ github.workspace }}/scripts
+          REGEN_PROMPT: ${{ github.event.inputs.prompt }}
         run: |
+          # The comment is passed through the environment so quotes and apostrophes in it can never break the shell.
           # Marker used by the verify step to find only files created by THIS run.
           touch "$RUNNER_TEMP/generation-marker"
           sleep 1
           # Run from the repo root (NOT from scripts/) so output lands in blog/staging/
           python3 scripts/generate-blog.py \
-            --topic "${{ github.event.inputs.prompt }}" \
+            --topic "$REGEN_PROMPT" \
             --output staging \
             --coverage-month "${{ steps.coverage.outputs.coverage_month }}"
 
@@ -159,12 +161,14 @@ jobs:
         run: bash scripts/commit_runlog.sh
 
       - name: Summary
+        env:
+          REGEN_PROMPT: ${{ github.event.inputs.prompt }}
         run: |
           echo "## 🔄 Blog Post Regenerated!" >> $GITHUB_STEP_SUMMARY
           echo "" >> $GITHUB_STEP_SUMMARY
           echo "**Coverage month:** ${{ steps.coverage.outputs.coverage_month }}" >> $GITHUB_STEP_SUMMARY
           echo "" >> $GITHUB_STEP_SUMMARY
-          echo "**Prompt used:** ${{ github.event.inputs.prompt }}" >> $GITHUB_STEP_SUMMARY
+          printf '**Prompt used:** %s\n' "$REGEN_PROMPT" >> $GITHUB_STEP_SUMMARY
           echo "" >> $GITHUB_STEP_SUMMARY
           echo "**New file:** ${{ steps.verify.outputs.staging_filename }}" >> $GITHUB_STEP_SUMMARY
           echo "" >> $GITHUB_STEP_SUMMARY

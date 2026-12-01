@@ -127,12 +127,14 @@ jobs:
         run: bash scripts/commit_runlog.sh
 
       - name: Summary
+        env:
+          GUIDANCE: ${{ github.event.inputs.guidance }}
         run: |
           echo "## Section redrafted" >> $GITHUB_STEP_SUMMARY
           echo "" >> $GITHUB_STEP_SUMMARY
           echo "**Section:** ${{ github.event.inputs.section }}" >> $GITHUB_STEP_SUMMARY
           echo "" >> $GITHUB_STEP_SUMMARY
-          echo "**Guidance:** ${{ github.event.inputs.guidance }}" >> $GITHUB_STEP_SUMMARY
+          printf '**Guidance:** %s\n' "$GUIDANCE" >> $GITHUB_STEP_SUMMARY
           echo "" >> $GITHUB_STEP_SUMMARY
           echo "**File:** ${{ github.event.inputs.staging_filename }} (unchanged filename)" >> $GITHUB_STEP_SUMMARY
           echo "" >> $GITHUB_STEP_SUMMARY
