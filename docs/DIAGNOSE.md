@@ -43,6 +43,32 @@ Blog run failed. Repo imetrobert/imetrobert.github.io. Read docs/DIAGNOSE.md Ste
 Tell me the cause in one sentence and whether waiting until 3 am Eastern is enough (quota) or a code change is needed. Do not suggest paid Claude.
 ```
 
+## Step 1c: three no-quota tools (use these BEFORE spending a Regenerate)
+Gemini's free tier allows only about 20 requests a day per model, so first find out whether the problem is OUR code or the model's answer.
+
+1. **Saved raw answer.** Every generation saves what Gemini wrote in `blog/staging/last-raw-output.json` (field `content`). Read the first 40 lines to see
+   exactly what the model produced (for example a headline without its HEADLINE header).
+2. **Replay (no quota).** After fixing parser, renderer, filters or section titles, Actions > **Replay draft** > Run workflow re-renders the staged draft
+   from that saved answer. Same stories, new code, zero Gemini requests. Offline: `python3 scripts/replay_raw.py --dry-run` prints the audit without writing.
+   Replay cannot fix a bad answer (wrong facts, too few stories): that needs one Regenerate.
+3. **Rehearsal (no quota, changes nothing).** Actions > **Rehearse publish** > Run workflow runs every step of Approve on a temporary copy and prints
+   PASS or FAIL per step (index, sitemap, RSS, llms.txt, pillar pages, indexable tag). Run it before approving. Offline: `python3 scripts/rehearse_publish.py`.
+   Approving a draft the preview page marks BLOCK now asks for confirmation first.
+
+**Free-Claude prompt: the draft looks wrong and I want to avoid a Regenerate**
+```
+Blog draft problem. Repo imetrobert/imetrobert.github.io. Read docs/DIAGNOSE.md Step 1b and 1c, blog/staging/issue-audit.json, and the first 60 lines of
+blog/staging/last-raw-output.json. Decide: is the fault in our code (then give exact old/new text for ONE file, name the test that proves it, and tell me to run
+Actions > Replay draft, which costs no Gemini quota) or in the model's answer (then tell me to press Regenerate once, with a comment, after 3 am Eastern)?
+Do not open any file over 20 KB whole. Never suggest paid Claude.
+```
+
+**Free-Claude prompt: before I approve**
+```
+Before I approve the blog issue. Repo imetrobert/imetrobert.github.io. Read blog/staging/issue-audit.json and tell me in 5 lines whether it is safe to approve.
+Then tell me to run Actions > Rehearse publish and paste its summary here; list any FAIL and the exact fix.
+```
+
 ## Step 2: read the error code
 | Code | Meaning | Do this |
 |---|---|---|

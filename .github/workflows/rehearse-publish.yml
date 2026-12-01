@@ -1,0 +1,32 @@
+name: Rehearse publish (dry run of Approve, changes nothing)
+
+# Runs every step of "Approve & Publish" on a temporary COPY of the repo, with no Gemini key, and reports PASS/FAIL per
+# step in the run summary. Run it before approving an issue, or after any change to the publish scripts.
+# It never commits. See scripts/rehearse_publish.py and docs/DIAGNOSE.md "Rehearsal".
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  rehearse:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: '3.13'
+      - name: Install dependencies
+        run: |
+          python3 -m pip install --upgrade pip
+          pip3 install -r scripts/requirements.txt
+          pip3 install beautifulsoup4 lxml
+      - name: Rehearse the publish of the staged draft
+        run: |
+          set -o pipefail
+          python3 -W ignore scripts/rehearse_publish.py | tee rehearsal.txt
+          { echo '## Rehearsal of Approve & Publish'; echo '```'; cat rehearsal.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"

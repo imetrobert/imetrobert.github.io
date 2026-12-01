@@ -75,6 +75,11 @@ def main():
 
     try:
         result = generate_blog_with_gemini(api_key, args.topic, coverage_date=coverage_date)
+        try:   # keep the raw answer so a code fix can be replayed with no Gemini request (scripts/replay_raw.py)
+            import replay_raw
+            replay_raw.save_raw(result["content"], args.coverage_month or "", args.topic or "", args.output)
+        except Exception as _e:
+            print(f"  (could not save the raw answer: {_e})")
         log_model_outline(result["content"])
         from utils import negative_bell_sentences
         _bell = negative_bell_sentences(result["content"])

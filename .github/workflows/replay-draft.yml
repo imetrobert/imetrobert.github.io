@@ -1,0 +1,79 @@
+name: Replay draft (re-render from the saved Gemini answer, no quota)
+
+# After a code fix (parser, renderer, filters, section titles), re-render the staged draft from the model's saved
+# raw answer (blog/staging/last-raw-output.json). Uses NO Gemini requests and keeps the same story content.
+# It replaces the current staged draft. It cannot fix a bad answer (wrong facts, too few stories): regenerate for that.
+# See scripts/replay_raw.py and docs/DIAGNOSE.md "Replay".
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: blog-pipeline
+  cancel-in-progress: false
+
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: '3.13'
+
+      - name: Install dependencies
+        run: |
+          python3 -m pip install --upgrade pip
+          pip3 install -r scripts/requirements.txt
+          pip3 install beautifulsoup4 lxml
+
+      - name: Re-render the draft from the saved answer
+        id: replay
+        env:
+          PYTHONPATH: ${{ github.workspace }}/scripts
+        run: python3 scripts/replay_raw.py --github-output "$GITHUB_OUTPUT"
+
+      - name: Regenerate preview page
+        env:
+          PYTHONPATH: ${{ github.workspace }}/scripts
+        run: |
+          python3 scripts/generate-preview-page.py \
+            --filename "${{ steps.replay.outputs.staging_filename }}" \
+            --month "${{ steps.replay.outputs.coverage_month }}" \
+            --run-id "${{ github.run_id }}" \
+            --regenerated
+
+      - name: Configure Git
+        run: |
+          git config --local user.email "action@github.com"
+          git config --local user.name "Blog Replay"
+
+      - name: Commit the re-rendered draft
+        run: |
+          git add blog/staging/
+          if git diff --staged --quiet; then
+            echo "No changes"
+          else
+            git commit -m "Staging: replayed from saved Gemini answer (no quota) - $(date +%Y-%m-%d)"
+            bash scripts/git_push_retry.sh
+          fi
+
+      - name: Save the run log (always, even after a failure)
+        if: always()
+        run: bash scripts/commit_runlog.sh
+
+      - name: Summary
+        run: |
+          echo "## Draft replayed from the saved answer (no Gemini requests used)" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "**File:** ${{ steps.replay.outputs.staging_filename }}" >> $GITHUB_STEP_SUMMARY
+          echo "**Preview:** https://www.imetrobert.com/blog/staging/preview.html?v=${{ github.run_id }}" >> $GITHUB_STEP_SUMMARY
