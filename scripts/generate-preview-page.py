@@ -1017,6 +1017,9 @@ def build_preview_html(staging_filename: str, month_year: str, run_id: str, rege
       <p class="prompt-hint">
         Your prompt is passed to Gemini as a refinement topic. The full monthly newsletter format is preserved. Allow ~5 min for generation + GitHub Pages rebuild.
       </p>
+      <!-- Filled by renderQuota from usage.json. Shown BEFORE you press Regenerate:
+           a regenerate that Google refuses wastes ten minutes and a day's quota. -->
+      <div id="quota-warning" style="display:none;margin-bottom:0.6rem;padding:0.6rem 0.7rem;border-radius:8px;font-size:0.74rem;line-height:1.5;"></div>
       <button class="btn btn-secondary" id="regenerate-btn" style="width:100%;" onclick="triggerRegenerate()">
         🔄 Regenerate Post
       </button>
@@ -1238,6 +1241,25 @@ def build_preview_html(staging_filename: str, month_year: str, run_id: str, rege
     }});
 
     renderLimitPrompts();
+    // What Google actually did today beats any limit typed in: when it refused a
+    // model, the pipeline recorded after how many requests.
+    const refused = (entry && entry.refused) ? entry.refused : {{}};
+    const refusedNames = Object.keys(refused);
+    const warn = document.getElementById("quota-warning");
+    if (warn) {{
+      if (refusedNames.length) {{
+        warn.style.cssText = "display:block;margin-bottom:0.6rem;padding:0.6rem 0.7rem;border-radius:8px;font-size:0.74rem;line-height:1.5;background:#fef2f2;border:1px solid #fecaca;color:#991b1b;";
+        warn.innerHTML = "<b>Google refused " + refusedNames.map(function (m) {{ return m.replace("gemini-", ""); }}).join(", ")
+          + " today</b>, after about " + refused[refusedNames[0]] + " requests. A regenerate will most likely fail until "
+          + "<b>3:00 AM Eastern</b> (midnight Pacific), when the daily quota resets.";
+      }} else if (total >= 15) {{
+        warn.style.cssText = "display:block;margin-bottom:0.6rem;padding:0.6rem 0.7rem;border-radius:8px;font-size:0.74rem;line-height:1.5;background:#fffbeb;border:1px solid #fde68a;color:#92400e;";
+        warn.innerHTML = "<b>" + total + " requests used today.</b> A regenerate takes about 6 to 12, and the free quota for a full Flash model "
+          + "can be as low as 20 a day. If it fails, wait until 3:00 AM Eastern.";
+      }} else {{
+        warn.style.display = "none";
+      }}
+    }}
     if (!names.length) {{
       note.textContent = "No requests recorded yet today. Resets at midnight Pacific.";
     }} else if (worst >= 85) {{
