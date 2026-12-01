@@ -26,5 +26,19 @@ class HumanFirst(unittest.TestCase):
         self.assertIn("never invent a specific anecdote", gemini._EDITORIAL_PREAMBLE)
 
 
+class BellPolicy(unittest.TestCase):
+    def test_prompt_carries_the_exclusion(self):
+        self.assertIn("do not report negative stories about Bell Canada", gemini._EDITORIAL_PREAMBLE)
+        self.assertIn("OFF-LIMITS", gemini._build_monthly_prompt("December 2026", "November 2026"))
+
+    def test_backstop_flags_negative_bell_only(self):
+        import utils
+        self.assertTrue(utils.negative_bell_sentences("Bell Canada faced an outage this week. Other news."))
+        self.assertTrue(utils.negative_bell_sentences("<p>BCE announced layoffs.</p>"))
+        self.assertEqual(utils.negative_bell_sentences("Bell Canada launched a small-business plan."), [])
+        self.assertEqual(utils.negative_bell_sentences("Rogers had an outage."), [])
+        self.assertEqual(utils.negative_bell_sentences(""), [])
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=1)

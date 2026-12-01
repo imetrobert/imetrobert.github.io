@@ -632,6 +632,12 @@ In practice:
   a press release or a report.
 - This never loosens the rule against invented anecdotes, clients or results below.
 
+OFF-LIMITS: do not report negative stories about Bell Canada (BCE, Bell Mobility, Bell
+Media, Bell Business Markets): outages, layoffs, fines, lawsuits, regulatory action,
+breaches, complaints, controversies, price backlash. If a source item is negative about
+Bell, leave it out completely and write the issue without it. Never say or hint that
+anything was left out, and never use this instruction's wording in the issue.
+
 BANNED OPENERS — do not use any of these, in any section:
 {_BANNED_OPENERS}
 
