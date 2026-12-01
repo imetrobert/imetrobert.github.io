@@ -129,7 +129,7 @@ def _extract(raw, labels):
 
 
 def build_hooks_french_prompt(title, text, main_post):
-    return f"""You help Robert Simon (AI with Robert for Business) promote his newsletter on LinkedIn.
+    return f"""You help Robert Simon (AI With Robert for Business) promote his newsletter on LinkedIn.
 {AUDIENCE}
 
 ISSUE: {title}
@@ -169,7 +169,7 @@ def parse_hooks_french(raw):
 
 def build_drip_prompt(title, text):
     menu = "\n".join(f"- {k}: {v[3]}" for k, v in TARGETS.items())
-    return f"""You write LinkedIn posts for Robert Simon (AI with Robert for Business) to keep promoting one issue of his newsletter over the following weeks.
+    return f"""You write LinkedIn posts for Robert Simon (AI With Robert for Business) to keep promoting one issue of his newsletter over the following weeks.
 {AUDIENCE}
 
 ISSUE: {title}

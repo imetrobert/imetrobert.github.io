@@ -22,14 +22,14 @@ from datetime import datetime
 # characters and does not fit a nav bar or a breadcrumb on a phone; it is a
 # space-constrained alias, not a second brand.
 # ---------------------------------------------------------------------------
-BRAND         = "AI with Robert for Business: The Briefing"
-BRAND_SHORT   = "AI with Robert for Business"
+BRAND         = "AI With Robert for Business: The Briefing"
+BRAND_SHORT   = "AI With Robert for Business"
 BRAND_TAGLINE = "What your AI subscription can do now, and what to try next"
 AUTHOR        = "Robert Simon"
 
 # The blog is published by the Business brand (since 2026-11-17). The Organization @id is the one on
 # biz.aiwithrobert.com, so search and AI engines join the blog to that site; the parent is the hub.
-PUBLISHER_NAME = "AI with Robert for Business"
+PUBLISHER_NAME = "AI With Robert for Business"
 PUBLISHER_ID   = "https://biz.aiwithrobert.com/#business"
 PUBLISHER_URL  = "https://biz.aiwithrobert.com/"
 PARENT_ID      = "https://aiwithrobert.com/#organization"
@@ -1136,7 +1136,7 @@ def feasibility_cta_html(campaign=""):
         'font-weight:700;font-size:0.95rem;padding:0.7rem 1.5rem;border-radius:25px;'
         'text-decoration:none;">Get a free feasibility check</a>'
         '<p style="font-size:0.8rem;line-height:1.6;color:rgba(255,255,255,0.75);'
-        'margin:1rem 0 0;">From AI with Robert for Business, Robert Simon&#39;s service for '
+        'margin:1rem 0 0;">From AI With Robert for Business, Robert Simon&#39;s service for '
         'small businesses and professional practices.</p>'
         '</div>'
     )

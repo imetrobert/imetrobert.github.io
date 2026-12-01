@@ -62,13 +62,13 @@ The full wording lives in `scripts/runlog.py` (CATALOGUE). `python3 scripts/runl
 
 ## After the Business rebrand: what the first new issue should look like (checklist for the Dec 1 2026 run)
 
-The blog became "AI with Robert for Business: The Briefing" on 2026-11-17 (see "Brand" in docs/blog-pipeline.md). Offline tests pass, but the first live issue
+The blog became "AI With Robert for Business: The Briefing" on 2026-11-17 (see "Brand" in docs/blog-pipeline.md). Offline tests pass, but the first live issue
 is the real test. After the issue is staged (preview page) and again after Approve, check:
 
 1. Preview page: the issue header shows the Business bulb-and-speech-bubble logo, navy and gold colours and the name above. Nothing says "Practical AI" or "AI Insights".
 2. The issue's browser tab icon is the Business logo (file `/blog/favicon-32x32.png`), not the old "AI" tile.
 3. Social card: open `https://www.imetrobert.com/blog/og/<the issue file name>.jpg`. It must show the pale-blue card with the Business logo, the month in a navy badge and
-   "AI with Robert / for Business / The Briefing". A blue gradient card means `scripts/og_image.py` fell back or an old file is cached (LinkedIn caches previews: use LinkedIn Post Inspector).
+   "AI With Robert / for Business / The Briefing". A blue gradient card means `scripts/og_image.py` fell back or an old file is cached (LinkedIn caches previews: use LinkedIn Post Inspector).
 4. The end-of-issue box is the navy "Get a free feasibility check" button; its link must contain `utm_source=imetrobert-blog&utm_campaign=issue-YYYY-MM#feas-check`.
 5. `blog/index.html`: the latest-issue card shows the new issue; the header says the new name; the byline "Robert Simon" links to imetrobert.com; a feasibility-check box sits under Previous Issues.
 6. The Business site's "The Briefing" section (biz.aiwithrobert.com, #insights) names the new issue after its daily sync (09:41 UTC) or after Actions > "Sync insights" > Run workflow in imetrobert/aiwithrobert-biz.

@@ -684,17 +684,18 @@ Details worth knowing before changing it:
 
 ### Brand — one definition in `utils.py`
 
-Since 2026-11-17 the blog is published by the Business brand. `BRAND` ("AI with Robert for Business: The Briefing"), `BRAND_SHORT`
-("AI with Robert for Business"), `BRAND_TAGLINE`, `AUTHOR` and the publisher constants (`PUBLISHER_NAME`, `PUBLISHER_ID` =
+Since 2026-11-17 the blog is published by the Business brand. `BRAND` ("AI With Robert for Business: The Briefing"), `BRAND_SHORT`
+("AI With Robert for Business"), `BRAND_TAGLINE`, `AUTHOR` and the publisher constants (`PUBLISHER_NAME`, `PUBLISHER_ID` =
 `https://biz.aiwithrobert.com/#business`, `PARENT_ID` = the hub's organization id, `publisher_jsonld()`) live in `utils.py` and are imported
 by every generator. **Never hardcode the publication name.** The blog stays at www.imetrobert.com/blog/ (moving it to the Business domain
 was considered and deferred: GitHub Pages has no real redirects). The personal homepage (index.html, css/style.css, /favicon.svg) keeps its own look.
 
 - `BRAND_SHORT` is a space alias, not a second brand (nav bars, breadcrumbs, the post SEO title).
+- **Casing (decided 2026-11-29):** the Business brand is written "AI With Robert for Business" (capital W) everywhere new, matching the Business site and the invoicing app. Issues published before 2026-11-30 and the generated `blog/index.html` keep the old lowercase until the next publish regenerates the index; never find-and-replace "with" blindly, and "AI with Robert" for the Seniors site and main-site references stays lowercase on purpose.
 - Logo and icons for blog pages are the Business logo: `blog/logo.svg`, `blog/logo-512.png`, `blog/favicon-16x16.png`, `blog/favicon-32x32.png`,
   `blog/apple-touch-icon.png` (copied from the aiwithrobert-biz repo; `blog/og-blog.jpg` is that site's share card). Pages link `/blog/favicon-32x32.png`,
-  not `/favicon.svg`. The social card (`og_image.py`) is the lockup `headline="AI with Robert"` over `subhead="for Business"`.
-- Issues, the index and the pillar pages name AI with Robert for Business as schema.org `publisher` (Organization, same `@id` as the Business site);
+  not `/favicon.svg`. The social card (`og_image.py`) is the lockup `headline="AI With Robert"` over `subhead="for Business"`.
+- Issues, the index and the pillar pages name AI With Robert for Business as schema.org `publisher` (Organization, same `@id` as the Business site);
   Robert Simon stays the `author` (Person, same `@id` as everywhere else).
 - Prompts (`gemini.py`, `linkedin_post.py`) use `{BRAND}`; the LinkedIn promo audience is unchanged (the Business site's small-business owners).
 - **The archive WAS re-branded** (reverse of the earlier rule) by `scripts/rebrand_blog_biz.py` (idempotent): favicon links, `og:site_name`, the nav

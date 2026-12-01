@@ -78,7 +78,7 @@ Two marks live in this repo (changed 2026-11-17):
   homepage) and `apple-touch-icon.png` (root, 180px). Regenerate the raster after any SVG edit:
   `python3 -c "import cairosvg; cairosvg.svg2png(url='favicon.svg', write_to='apple-touch-icon.png', output_width=180, output_height=180)"`.
   Icon paths are absolute (`/favicon.svg`), so they resolve from any depth.
-- **The blog (everything under `/blog/`)** uses the AI with Robert for Business logo (bulb + speech bubble, navy and gold), copied from the
+- **The blog (everything under `/blog/`)** uses the AI With Robert for Business logo (bulb + speech bubble, navy and gold), copied from the
   aiwithrobert-biz repo (its `logo.svg` source and favicon set): `blog/logo.svg` (header 76px, nav 22px), `blog/logo-512.png` (schema logo),
   `blog/favicon-16x16.png`, `blog/favicon-32x32.png`, `blog/apple-touch-icon.png`. `scripts/renderer.py`, `blog_index.py`, `pillar_*.py` and
   `survey.py` carry the `<link rel="icon">` tags and the `.brand-logo` / `.brand-icon` CSS. If the Business logo changes, re-copy those files from that repo.
