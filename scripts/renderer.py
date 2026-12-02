@@ -8,6 +8,7 @@ import json
 from datetime import datetime
 from html import escape as escape_html
 from urllib.parse import quote
+from html import unescape as _html_unescape
 from utils import clean_filename, estimate_reading_time, get_issue_number, get_issue_labels
 from linkedin_hint import LINKEDIN_HINT
 from utils import (tag_share_links, BRAND, BRAND_SHORT, BRAND_TAGLINE, AUTHOR, publisher_jsonld, feasibility_cta_html, related_pages_html,
@@ -96,7 +97,9 @@ def create_html_blog_post(content, title, excerpt, coverage_date=None, is_draft=
     # Topic first: the front of the title carries the most retrieval weight, and
     # it is what survives truncation in a SERP. Month second for freshness and
     # issue identity, brand last.
-    seo_title         = f"{clean_title_html} | {BRAND_SHORT}, {issue_month_year}"  # no author suffix: keeps the tag shorter in search results
+    # Search results show about 60 characters: add the brand only when it still fits, otherwise the headline alone.
+    _branded          = f"{clean_title_html} | The Briefing"
+    seo_title         = _branded if len(_html_unescape(_branded)) <= 65 else clean_title_html
 
     sections = parse_sections(content)
 
