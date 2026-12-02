@@ -1,0 +1,53 @@
+# scripts/utils.py functions (generated)
+
+- `publisher_jsonld` line 38-44: The schema.org publisher object (Organization) used by every issue, the index and the pillar pages. — snippet https://raw.githubusercontent.com/imetrobert/imetrobert.github.io/main/docs/code/utils/publisher_jsonld.py
+- `load_model_config` line 106-151: Model order, per-model daily limits, and models already seen. — snippet https://raw.githubusercontent.com/imetrobert/imetrobert.github.io/main/docs/code/utils/load_model_config.py
+- `save_model_config` line 154-167: Write the config back. Returns True on success, never raises. — snippet https://raw.githubusercontent.com/imetrobert/imetrobert.github.io/main/docs/code/utils/save_model_config.py
+- `version_tuple` line 170-178: (major, minor) from a model id, e.g. gemini-3.10-flash -> (3, 10). — snippet https://raw.githubusercontent.com/imetrobert/imetrobert.github.io/main/docs/code/utils/version_tuple.py
+- `model_rank_key` line 181-184: Sort key, best first: newest version, then full flash before lite. — snippet https://raw.githubusercontent.com/imetrobert/imetrobert.github.io/main/docs/code/utils/model_rank_key.py
+- `resolve_model_order` line 187-212: The order the pipeline will try models in, best first. — snippet https://raw.githubusercontent.com/imetrobert/imetrobert.github.io/main/docs/code/utils/resolve_model_order.py
+- `discover_models` line 215-240: Models this API key can call, newest-looking first. — snippet https://raw.githubusercontent.com/imetrobert/imetrobert.github.io/main/docs/code/utils/discover_models.py
+- `_model_version` line 255-261: The version number in a model id, or 0.0 if it has none. — snippet https://raw.githubusercontent.com/imetrobert/imetrobert.github.io/main/docs/code/utils/_model_version.py
+- `is_standby_candidate` line 264-269: A Gemini 4 or later full text model: worth testing as a second quota pool. — snippet https://raw.githubusercontent.com/imetrobert/imetrobert.github.io/main/docs/code/utils/is_standby_candidate.py
+- `is_text_generation_model` line 272-290: True for a Gemini model that could actually write an issue. — snippet https://raw.githubusercontent.com/imetrobert/imetrobert.github.io/main/docs/code/utils/is_text_generation_model.py
+- `new_models_available` line 293-314: Models the key can call that the config has never seen or dismissed. — snippet https://raw.githubusercontent.com/imetrobert/imetrobert.github.io/main/docs/code/utils/new_models_available.py
+- `quota_day` line 322-329: Today's date in the timezone Google resets daily quotas in. — snippet https://raw.githubusercontent.com/imetrobert/imetrobert.github.io/main/docs/code/utils/quota_day.py
+- `_read_ledger` line 332-339 — snippet https://raw.githubusercontent.com/imetrobert/imetrobert.github.io/main/docs/code/utils/_read_ledger.py
+- `record_gemini_request` line 342-371: Count one HTTP request against today's quota bucket. — snippet https://raw.githubusercontent.com/imetrobert/imetrobert.github.io/main/docs/code/utils/record_gemini_request.py
+- `mark_model_unavailable` line 387-390 — snippet https://raw.githubusercontent.com/imetrobert/imetrobert.github.io/main/docs/code/utils/mark_model_unavailable.py
+- `model_unavailable` line 393-403: The reason this model is being skipped, or '' if it is usable. — snippet https://raw.githubusercontent.com/imetrobert/imetrobert.github.io/main/docs/code/utils/model_unavailable.py
+- `reset_unavailable` line 406-407 — snippet https://raw.githubusercontent.com/imetrobert/imetrobert.github.io/main/docs/code/utils/reset_unavailable.py
+- `record_gemini_refusal` line 410-430: Remember, per day, that Google refused this model and after how many — snippet https://raw.githubusercontent.com/imetrobert/imetrobert.github.io/main/docs/code/utils/record_gemini_refusal.py
+- `load_plan_research_cache` line 440-457: The cached verified-plan block for this month, or ''. Only a non-empty — snippet https://raw.githubusercontent.com/imetrobert/imetrobert.github.io/main/docs/code/utils/load_plan_research_cache.py
+- `save_plan_research_cache` line 460-473 — snippet https://raw.githubusercontent.com/imetrobert/imetrobert.github.io/main/docs/code/utils/save_plan_research_cache.py
+- `draft_model_order` line 485-487 — snippet https://raw.githubusercontent.com/imetrobert/imetrobert.github.io/main/docs/code/utils/draft_model_order.py
+- `model_requests_today` line 490-496: Requests this pipeline sent to one model in today's quota day (0 if none). — snippet https://raw.githubusercontent.com/imetrobert/imetrobert.github.io/main/docs/code/utils/model_requests_today.py
+- `requests_today` line 499-502: Requests this pipeline has made in the current quota day. — snippet https://raw.githubusercontent.com/imetrobert/imetrobert.github.io/main/docs/code/utils/requests_today.py
+- `clean_filename` line 505-514: Slug for the post URL. Capped at a word boundary: topical headlines are — snippet https://raw.githubusercontent.com/imetrobert/imetrobert.github.io/main/docs/code/utils/clean_filename.py
+- `clean_ai_content` line 517-549 — snippet https://raw.githubusercontent.com/imetrobert/imetrobert.github.io/main/docs/code/utils/clean_ai_content.py
+- `estimate_reading_time` line 563-573: Minutes at 200 wpm, counting only what a reader actually reads as prose. — snippet https://raw.githubusercontent.com/imetrobert/imetrobert.github.io/main/docs/code/utils/estimate_reading_time.py
+- `get_issue_number` line 576-586: reference_date should be the ISSUE date (first of the issue month), not — snippet https://raw.githubusercontent.com/imetrobert/imetrobert.github.io/main/docs/code/utils/get_issue_number.py
+- `get_issue_labels` line 589-637: Single source of truth for "which month" labeling across the blog. — snippet https://raw.githubusercontent.com/imetrobert/imetrobert.github.io/main/docs/code/utils/get_issue_labels.py
+- `build_search_url` line 640-649 — snippet https://raw.githubusercontent.com/imetrobert/imetrobert.github.io/main/docs/code/utils/build_search_url.py
+- `is_episode_or_newsletter_item` line 652-664 — snippet https://raw.githubusercontent.com/imetrobert/imetrobert.github.io/main/docs/code/utils/is_episode_or_newsletter_item.py
+- `_publication_re` line 698-705 — snippet https://raw.githubusercontent.com/imetrobert/imetrobert.github.io/main/docs/code/utils/_publication_re.py
+- `is_recognised_publication` line 708-728: True when the citation names an outlet on the known list. — snippet https://raw.githubusercontent.com/imetrobert/imetrobert.github.io/main/docs/code/utils/is_recognised_publication.py
+- `is_documentation_source` line 773-787: True when the citation is a docs, help-centre or reference page. — snippet https://raw.githubusercontent.com/imetrobert/imetrobert.github.io/main/docs/code/utils/is_documentation_source.py
+- `is_first_party_newsroom` line 804-814: True when the citation is a company's own newsroom or blog. — snippet https://raw.githubusercontent.com/imetrobert/imetrobert.github.io/main/docs/code/utils/is_first_party_newsroom.py
+- `is_newswire` line 817-833: True when the citation is a press-release wire. — snippet https://raw.githubusercontent.com/imetrobert/imetrobert.github.io/main/docs/code/utils/is_newswire.py
+- `_looks_like_a_person` line 855-875: Two or three capitalised words with nothing publication-like in them. — snippet https://raw.githubusercontent.com/imetrobert/imetrobert.github.io/main/docs/code/utils/_looks_like_a_person.py
+- `is_low_quality_source` line 878-912: True when a citation is not a publication at all. — snippet https://raw.githubusercontent.com/imetrobert/imetrobert.github.io/main/docs/code/utils/is_low_quality_source.py
+- `household_canadian_brands` line 968-978: Which household-name Canadian brands this text names, in order. — snippet https://raw.githubusercontent.com/imetrobert/imetrobert.github.io/main/docs/code/utils/household_canadian_brands.py
+- `is_household_canadian_brand` line 981-983: True when the text names a brand an ordinary Canadian reader knows. — snippet https://raw.githubusercontent.com/imetrobert/imetrobert.github.io/main/docs/code/utils/is_household_canadian_brand.py
+- `uses_stock_phrase` line 995-1016: Stock openers present in `text`. — snippet https://raw.githubusercontent.com/imetrobert/imetrobert.github.io/main/docs/code/utils/uses_stock_phrase.py
+- `negative_bell_sentences` line 1031-1040: Sentences that mention Bell and a negative word. Empty list when clean. — snippet https://raw.githubusercontent.com/imetrobert/imetrobert.github.io/main/docs/code/utils/negative_bell_sentences.py
+- `is_acceptable_source` line 1100-1139: Whether a citation may carry a reported development. — snippet https://raw.githubusercontent.com/imetrobert/imetrobert.github.io/main/docs/code/utils/is_acceptable_source.py
+- `is_official_body` line 1153-1157: True when an item is ABOUT a regulator, ministry or similar official body. — snippet https://raw.githubusercontent.com/imetrobert/imetrobert.github.io/main/docs/code/utils/is_official_body.py
+- `is_official_publisher` line 1160-1164: True when the citation is an official body's own page or release. — snippet https://raw.githubusercontent.com/imetrobert/imetrobert.github.io/main/docs/code/utils/is_official_publisher.py
+- `is_government_entity` line 1167-1230 — snippet https://raw.githubusercontent.com/imetrobert/imetrobert.github.io/main/docs/code/utils/is_government_entity.py
+- `is_meta_commentary` line 1233-1249 — snippet https://raw.githubusercontent.com/imetrobert/imetrobert.github.io/main/docs/code/utils/is_meta_commentary.py
+- `related_pages_html` line 1274-1283: Three plain links to Business-site pages just before the call to action (SEO and a second path in). — snippet https://raw.githubusercontent.com/imetrobert/imetrobert.github.io/main/docs/code/utils/related_pages_html.py
+- `feasibility_cta_html` line 1286-1309: The end-of-issue call to action. `campaign` (for example the post date) — snippet https://raw.githubusercontent.com/imetrobert/imetrobert.github.io/main/docs/code/utils/feasibility_cta_html.py
+- `share_campaign` line 1325-1329 — snippet https://raw.githubusercontent.com/imetrobert/imetrobert.github.io/main/docs/code/utils/share_campaign.py
+- `tagged_share_url` line 1332-1336 — snippet https://raw.githubusercontent.com/imetrobert/imetrobert.github.io/main/docs/code/utils/tagged_share_url.py
+- `tag_share_links` line 1339-1362: Add attribution tags to the share controls in a rendered blog page. — snippet https://raw.githubusercontent.com/imetrobert/imetrobert.github.io/main/docs/code/utils/tag_share_links.py

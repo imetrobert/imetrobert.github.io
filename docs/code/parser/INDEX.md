@@ -1,0 +1,27 @@
+# scripts/parser.py functions (generated)
+
+- `_header_candidates` line 71-82: Canonical spelling first, then known aliases, then the loose plural — snippet https://raw.githubusercontent.com/imetrobert/imetrobert.github.io/main/docs/code/parser/_header_candidates.py
+- `_find_header` line 85-101: Locate a header, requiring it to start its own line. — snippet https://raw.githubusercontent.com/imetrobert/imetrobert.github.io/main/docs/code/parser/_find_header.py
+- `parse_sections` line 104-180 — snippet https://raw.githubusercontent.com/imetrobert/imetrobert.github.io/main/docs/code/parser/parse_sections.py
+- `log_model_outline` line 183-230: Print what the model actually emitted, before anything interprets it. — snippet https://raw.githubusercontent.com/imetrobert/imetrobert.github.io/main/docs/code/parser/log_model_outline.py
+- `parse_list_items` line 233-260 — snippet https://raw.githubusercontent.com/imetrobert/imetrobert.github.io/main/docs/code/parser/parse_list_items.py
+- `_extract_source_from_text` line 263-310 — snippet https://raw.githubusercontent.com/imetrobert/imetrobert.github.io/main/docs/code/parser/_extract_source_from_text.py
+- `_titlecase_rating` line 319-326: '3 months' -> '3 Months', 'high' -> 'High'. The model is asked for exact — snippet https://raw.githubusercontent.com/imetrobert/imetrobert.github.io/main/docs/code/parser/_titlecase_rating.py
+- `_extract_dev_ratings` line 329-370: Split a development body from the executive ratings appended to it. — snippet https://raw.githubusercontent.com/imetrobert/imetrobert.github.io/main/docs/code/parser/_extract_dev_ratings.py
+- `_clean_company` line 381-397: Strip a date prefix the splitter could not consume. — snippet https://raw.githubusercontent.com/imetrobert/imetrobert.github.io/main/docs/code/parser/_clean_company.py
+- `_resolve_item_date` line 406-435: Turn "August 12" into a real date, using the coverage month for the year. — snippet https://raw.githubusercontent.com/imetrobert/imetrobert.github.io/main/docs/code/parser/_resolve_item_date.py
+- `_drop_future_dated` line 438-474: Remove developments dated after today. — snippet https://raw.githubusercontent.com/imetrobert/imetrobert.github.io/main/docs/code/parser/_drop_future_dated.py
+- `_close_sentence` line 477-488: Restore the full stop _extract_source_from_text strips off. — snippet https://raw.githubusercontent.com/imetrobert/imetrobert.github.io/main/docs/code/parser/_close_sentence.py
+- `_note_dropped` line 497-501 — snippet https://raw.githubusercontent.com/imetrobert/imetrobert.github.io/main/docs/code/parser/_note_dropped.py
+- `_drop_low_quality_sourced` line 504-565: Remove items whose citation cannot carry a reported claim. — snippet https://raw.githubusercontent.com/imetrobert/imetrobert.github.io/main/docs/code/parser/_drop_low_quality_sourced.py
+- `_finalize_developments` line 568-580 — snippet https://raw.githubusercontent.com/imetrobert/imetrobert.github.io/main/docs/code/parser/_finalize_developments.py
+- `parse_actions` line 583-632: Strategic actions, split from the decision metadata appended to each. — snippet https://raw.githubusercontent.com/imetrobert/imetrobert.github.io/main/docs/code/parser/parse_actions.py
+- `parse_predictions` line 639-658: The three horizons, in the fixed order the section is designed around — — snippet https://raw.githubusercontent.com/imetrobert/imetrobert.github.io/main/docs/code/parser/parse_predictions.py
+- `parse_question` line 661-677: The closing question. Anything the model added around it is dropped: — snippet https://raw.githubusercontent.com/imetrobert/imetrobert.github.io/main/docs/code/parser/parse_question.py
+- `deduplicate_spotlight_against_developments` line 680-733 — snippet https://raw.githubusercontent.com/imetrobert/imetrobert.github.io/main/docs/code/parser/deduplicate_spotlight_against_developments.py
+- `parse_developments` line 736-889 — snippet https://raw.githubusercontent.com/imetrobert/imetrobert.github.io/main/docs/code/parser/parse_developments.py
+- `_repair_dated_spotlight` line 900-926: Spotlight items are specified as "[Organisation]: [what happened]", but — snippet https://raw.githubusercontent.com/imetrobert/imetrobert.github.io/main/docs/code/parser/_repair_dated_spotlight.py
+- `parse_spotlight_items` line 929-992 — snippet https://raw.githubusercontent.com/imetrobert/imetrobert.github.io/main/docs/code/parser/parse_spotlight_items.py
+- `parse_adoption_stats` line 995-1053 — snippet https://raw.githubusercontent.com/imetrobert/imetrobert.github.io/main/docs/code/parser/parse_adoption_stats.py
+- `_clean_headline` line 1077-1116: Accept a model-written headline only if it actually says something. — snippet https://raw.githubusercontent.com/imetrobert/imetrobert.github.io/main/docs/code/parser/_clean_headline.py
+- `extract_title_and_excerpt` line 1118-1161 — snippet https://raw.githubusercontent.com/imetrobert/imetrobert.github.io/main/docs/code/parser/extract_title_and_excerpt.py

@@ -1,0 +1,31 @@
+name: Code map (for free Claude)
+# Rebuilds docs/code-map.md and docs/code/ (one small file per function of the big scripts)
+# whenever a script changes, so free Claude can read one function instead of a 100 KB file.
+on:
+  push:
+    branches: [ main ]
+    paths: [ 'scripts/**' ]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: code-map
+  cancel-in-progress: false
+jobs:
+  map:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.11'
+      - name: Build the map
+        run: python3 -W ignore scripts/code_map.py
+      - name: Commit if changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add -A docs/code-map.md docs/code
+          if git diff --cached --quiet; then echo "Code map already current."; exit 0; fi
+          git commit -m "chore: refresh code map [skip ci]"
+          bash scripts/git_push_retry.sh
