@@ -99,6 +99,11 @@ jobs:
           rm -f "$STAGING_PATH"
           echo "Cleaned staging folder"
 
+      # Share image present (draws it if a Regenerate/Replay never committed it), share links tagged,
+      # latest.html identical to the post. See scripts/finalize_publish.py.
+      - name: Finalize the published post
+        run: python3 scripts/finalize_publish.py "${{ github.event.inputs.staging_filename }}"
+
       # Previously just deleted preview.html here, so revisiting that URL
       # between this approval and next month's generation showed a bare
       # 404. generate-preview-page.py unconditionally overwrites this file
@@ -152,7 +157,7 @@ jobs:
           if git diff --staged --quiet; then
             echo "No changes to commit"
           else
-            git commit -m "Publish: AI Insights — ${{ github.event.inputs.month_year }} | Approved via review workflow | Sitemap regenerated"
+            git commit -m "Publish: The Briefing — ${{ github.event.inputs.month_year }} | Approved via review workflow | Sitemap regenerated"
             bash scripts/git_push_retry.sh
             echo "Published successfully"
           fi

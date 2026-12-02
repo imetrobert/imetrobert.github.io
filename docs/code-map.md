@@ -55,6 +55,10 @@ Functions and snippets: https://raw.githubusercontent.com/imetrobert/imetrobert.
 - `section` 33-34
 - `main` 37-115
 
+## `scripts/finalize_publish.py` (2 KB) — Last checks on a just-published post, run by approve-blog.yml right after the staged file is copied.
+- `issue_label` 20-23
+- `main` 26-50
+
 ## `scripts/fix_old_posts.py` (6 KB) — Fixes two structural defects in blog posts generated before March 2026:
 - `dedupe_itemprop_metas` 36-81
 - `upgrade_section_title_divs` 84-135
@@ -190,10 +194,10 @@ Functions and snippets: https://raw.githubusercontent.com/imetrobert/imetrobert.
 - `is_redirect_stub` 21-28
 - `iso_date` 31-33
 
-## `scripts/rehearse_publish.py` (7 KB) — rehearse_publish.py - dress rehearsal of "Approve & Publish" on a COPY of the repo.
+## `scripts/rehearse_publish.py` (8 KB) — rehearse_publish.py - dress rehearsal of "Approve & Publish" on a COPY of the repo.
 - `newest_staged` 29-31
 - `run` 34-39
-- `main` 42-134
+- `main` 42-138
 
 ## `scripts/renderer.py` (79 KB) — Builds the HTML blog post from parsed content sections.
 Functions and snippets: https://raw.githubusercontent.com/imetrobert/imetrobert.github.io/main/docs/code/renderer/INDEX.md

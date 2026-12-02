@@ -98,6 +98,7 @@ The full wording lives in `scripts/runlog.py` (CATALOGUE). `python3 scripts/runl
 - **Redraft says rejected, issue unchanged**: working as designed. The quality gate (junk, too short, wrong format, copy of the current text)
   refused a bad draft and kept the good one. It retries once by itself.
 - **Funky model output**: the weaker lite models flatten the judgment sections. The log line "LITE MODEL" says when one answered.
+- **Approve log says "FINALIZE: share image was missing, drew ..."**: normal self-repair, not an error (scripts/finalize_publish.py).
 - **LinkedIn shows an old picture, a grey box or "No image found"**: LinkedIn keeps the preview it saw first, per address. Run
   linkedin.com/post-inspector on the exact link; if it still shows the old image, the image address needs a new `?v=N` (the
   December 2026 post uses `?v=2`). Posts and comments already published keep their old preview: delete and re-add the link.

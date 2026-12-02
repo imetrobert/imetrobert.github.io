@@ -54,3 +54,4 @@ The December 2026 issue is published (third regenerate; audit OK; Rehearse publi
 - 2026-12-01: docs/code-map.md and docs/code/ (one snippet per function of each script over 30 KB, huge functions in ~25 KB
   parts), rebuilt by workflow "Code map" on every push to scripts/, so free Claude reads one function instead of a 100 KB file.
   robots.txt disallows /docs/.
+- 2026-12-01: why the December share image was missing: Regenerate, Replay draft and Redraft committed only blog/staging/, so the card the renderer drew in blog/og/ was thrown away. They now also commit blog/og/, Discard removes a discarded draft's unused card, and Approve runs scripts/finalize_publish.py (draws a missing card, tags share links, makes latest.html equal the post). Rehearse publish runs the same step and now has 19 checks; a full local rehearsal on a stand-in draft with a missing card and untagged links passed 19/19. Publish commit message now says "The Briefing".
