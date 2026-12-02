@@ -31,9 +31,9 @@ To change code, quote the exact old text from the snippet and the new text; Robe
 - `flag_lines` 141-148
 - `verdict` 151-154
 - `newest_staged` 157-162
-- `audit` 165-186
-- `render` 189-201
-- `main` 204-210
+- `audit` 165-188
+- `render` 191-203
+- `main` 206-212
 
 ## `scripts/blog_index.py` (37 KB) — Reads blog post metadata and writes the blog/index.html listing page.
 Functions and snippets: https://raw.githubusercontent.com/imetrobert/imetrobert.github.io/main/docs/code/blog_index/INDEX.md
