@@ -178,7 +178,7 @@ ISSUE: {title}
 
 Write THREE separate follow-up posts. Each takes ONE practical use case, tip or change from the issue (a different one each time) and gives a small business owner something useful in 500 to 900 characters: a hook line of at most 150 characters, two or three short paragraphs, one question to the reader, then 3 to 5 hashtags on one line. Plain text, no emoji, no markdown, no link. Then choose the ONE page from this list that best matches the post's topic:
 {menu}
-and write a first comment of at most two sentences, in the first person, that points readers to that page for more (no link; the program adds it).
+Use a DIFFERENT page for each of the three posts. Then write a first comment of at most two sentences, in the first person, that points readers to that page for more, describing it in plain words (never write the page's id or the words "the ... page"; no link, the program adds it).
 
 OUTPUT FORMAT, exactly, repeated for 1, 2 and 3, labels on their own line ending with a colon:
 POST 1:
@@ -204,6 +204,16 @@ def parse_drip(raw, filename):
         page = re.sub(r"[^a-z]", "", page)
         if page not in TARGETS:
             raise ValueError(f"post {n} named an unknown page '{page}'")
+        # The model sometimes names one page in its comment ("the offices page") and another under PAGE:
+        # trust the comment, so the link matches what the reader is told.
+        named = [k for k in TARGETS if re.search(rf"\b{k}\b page", comment, re.I)]
+        if named and named[0] != page:
+            page = named[0]
+        comment = re.sub(r"\b(?:on |at )?the (\w+) page\b", lambda m: "here" if m.group(1).lower() in TARGETS else m.group(0), comment, flags=re.I)
+        # Three posts should point to three different pages; reuse costs nothing to fix, so swap in an unused one.
+        used = [d["page"] for d in drip]
+        if page in used:
+            page = next(k for k in ("subs", "consulting", "feasibility", "platforms", "automation") if k not in used)
         post = _clean_post(post, 400, 1300, f"Post {n}")
         comment = _clean_comment(comment, f"Post {n}")
         link = biz_link(page, "en", campaign(filename, n))
