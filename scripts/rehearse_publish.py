@@ -107,6 +107,10 @@ def main(argv):
     record("llms.txt lists the new post", name in llms or name.split("-", 3)[-1][:20] in llms)
     record("no old lowercase brand in the index or published post", "AI with Robert for Business" not in idx + read(f"blog/posts/{name}"),
            "blog/index.html or the post still has lowercase 'AI with Robert for Business' (expected for ARCHIVED posts only: see docs)")
+    m_og = re.search(r'og:image" content="https://www\.imetrobert\.com/([^"]+)"', read(f"blog/posts/{name}"))
+    record("the post's share image (og:image) exists as a file",
+           bool(m_og) and (os.path.exists(os.path.join(work, m_og.group(1))) or os.path.exists(os.path.join(ROOT, m_og.group(1)))),
+           "og:image points at a file that is not in the repo, so LinkedIn shows a grey placeholder: build it with scripts/og_image.py")
     plans = read("blog/ai-plan-changes.html")
     needs_plans = "New in Your AI Subscription" in page and 'class="dev-body"' in page
     record("pillar page ai-plan-changes.html exists and is filled (when the issue has plan items)",
