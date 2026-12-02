@@ -59,6 +59,8 @@ RULES = {
                "Check utils.feasibility_cta_html and that renderer still appends it."),
     "EMPTY_DESK": ("REVIEW", "From Robert's Desk is empty or very short.",
                    "Use the redraft box on the preview page for that section."),
+    "LONG_HEADLINE": ("REVIEW", "The headline is over 90 characters, so search results and LinkedIn cut it off.",
+                      "Optional: Regenerate with a comment asking for a shorter headline (under 80 characters)."),
     "NO_QUESTION": ("REVIEW", "The closing question is missing.",
                     "Regenerate; check parse_question."),
     "PLAN_NAME_UNCHECKED": ("REVIEW", "A plan name that may not exist is mentioned (for example 'ChatGPT Ultra').",
@@ -89,6 +91,8 @@ def page_findings(page):
     h1 = _html.unescape(re.sub(r"<[^>]+>", "", m.group(1))).strip() if m else ""
     if re.search(r"The Briefing\s*[—-]\s*\w+ \d{4}\s*$", h1) or not h1:
         add("GENERIC_TITLE", h1)
+    if len(h1) > 90:
+        add("LONG_HEADLINE", f"{len(h1)} characters")
     if re.search(r"AI with Robert for Business", page):
         add("BRAND_CASING")
     # dev-body / spot-body exist for every item; dev-company / spot-org are missing when the model gave no name.
