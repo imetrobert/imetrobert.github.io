@@ -8,9 +8,10 @@ read the right section below before editing.
 > `docs/` and are read on demand: `docs/blog-pipeline.md` (blog generation, approval page,
 > sourcing, dates, sharing) and `docs/site-rules.md` (SEO/AEO, never-index rules, icons,
 > brand mark). Use `grep -n '^##' docs/<file>` to find the section, then read only that range.
-> Scripts are big (`generate-preview-page.py` 112KB, `renderer.py` 80KB, `gemini.py` 81KB,
-> `parser.py` 47KB, `utils.py` 43KB, `blog_index.py` 37KB): grep for the function, never read
-> a whole file.
+> Scripts are big (`generate-preview-page.py` 119KB, `renderer.py` 79KB, `gemini.py` 82KB,
+> `utils.py` 63KB, `parser.py` 48KB, `blog_index.py` 38KB): never read a whole one. Open
+> `docs/code-map.md` (12 KB, every script and function), then fetch only that function's snippet
+> file (`docs/code/<script>/<function>.py`, rebuilt by the "Code map" workflow on every push).
 
 ## `index.html` — the homepage (hand-edited)
 

@@ -98,6 +98,12 @@ The full wording lives in `scripts/runlog.py` (CATALOGUE). `python3 scripts/runl
 - **Redraft says rejected, issue unchanged**: working as designed. The quality gate (junk, too short, wrong format, copy of the current text)
   refused a bad draft and kept the good one. It retries once by itself.
 - **Funky model output**: the weaker lite models flatten the judgment sections. The log line "LITE MODEL" says when one answered.
+- **LinkedIn shows an old picture, a grey box or "No image found"**: LinkedIn keeps the preview it saw first, per address. Run
+  linkedin.com/post-inspector on the exact link; if it still shows the old image, the image address needs a new `?v=N` (the
+  December 2026 post uses `?v=2`). Posts and comments already published keep their old preview: delete and re-add the link.
+- **Shared links end in `?utm_source=...&utm_medium=share`**: by design. LinkedIn, Email, Copy link and the Share sheet add
+  attribution tags (`utils.tag_share_links`), so Google Analytics shows who came from a forwarded link. Links inside the site
+  are never tagged on purpose.
 - **A 429 on the first model with almost no requests today** usually means that model has no free quota on this key. Weekly Model Scout demotes it.
 
 ## Rollback and LinkedIn features: what they do, and what looks like a bug (they are not)
@@ -142,6 +148,7 @@ rollback, run log), `python3 -W ignore scripts/test_rollback.py`, `python3 -W ig
 on every push to `scripts/` and every Monday; a red run means something drifted.
 
 ## Which file for what (only open the range you need; `grep -n "def name"`)
+- **No terminal (free Claude reading raw links)?** Open `docs/code-map.md` first: it lists every script and function, and for the big scripts links one small snippet file per function. Fetch the snippet, not the script.
 - Redraft logic and quality gates: `scripts/redraft_section.py` (check_text, verify_written, redraft)
 - Error codes and the run log: `scripts/runlog.py`
 - Prompts and the section specs: `scripts/gemini.py` (`_SPEC_*`, `generate_section_redraft`, `_call_gemini`)
@@ -167,8 +174,8 @@ If it cannot, ask it for exact edits (file, old text, new text) that you apply i
 
 **Universal starter (use when unsure)**
 ```
-Blog pipeline problem. Read docs/DIAGNOSE.md only, then the health report below. Do not open any file over 20 KB whole; use grep -n and read
-line ranges. Tell me: (1) the cause in one sentence, (2) the smallest fix, as exact old/new text for one file, (3) which test proves it:
+Blog pipeline problem. Read docs/DIAGNOSE.md only, then the health report below. Do not open any script over 30 KB whole: find the function in
+docs/code-map.md and read only its snippet file. Tell me: (1) the cause in one sentence, (2) the smallest fix, as exact old/new text for one file, (3) which test proves it:
 python3 -W ignore scripts/test_pipeline.py. Do not refactor anything. Health report:
 [paste]
 ```

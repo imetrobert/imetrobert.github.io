@@ -38,3 +38,19 @@ Afterwards: read the issue-check box, tap Rehearse publish, wait for PASS, then 
 
 ## Check after a change
 Open www.imetrobert.com on the phone and reload. For script changes: `python3 -W ignore scripts/test_pipeline.py` (the "Blog tests" workflow also runs on every push to `scripts/`).
+
+
+## LinkedIn shows the old picture or no picture for a post
+1. Check the image opens: the post's `og:image` address (in the page source, or `blog/og/<post file name>.jpg`).
+   If it is missing, run `python3 scripts/og_image.py blog/og/<post>.jpg "MONTH YEAR"` (or ask free Claude for the file to upload).
+2. Paste the exact link (tags included) into linkedin.com/post-inspector and tap Inspect, twice if needed.
+3. Still old? Change the image address in the post and `blog/posts/latest.html` (if it is the newest issue) from `.jpg` or
+   `.jpg?v=N` to `.jpg?v=N+1`, all three tags (og:image, twitter:image, JSON-LD image). Inspect again.
+4. Already-posted comments or Featured items: delete and re-add the link.
+
+## Attribution tags on links
+- Share buttons (LinkedIn, Email, Copy link, Share): tagged automatically, `utm_source=<channel>&utm_medium=share&utm_campaign=issue-YYYY-MM`
+  (`utils.tag_share_links`; run `python3 scripts/tag_share_links.py` to re-tag old pages, safe to repeat).
+- Links to biz.aiwithrobert.com: tagged `utm_source=imetrobert-blog` with a campaign per place (issue CTA, related reading, blog home).
+- Links you post yourself on LinkedIn: add `?utm_source=linkedin&utm_medium=social&utm_campaign=<what it is>`.
+- Never tag links between pages of www.imetrobert.com: it splits the visit in Google Analytics.

@@ -13,6 +13,7 @@
 User-agent: *
 Allow: /
 Disallow: /blog/staging/
+Disallow: /docs/
 
 # --- Answer engines / AI crawlers -------------------------------------------
 # Allowed on the public content so the blog can be cited, blocked on tooling.
@@ -20,45 +21,56 @@ Disallow: /blog/staging/
 User-agent: GPTBot
 Allow: /
 Disallow: /blog/staging/
+Disallow: /docs/
 
 User-agent: OAI-SearchBot
 Allow: /
 Disallow: /blog/staging/
+Disallow: /docs/
 
 User-agent: ChatGPT-User
 Allow: /
 Disallow: /blog/staging/
+Disallow: /docs/
 
 User-agent: ClaudeBot
 Allow: /
 Disallow: /blog/staging/
+Disallow: /docs/
 
 User-agent: Claude-Web
 Allow: /
 Disallow: /blog/staging/
+Disallow: /docs/
 
 User-agent: anthropic-ai
 Allow: /
 Disallow: /blog/staging/
+Disallow: /docs/
 
 User-agent: PerplexityBot
 Allow: /
 Disallow: /blog/staging/
+Disallow: /docs/
 
 User-agent: Google-Extended
 Allow: /
 Disallow: /blog/staging/
+Disallow: /docs/
 
 User-agent: Applebot-Extended
 Allow: /
 Disallow: /blog/staging/
+Disallow: /docs/
 
 User-agent: Bingbot
 Allow: /
 Disallow: /blog/staging/
+Disallow: /docs/
 
 User-agent: CCBot
 Allow: /
 Disallow: /blog/staging/
+Disallow: /docs/
 
 Sitemap: https://www.imetrobert.com/sitemap.xml
