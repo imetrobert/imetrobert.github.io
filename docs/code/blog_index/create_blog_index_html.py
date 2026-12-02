@@ -82,8 +82,8 @@ def create_blog_index_html(posts):
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="icon" type="image/png" sizes="32x32" href="/blog/favicon-32x32.png">
     <link rel="apple-touch-icon" href="/blog/apple-touch-icon.png">
-    <title>{BRAND} | What Low-Cost AI Plans Can Do for Small Business | {AUTHOR}</title>
-    <meta name="description" content="{BRAND}. Each month: what is new in ChatGPT, Claude, Gemini and Microsoft 365 Copilot plans, what it means for a small Canadian business, and use cases worth trying. By {AUTHOR}, Montreal.">
+    <title>The Briefing: What Low-Cost AI Plans Can Do for Small Business</title>
+    <meta name="description" content="A monthly briefing for small Canadian businesses: what is new in ChatGPT, Claude, Gemini and Copilot plans, and what to try. By Robert Simon.">
     <meta name="keywords" content="AI blog Canada, Canadian AI insights, AI news for Canadians, artificial intelligence Canada, AI strategy Canada, Montreal AI expert, Canadian business AI, AI adoption Canada, digital transformation Canada">
     <meta name="author" content="Robert Simon">
     <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">

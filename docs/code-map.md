@@ -26,14 +26,14 @@ To change code, quote the exact old text from the snippet and the new text; Robe
 - `main` 46-69
 
 ## `scripts/audit_issue.py` (10 KB) — audit_issue.py - checks a staged (or published) issue and says in plain words what to fix.
-- `_text_of` 73-76
-- `page_findings` 79-134
-- `flag_lines` 137-144
-- `verdict` 147-150
-- `newest_staged` 153-158
-- `audit` 161-182
-- `render` 185-197
-- `main` 200-206
+- `_text_of` 75-78
+- `page_findings` 81-138
+- `flag_lines` 141-148
+- `verdict` 151-154
+- `newest_staged` 157-162
+- `audit` 165-186
+- `render` 189-201
+- `main` 204-210
 
 ## `scripts/blog_index.py` (37 KB) — Reads blog post metadata and writes the blog/index.html listing page.
 Functions and snippets: https://raw.githubusercontent.com/imetrobert/imetrobert.github.io/main/docs/code/blog_index/INDEX.md
