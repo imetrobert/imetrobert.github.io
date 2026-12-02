@@ -268,13 +268,13 @@ def create_blog_index_html(posts):
     <meta property="og:url" content="https://www.imetrobert.com/blog/">
     <meta property="og:title" content="{BRAND} | What Low-Cost AI Plans Can Do for Small Business">
     <meta property="og:description" content="{BRAND_TAGLINE}. Written for small Canadian businesses by {AUTHOR}.">
-    <meta property="og:image" content="https://www.imetrobert.com/blog/og-blog.jpg">
+    <meta property="og:image" content="https://www.imetrobert.com/blog/og-blog.jpg?v=2">
     <meta property="og:site_name" content="{BRAND}">
     <meta property="og:locale" content="en_CA">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="{BRAND} | {AUTHOR}">
     <meta name="twitter:description" content="{BRAND_TAGLINE}. Written for small Canadian businesses by {AUTHOR}.">
-    <meta name="twitter:image" content="https://www.imetrobert.com/blog/og-blog.jpg">
+    <meta name="twitter:image" content="https://www.imetrobert.com/blog/og-blog.jpg?v=2">
     <meta name="twitter:creator" content="@thedigitalrobert">
     <script type="application/ld+json">
     {{
