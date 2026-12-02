@@ -115,6 +115,7 @@ jobs:
           SECTION: ${{ github.event.inputs.section }}
         run: |
           git add blog/staging/
+          git add blog/og/ 2>/dev/null || true   # the draft's share image (renderer writes blog/og/<post>.jpg)
           if git diff --staged --quiet; then
             echo "No changes"
           else

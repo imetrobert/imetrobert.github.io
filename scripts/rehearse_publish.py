@@ -77,6 +77,8 @@ def main(argv):
             '<meta name="robots" content="noindex, nofollow">',
             '<meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1">')
         open(f, "w", encoding="utf-8").write(t)
+    rc, out = run([sys.executable, "scripts/finalize_publish.py", name], work)
+    record("finalize_publish (share image, share tags, latest.html)", rc == 0, out[-300:])
     record("published copy is indexable (no noindex)", 'name="robots" content="noindex' not in open(prod, encoding="utf-8").read())
     os.remove(staged)
 
@@ -107,15 +109,17 @@ def main(argv):
     record("llms.txt lists the new post", name in llms or name.split("-", 3)[-1][:20] in llms)
     record("no old lowercase brand in the index or published post", "AI with Robert for Business" not in idx + read(f"blog/posts/{name}"),
            "blog/index.html or the post still has lowercase 'AI with Robert for Business' (expected for ARCHIVED posts only: see docs)")
-    m_og = re.search(r'og:image" content="https://www\.imetrobert\.com/([^"]+)"', read(f"blog/posts/{name}"))
+    m_og = re.search(r'og:image" content="https://www\.imetrobert\.com/([^"?]+)', read(f"blog/posts/{name}"))
     record("the post's share image (og:image) exists as a file",
-           bool(m_og) and (os.path.exists(os.path.join(work, m_og.group(1))) or os.path.exists(os.path.join(ROOT, m_og.group(1)))),
+           bool(m_og) and os.path.exists(os.path.join(work, m_og.group(1))),
            "og:image points at a file that is not in the repo, so LinkedIn shows a grey placeholder: build it with scripts/og_image.py")
     plans = read("blog/ai-plan-changes.html")
     needs_plans = "New in Your AI Subscription" in page and 'class="dev-body"' in page
     record("pillar page ai-plan-changes.html exists and is filled (when the issue has plan items)",
            (not needs_plans) or len(plans) > 2000,
            "the plans pillar page was not built from this issue's 'New in Your AI Subscription' items: check scripts/pillar_plans.py")
+    record("share links carry attribution tags", "utm_medium%3Dshare" in read(f"blog/posts/{name}") or "share-offsite" not in read(f"blog/posts/{name}"),
+           "LinkedIn share link has no utm tags: check utils.tag_share_links / finalize_publish.py")
     record("latest.html equals the new post", read("blog/posts/latest.html") == read(f"blog/posts/{name}"))
 
     shutil.rmtree(tmp, ignore_errors=True)

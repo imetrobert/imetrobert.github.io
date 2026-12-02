@@ -51,6 +51,9 @@ jobs:
       - name: Discard staged draft
         run: |
           rm -f "blog/staging/${{ github.event.inputs.staging_filename }}"
+          # Its share image too, unless a published post uses it (same name only if it was already published).
+          IMG="blog/og/$(basename "${{ github.event.inputs.staging_filename }}" .html).jpg"
+          if [ -f "$IMG" ] && ! grep -rqs "$IMG" blog/posts/; then git rm -q -f "$IMG" && echo "Removed unused $IMG"; fi
           echo "Discarded: blog/staging/${{ github.event.inputs.staging_filename }}"
 
       # Same placeholder used by approve-blog.yml — "nothing pending" is
