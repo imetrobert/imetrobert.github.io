@@ -1307,3 +1307,56 @@ def feasibility_cta_html(campaign=""):
         'small businesses and professional practices.</p>'
         '</div>'
     )
+
+
+# ── Attribution tags on share links ──────────────────────────────────────────
+# Every link a reader can SHARE from the blog (LinkedIn, Email, Copy link, the
+# phone's Share sheet) carries utm tags, so a visit from someone who clicked a
+# forwarded link shows in Google Analytics as e.g. source "email", medium
+# "share", campaign "issue-2026-12". Links that stay on www.imetrobert.com are
+# never tagged: utm tags on internal links restart the visit and break the
+# attribution they are meant to give. Idempotent: an already tagged URL is left.
+import re as _re_share
+from urllib.parse import quote as _q, unquote as _uq
+
+_SHARE_SOURCES = {"linkedin": "linkedin", "email": "email", "copy": "copy-link", "native": "share-sheet"}
+
+
+def share_campaign(url):
+    m = _re_share.search(r"/posts/(\d{4})-(\d{2})-\d{2}", url)
+    if m:
+        return f"issue-{m.group(1)}-{m.group(2)}"
+    return "blog-home" if url.rstrip("/").endswith("/blog") else "blog-page"
+
+
+def tagged_share_url(url, channel):
+    if "utm_source=" in url:
+        return url
+    sep = "&" if "?" in url else "?"
+    return f"{url}{sep}utm_source={_SHARE_SOURCES[channel]}&utm_medium=share&utm_campaign={share_campaign(url)}"
+
+
+def tag_share_links(page):
+    """Add attribution tags to the share controls in a rendered blog page."""
+    def li(m):
+        url = _uq(m.group(1))
+        return m.group(0) if "utm_source" in url else "share-offsite/?url=" + _q(tagged_share_url(url, "linkedin"), safe="")
+    page = _re_share.sub(r"share-offsite/\?url=([^\"&\s]+)", li, page)
+
+    def mail(m):
+        href = m.group(0)
+        def one(u):
+            url = _uq(u.group(0))
+            return u.group(0) if "utm_source" in url else _q(tagged_share_url(url, "email"), safe="")
+        return _re_share.sub(r"https%3A%2F%2Fwww\.imetrobert\.com%2F[A-Za-z0-9%._\-]+?\.html(?![A-Za-z0-9%._\-]*utm)|https%3A%2F%2Fwww\.imetrobert\.com%2Fblog%2F(?=%0A|%20|$)", one, href)
+    page = _re_share.sub(r'href="mailto:\?subject=[^"]*"', mail, page)
+
+    def btn(m):
+        tag = m.group(0)
+        ch = "native" if "share-native" in tag else "copy"
+        def one(u):
+            url = u.group(1).replace("&amp;", "&")
+            return u.group(0) if "utm_source" in url else 'data-share-url="' + tagged_share_url(url, ch).replace("&", "&amp;") + '"'
+        return _re_share.sub(r'data-share-url="([^"]+)"', one, tag)
+    page = _re_share.sub(r"<button[^>]*share-(?:copy|native)[^>]*>", btn, page, flags=_re_share.S)
+    return page

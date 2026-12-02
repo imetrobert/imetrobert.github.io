@@ -10,7 +10,7 @@ from html import escape as escape_html
 from urllib.parse import quote
 from utils import clean_filename, estimate_reading_time, get_issue_number, get_issue_labels
 from linkedin_hint import LINKEDIN_HINT
-from utils import (BRAND, BRAND_SHORT, BRAND_TAGLINE, AUTHOR, publisher_jsonld, feasibility_cta_html, related_pages_html,
+from utils import (tag_share_links, BRAND, BRAND_SHORT, BRAND_TAGLINE, AUTHOR, publisher_jsonld, feasibility_cta_html, related_pages_html,
                    is_government_entity, is_recognised_publication, is_newswire,
                    is_first_party_newsroom, uses_stock_phrase,
                    household_canadian_brands, is_household_canadian_brand)
@@ -1135,7 +1135,7 @@ def create_html_blog_post(content, title, excerpt, coverage_date=None, is_draft=
 </body>
 </html>'''
 
-    return html
+    return tag_share_links(html)  # attribution tags on share links (utils.tag_share_links)
 
 
 def _build_survey_cta():
