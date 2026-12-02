@@ -126,3 +126,9 @@ Read only the section you need (`grep -n '^## ' docs/blog-reference.md`):
 - Facts and where to look
 
 Decisions and history (why things are the way they are; read only when asked why or before reversing a decision): `docs/HISTORY.md`.
+
+## Handing Robert a fix (change files)
+Never ask Robert to hand-edit a file on his iPhone. Give the fix as ONE change file (format and rules:
+https://raw.githubusercontent.com/imetrobert/aiwithrobert-root/main/docs/CHANGE-FILES.md) and tell him to create it in this
+repo as `changes/SHORT-NAME.txt`. The "Apply change file" workflow applies it all-or-nothing, runs this repo's checks
+(`python3 -W ignore scripts/test_pipeline.py`), commits and restarts the build. Copy FIND text from the current file (or its docs/chunks piece), never from memory.
