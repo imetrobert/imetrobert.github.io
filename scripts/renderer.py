@@ -713,7 +713,7 @@ def create_html_blog_post(content, title, excerpt, coverage_date=None, is_draft=
     <meta property="article:tag" content="Digital Transformation">
     <meta property="article:tag" content="Montreal">
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="{clean_title_html} | AI News for Canadian Business">
+    <meta name="twitter:title" content="{clean_title_html} | {BRAND}">
     <meta name="twitter:description" content="{meta_desc_html}">
     <meta name="twitter:image" content="{og_image}">
     <meta name="twitter:image:alt" content="{og_alt}">
