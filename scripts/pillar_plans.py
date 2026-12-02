@@ -92,6 +92,18 @@ def build_page(rows):
 <meta name="author" content="Robert Simon">
 <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
 <link rel="canonical" href="{CANONICAL}">
+<meta property="og:type" content="article">
+<meta property="og:url" content="{CANONICAL}">
+<meta property="og:title" content="What changed in ChatGPT, Claude, Gemini and Copilot plans">
+<meta property="og:description" content="What the ChatGPT, Claude, Gemini and Microsoft 365 Copilot plans gained or changed, month by month, with sources. Written for small businesses.">
+<meta property="og:image" content="{BASE}/blog/og-blog.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:site_name" content="{H.escape(BRAND)}">
+<meta property="og:locale" content="en_CA">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="What changed in ChatGPT, Claude, Gemini and Copilot plans">
+<meta name="twitter:image" content="{BASE}/blog/og-blog.jpg">
 <script type="application/ld+json">
 {{"@context":"https://schema.org","@type":"Article","headline":"What changed in ChatGPT, Claude, Gemini and Copilot plans","dateModified":"{datetime.now().strftime('%Y-%m-%d')}","author":{{"@type":"Person","name":"Robert Simon","url":"{BASE}"}},"url":"{CANONICAL}","inLanguage":"en-CA","isAccessibleForFree":true}}
 </script>
