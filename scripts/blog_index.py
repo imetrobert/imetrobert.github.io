@@ -705,6 +705,9 @@ def update_blog_index():
 
     idx_html = create_blog_index_html(deduped)
     if idx_html:
+        from utils import tag_share_links
+        idx_html = tag_share_links(idx_html)  # attribution tags on share links
+    if idx_html:
         with open(index_file, "w", encoding="utf-8") as f:
             f.write(idx_html)
         print(f"Blog index updated ({len(deduped)} issues).")
