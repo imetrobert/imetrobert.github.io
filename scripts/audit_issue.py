@@ -162,8 +162,10 @@ def newest_staged():
     return max(files, key=os.path.getmtime) if files else None
 
 
-def audit(path, run_lines=None, write=True):
+def audit(path, run_lines=None, write=None):
     page = open(path, encoding="utf-8").read()
+    if write is None:   # only a draft in blog/staging/ updates the saved audit (tests audit temporary copies)
+        write = os.path.abspath(os.path.dirname(path)) == os.path.abspath(STAGING)
     findings = page_findings(page)
     if run_lines is None:      # e.g. after a redraft: keep the generation flags already saved for this file
         try:
