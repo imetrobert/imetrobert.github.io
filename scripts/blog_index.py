@@ -61,7 +61,7 @@ def _share_hrefs(url, title):
         "mailto:?subject=" + quote(subject, safe='')
         + "&body=" + quote(
             f"Thought this was worth your time — Robert Simon's monthly AI "
-            f"briefing for Canadian business leaders.\n\n{title}\n{url}\n",
+            f"briefing for small Canadian businesses.\n\n{title}\n{url}\n",
             safe=''
         )
     )
@@ -136,7 +136,7 @@ def extract_post_info(html_file):
             if p:
                 excerpt = tidy_excerpt(re.sub(r'\s+', ' ', p.get_text()).strip())
     if not excerpt:
-        excerpt = "Read the latest AI insights for Canadian business leaders."
+        excerpt = "Read the latest issue: what low-cost AI plans can do for a small Canadian business."
 
     # ---- Which ISSUE is this, and what period does it cover? ------------------
     # An issue is named for the month it is published in and covers the month
@@ -281,7 +281,7 @@ def create_blog_index_html(posts):
       "@context": "https://schema.org",
       "@type": "Blog",
       "name": "{BRAND}",
-      "description": "Monthly AI intelligence for Canadian business leaders by Robert Simon.",
+      "description": "Monthly AI briefing for small Canadian businesses by Robert Simon.",
       "url": "https://www.imetrobert.com/blog/",
       "inLanguage": "en-CA",
       "author": {{
@@ -555,7 +555,7 @@ def create_feed_xml(posts):
   <title>{BRAND} &#8212; {AUTHOR}</title>
   <link>https://www.imetrobert.com/blog/</link>
   <atom:link href="https://www.imetrobert.com/blog/feed.xml" rel="self" type="application/rss+xml"/>
-  <description>Monthly AI insights for Canadian business leaders. Expert analysis of AI breakthroughs, Canadian AI adoption data, and practical implementation strategies from Montreal-based AI Thought Leader Robert Simon.</description>
+  <description>Each month: what is new in ChatGPT, Claude, Gemini and Microsoft 365 Copilot plans, what it means for a small Canadian business, and use cases worth trying. By Robert Simon, Montreal.</description>
   <language>en-ca</language>
   <lastBuildDate>{build_date}</lastBuildDate>
   <image>

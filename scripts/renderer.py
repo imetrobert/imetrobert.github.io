@@ -703,7 +703,7 @@ def create_html_blog_post(content, title, excerpt, coverage_date=None, is_draft=
     <meta property="og:image:alt" content="{og_alt}">
     <meta property="og:site_name" content="{BRAND}">
     <meta property="og:locale" content="en_CA">
-    <meta property="article:published_time" content="{iso_date}T00:00:00+00:00">
+    <meta property="article:published_time" content="{iso_date}T09:00:00-05:00">
     <meta property="article:modified_time" content="{iso_date}T00:00:00+00:00">
     <meta property="article:author" content="Robert Simon">
     <meta property="article:section" content="AI Strategy">
@@ -1302,7 +1302,7 @@ def _build_share_row(canonical, title, issue_month_year):
     subject_q = quote(subject, safe='')
     body_q    = quote(
         f"Thought this was worth your time — Robert Simon's monthly AI briefing "
-        f"for Canadian business leaders.\n\n{title}\n{canonical}\n",
+        f"for small Canadian businesses.\n\n{title}\n{canonical}\n",
         safe=''
     )
 

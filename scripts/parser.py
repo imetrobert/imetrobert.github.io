@@ -1153,7 +1153,7 @@ def extract_title_and_excerpt(content, issue_month_year, coverage_month_name=Non
 
     if not excerpt or len(excerpt) < 50:
         coverage_clause = f", covering {coverage_month_name}'s developments" if coverage_month_name else ""
-        excerpt = f"Your monthly AI intelligence briefing for Canadian business leaders — {issue_month_year} issue{coverage_clause}."
+        excerpt = f"Your monthly AI briefing for small Canadian businesses — {issue_month_year} issue{coverage_clause}."
 
     if len(excerpt) > 220:
         excerpt = excerpt[:217].rstrip() + "..."
