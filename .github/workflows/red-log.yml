@@ -1,0 +1,20 @@
+name: Save red run lines
+# When any workflow below fails, the shared robot in imetrobert/aiwithrobert-root writes its error lines to
+# docs/LAST-RED-RUN.md (raw link readable by free Claude), so nobody has to copy logs on a phone.
+# Add a new workflow's name to this list when you add a workflow.
+on:
+  workflow_run:
+    workflows: ["AI answer check (is Robert named in AI answers?)", "Apply change file", "Approve & Publish Blog Post", "Blog health report", "Blog tests", "Clean merged branches", "Code map (for free Claude)", "Content gap suggestion (one guide worth adding)", "Discard Staged Blog Post", "Ping IndexNow", "Keepalive (prevent scheduled workflows from being auto-disabled)", "Redraft LinkedIn post", "Model Scout (find the best working free Gemini model)", "Generate Monthly AI Blog Post - Last Day of Month", "Plan research test (prints only)", "Promo kit", "Rebuild Blog Index (Run Once)", "Redraft One Section", "Regenerate Blog Post with Custom Prompt", "Rehearse publish (dry run of Approve, changes nothing)", "Replay draft (re-render from the saved Gemini answer, no quota)", "Reply helper", "Roll back latest blog issue", "Test All API Keys & Secrets"]
+    types: [completed]
+permissions:
+  contents: write
+  actions: read
+concurrency:
+  group: red-log
+  cancel-in-progress: false
+jobs:
+  save:
+    if: github.event.workflow_run.conclusion == 'failure' && github.event.workflow_run.head_branch == 'main'
+    uses: imetrobert/aiwithrobert-root/.github/workflows/red-log-reusable.yml@main
+    with:
+      run_id: ${{ github.event.workflow_run.id }}
