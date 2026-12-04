@@ -2,10 +2,10 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow, noarchive">
 <link rel="icon" type="image/svg+xml" href="/books/favicon.svg">
 <link rel="icon" type="image/png" sizes="32x32" href="/books/favicon-32.png">
 <link rel="apple-touch-icon" href="/books/apple-touch-icon.png">
-<meta name="robots" content="noindex, nofollow, noarchive">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Latkes in Gatkes</title>
 <meta name="description" content="An illustrated Hanukkah picture book in rhyme by Robert Simon.">
@@ -13,14 +13,14 @@
 <meta property="og:title" content="Latkes in Gatkes">
 <meta property="og:description" content="An illustrated Hanukkah picture book in rhyme by Robert Simon.">
 <meta property="og:url" content="https://www.imetrobert.com/books/latkes-in-gatkes.html">
-<meta property="og:image" content="https://www.imetrobert.com/books/latkes-in-gatkes-cover.jpg">
+<meta property="og:image" content="https://www.imetrobert.com/books/latkes-in-gatkes-cover.jpg?v=2">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Cover of Latkes in Gatkes: Zaidie with a plate of latkes and young Yossel in a snowy shtetl">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Latkes in Gatkes">
 <meta name="twitter:description" content="An illustrated Hanukkah picture book in rhyme by Robert Simon.">
-<meta name="twitter:image" content="https://www.imetrobert.com/books/latkes-in-gatkes-cover.jpg">
+<meta name="twitter:image" content="https://www.imetrobert.com/books/latkes-in-gatkes-cover.jpg?v=2">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT@9..144,400..800,100&family=Alegreya:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
@@ -61,18 +61,21 @@ figure::after{content:"";position:absolute;inset:0;pointer-events:none;box-shado
 .cover figure{aspect-ratio:auto;min-height:min(78vh,720px)}
 .cover .spread::before,.plain .spread::before{display:none}
 .ctitle{position:absolute;inset:0;z-index:3;display:flex;flex-direction:column;align-items:center;padding-top:clamp(20px,5vh,60px);text-align:center;pointer-events:none}
+.ctitle h1 .hl{display:block;width:min(340px,64vw);height:auto;filter:drop-shadow(0 8px 18px #000a)}
 .ctitle h1{margin:0;font:800 clamp(44px,8vw,104px)/.95 Fraunces,serif;font-variation-settings:"SOFT" 100;color:#f6c45e;text-shadow:0 3px 0 #7d2a35,0 8px 24px #000a;text-wrap:balance}
 .ctitle .sub{margin-top:10px;font:italic clamp(16px,1.8vw,22px) Alegreya,serif;color:#f7eedc;text-shadow:0 2px 8px #000}
 .ctitle .by{position:absolute;bottom:clamp(14px,3vh,30px);font:600 clamp(17px,1.9vw,24px) Fraunces,serif;color:#f7eedc;text-shadow:0 2px 10px #000;letter-spacing:.02em}
 .plain .spread{grid-template-columns:1fr;max-width:860px}
 .plain .txt{text-align:center;align-items:center;padding:clamp(30px,6vw,70px)}
 .plain figure{aspect-ratio:16/9}
+.tp h2 .hl{display:block;width:min(400px,78vw);height:auto;margin:0 auto}
 .tp h2{margin:0;font:800 clamp(40px,6vw,72px)/1 Fraunces,serif;font-variation-settings:"SOFT" 100;color:var(--burg);text-wrap:balance}
 .tp .k{font:italic 20px Alegreya,serif;color:#7a5a3a;margin:12px 0 26px}
 .tp .au{font:600 clamp(20px,2.2vw,26px) Fraunces,serif;color:var(--ink)}
 .tp .au small{display:block;font:italic 16px Alegreya,serif;color:#8a6a4a;margin-bottom:4px}
 .ded p{font-style:italic;font-size:clamp(20px,2vw,24px)}
 .end h2{margin:0 0 .4em;font:800 clamp(34px,4.6vw,56px)/1.05 Fraunces,serif;color:var(--burg);font-variation-settings:"SOFT" 100;text-wrap:balance}
+.end .big .hl{display:block;width:min(520px,92%);height:auto;margin:0 auto}
 .end .big{font:800 clamp(30px,4vw,50px)/1.1 Fraunces,serif;color:var(--honey);text-shadow:0 2px 0 #7d2a35;margin-top:.5em}
 </style>
 <style>
@@ -158,6 +161,34 @@ body.notes .nt{display:block}
 const C={honey:'#d9a441',cream:'#f6ecd8',amber:'#c98a3c',brown:'#6b4428',dbrown:'#3a2416',burg:'#7d2a35',blue:'#4a6a9a',navy:'#2f4466',skin:'#efc9a4',skinS:'#dba582',beard:'#f5f2eb'};
 let seed=11;const R=()=>{seed=(seed*16807)%2147483647;return (seed-1)/2147483646};
 let uid=0;
+
+const HL=window.HL=(()=>{const S=10;
+const bar=(a,b,y,h)=>`M${a} ${y+3}L${b} ${y}L${b} ${y+h-3}L${a} ${y+h}Z`;
+const stem=(x,y0,y1,w=S)=>`M${x} ${y0}L${x+w} ${y0}L${x+w-1} ${y1}L${x+1} ${y1}Z`;
+const wedge=(x,y)=>`M${x} ${y-1}L${x+13} ${y-1}L${x} ${y+15}Z`;
+const diag=(x0,y0,x1,y1,w)=>`M${x0} ${y0}L${x0+w} ${y0}L${x1+w} ${y1}L${x1} ${y1}Z`;
+const G={
+L:[60,[bar(0,20,0,13),stem(4,0,100),bar(4,60,82,18)]],
+A:[70,[]],
+T:[66,[bar(0,66,0,18),wedge(0,18),stem(29,18,100)]],
+K:[70,[stem(4,0,100),diag(52,0,10,54,19),diag(22,48,58,100,S+1)]],
+E:[60,[stem(4,0,100),bar(4,60,0,18),bar(4,50,44,10),bar(4,60,82,18)]],
+S:[62,[bar(4,62,0,18),stem(4,10,52),bar(4,58,44,12),stem(51,50,90),bar(0,58,82,18)]],
+I:[30,[bar(0,30,0,18),wedge(0,18),stem(11,18,100)]],
+N:[70,[bar(0,18,0,13),stem(4,0,100),stem(58,0,100),diag(4,0,48,100,19)]],
+G:[66,[bar(4,66,0,18),stem(4,0,100),bar(4,66,82,18),stem(55,48,90),bar(32,66,44,10)]],
+' ':[22,[]],'!':[24,[stem(6,0,72,10),`M5 84h12v16h-12Z`]]};
+/* A = a little pair of Zaidie's gatkes: waistband on top, two legs as the A's legs, red pinstripes, blue darned patch */
+const GK_A=`<path d="M9 3Q35 -2 61 3L60 17Q35 13 10 17Z"/><path d="M12 15L35 15L35 36L23 99L-1 96Z"/><path d="M35 15L58 15L71 96L47 99L35 36Z"/>`;
+const GK_D=`<path d="M0 88L24 91L23 99L-1 96Z" fill="#b8434f"/><path d="M46 91L70 88L71 96L47 99Z" fill="#b8434f"/><path d="M10 62L28 64M42 64L60 62" stroke="#7d2a35" stroke-width="3" stroke-linecap="round"/><rect x="50" y="44" width="11" height="10" rx="2" fill="#4a6a9a" stroke="#2f4466" stroke-width="1.5" stroke-dasharray="3 2" transform="rotate(-6 55 49)"/><path d="M14 9Q35 6 56 9" stroke="#d9c39b" stroke-width="2" fill="none" stroke-dasharray="3 3"/>`;
+function word(w,x,y,s,gap=11){let d='',a='';for(const ch of w){const g=G[ch];if(!g)continue;const t=`translate(${x} ${y}) scale(${s})`;
+ if(ch==='A')a+=`<g transform="${t}">%A%</g>`;else if(g[1].length)d+=`<path transform="${t}" d="${g[1].join('')}"/>`;x+=(g[0]+gap)*s}return [d,x,a]}
+function width(w,s,gap=11){let x=0;for(const ch of w)x+=(G[ch][0]+gap)*s;return x-gap*s}
+function art(lines,vw,gid){/* lines:[[text,scale,yTop]] */let d='',a='';for(const[t,s,y]of lines){const x=(vw-width(t,s))/2;const r=word(t,x,y,s);d+=r[0];a+=r[2]}
+return `<g fill="#5a1d26" transform="translate(0 6)">${d}${a.split('%A%').join(GK_A)}</g><g fill="url(#${gid})" stroke="#7d2a35" stroke-width="5" stroke-linejoin="round" paint-order="stroke">${d}</g><g stroke="#7d2a35" stroke-width="4" stroke-linejoin="round" paint-order="stroke"><g fill="url(#gk)">${a.split('%A%').join(GK_A)}</g>${a.split('%A%').join(GK_D)}</g>`}
+const grad=id=>`<defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe08a"/><stop offset=".55" stop-color="#f2b54b"/><stop offset="1" stop-color="#d9902e"/></linearGradient></defs>`;
+return {stacked:(id='hlg')=>`<svg class="hl" viewBox="0 0 470 300" role="img" aria-label="Latkes in Gatkes">${grad(id)}${art([['LATKES',1,8],['IN',.5,128],['GATKES',1,190]],470,id)}</svg>`,
+ line:(t,id='hlg2')=>{const w=width(t,1)+20;return `<svg class="hl" viewBox="0 0 ${w.toFixed(0)} 118" role="img" aria-label="${t}">${grad(id)}${art([[t,1,6]],w,id)}</svg>`}}})();
 
 /* ---------- small helpers ---------- */
 const snow=(n,x0=0,w=800,h=640,clip='')=>{let s=`<g${clip?` clip-path="url(#${clip})"`:''}>`;for(let i=0;i<n;i++){const x=(x0+R()*w).toFixed(0),r=(1.2+R()*2.8).toFixed(1),d=(7+R()*9).toFixed(1),dl=(-R()*16).toFixed(1),dx=(R()*44-22).toFixed(0);s+=`<circle class="sn" cx="${x}" cy="0" r="${r}" style="--dx:${dx}px;--h:${h}px;animation-duration:${d}s;animation-delay:${dl}s"/>`}return s+'</g>'};
@@ -358,7 +389,7 @@ const feivel=(x,y)=>`<g class="peekin"><path d="M${x-30} ${y+60}Q${x} ${y+40} ${
 /* ---------- pages ---------- */
 const P=[];
 const story=(t,svg,nt)=>P.push({k:'story',t,svg,nt});
-P.push({k:'cover',svg:()=>village({door:1,seed:5})+zaidie({x:540,y:568,s:.98,e:'happy',a:'hold',hat:1,held:plate(4,-214)})+kid({x:330,y:575,s:1.05,e:'wow',a:'up',cap:1,cls:'bob'})+snow(70)});
+P.push({k:'cover',svg:()=>village({door:1,seed:5})+zaidie({x:522,y:542,s:.7,e:'happy',a:'hold',hat:1,held:plate(4,-214)})+kid({x:300,y:548,s:.8,e:'wow',a:'up',cap:1,cls:'bob'})+snow(70)});
 P.push({k:'title',svg:()=>{let s=`<rect width="800" height="450" fill="url(#sky)"/><path d="M0 330Q400 300 800 330V450H0Z" fill="#edf1f7"/><rect x="90" y="120" width="12" height="230" fill="#5a3a28"/><rect x="698" y="120" width="12" height="230" fill="#5a3a28"/><path d="M96 140Q400 200 704 140" stroke="#d9c39b" stroke-width="3" fill="none"/>`;
 const gk=(cx,cy,r)=>`<g transform="translate(${cx} ${cy}) rotate(${r})"><g class="sway" style="animation-duration:${(2.6+Math.abs(r)/4).toFixed(1)}s"><rect x="-6" y="-6" width="12" height="10" fill="#d9c39b"/><path d="M-34 0H34L32 40L26 150Q14 156 4 150L0 52L-4 150Q-14 156 -26 150L-32 40Z" fill="url(#gk)" stroke="#d9c39b" stroke-width="2"/><rect x="10" y="88" width="16" height="14" rx="3" fill="${C.blue}" stroke="#2f4466" stroke-dasharray="3 2"/></g></g>`;
 s+=gk(300,170,-3)+gk(500,170,3)+`<g transform="translate(400 188)"><path d="M-14 0h28l-4 46q-10 4 -20 0Z" fill="url(#gk)" stroke="#d9c39b" stroke-width="2"/></g>`+snow(40,0,800,460);return s}});
@@ -528,10 +559,10 @@ const NT=['Illustration','Characters','Setting & light','Details','Animation'];
 const notes=()=>'';
 const svg=(f,vb='0 0 800 600')=>`<svg viewBox="${vb}" preserveAspectRatio="xMidYMid slice" role="img">${f()}</svg>`;
 let sn=0;const html=P.map((p,i)=>{
-if(p.k==='cover')return `<section class="pg cover" data-l="Cover" data-a="cover"><div class="spread"><figure>${svg(p.svg)}<div class="ctitle"><h1>Latkes in Gatkes</h1><div class="sub">A Hanukkah story in rhyme</div><div class="by">by Robert Simon</div></div></figure></div></section>`;
-if(p.k==='title')return `<section class="pg plain tp" data-l="Title page" data-a="title"><div class="spread"><figure>${svg(p.svg,'0 0 800 450')}</figure><div class="txt"><h2>Latkes in Gatkes</h2><div class="k">An illustrated Hanukkah story in rhyme</div><div class="au"><small>Written by </small>Robert Simon</div>${notes(['Title vignette: two pairs of Zaidie’s gatkes and one tiny child’s pair on a washing line in the snow.','No characters; the gatkes are the characters.','Night sky, snowy yard, wooden posts.','The blue darned patch is visible on each big pair. The small pair at the centre hints at the ending.','The gatkes sway on the line (2.6–3.4 s, back and forth, out of step). Snow falls.'],'Title page notes')}</div></div></section>`;
+if(p.k==='cover')return `<section class="pg cover" data-l="Cover" data-a="cover"><div class="spread"><figure>${svg(p.svg)}<div class="ctitle"><h1>${HL.stacked('hlc')}</h1><div class="sub">A Hanukkah story in rhyme</div><div class="by">by Robert Simon</div></div></figure></div></section>`;
+if(p.k==='title')return `<section class="pg plain tp" data-l="Title page" data-a="title"><div class="spread"><figure>${svg(p.svg,'0 0 800 450')}</figure><div class="txt"><h2>${HL.stacked('hlt')}</h2><div class="k">An illustrated Hanukkah story in rhyme</div><div class="au"><small>Written by </small>Robert Simon</div>${notes(['Title vignette: two pairs of Zaidie’s gatkes and one tiny child’s pair on a washing line in the snow.','No characters; the gatkes are the characters.','Night sky, snowy yard, wooden posts.','The blue darned patch is visible on each big pair. The small pair at the centre hints at the ending.','The gatkes sway on the line (2.6–3.4 s, back and forth, out of step). Snow falls.'],'Title page notes')}</div></div></section>`;
 if(p.k==='ded')return `<section class="pg plain ded" data-l="Dedication" data-a="dedication"><div class="spread"><div class="txt"><p>For every Zaidie who kept a light burning, <br>and for every child who ever asked, “But why?”</p><div class="folio">✦</div></div></div></section>`;
-if(p.k==='end')return `<section class="pg plain end" data-l="A Hanukkah message" data-a="end"><div class="spread"><figure>${svg(p.svg,'0 0 800 450')}</figure><div class="txt"><h2>The light of one generation becomes the light of the next.</h2><p>Hanukkah means “dedication”: making something holy and new again. Every year we light one more candle, eight nights in a row, to remember a small jar of oil that was never meant to last, and did.</p><p>Traditions live because we share them: in the kitchen, by the window, in the questions children ask and the stories grandparents tell, and sometimes in a pair of very old, very itchy underwear.</p><div class="big">Latkes in Gatkes!</div><p style="margin-top:.6em"><em>Happy Hanukkah. Chag sameach.</em></p>${notes(['The fully lit menorah, large and centred, glowing on a dark brown ground.','None.','The brightest, warmest light in the book.','All eight candles plus the shamash.','Nine flames flicker out of step; the glow behind them breathes (2.4 s).'],'Closing page notes')}</div></div></section>`;
+if(p.k==='end')return `<section class="pg plain end" data-l="A Hanukkah message" data-a="end"><div class="spread"><figure>${svg(p.svg,'0 0 800 450')}</figure><div class="txt"><h2>The light of one generation becomes the light of the next.</h2><p>Hanukkah means “dedication”: making something holy and new again. Every year we light one more candle, eight nights in a row, to remember a small jar of oil that was never meant to last, and did.</p><p>Traditions live because we share them: in the kitchen, by the window, in the questions children ask and the stories grandparents tell, and sometimes in a pair of very old, very itchy underwear.</p><div class="big">${HL.line('LATKES IN GATKES!','hle')}</div><p style="margin-top:.6em"><em>Happy Hanukkah. Chag sameach.</em></p>${notes(['The fully lit menorah, large and centred, glowing on a dark brown ground.','None.','The brightest, warmest light in the book.','All eight candles plus the shamash.','Nine flames flicker out of step; the glow behind them breathes (2.4 s).'],'Closing page notes')}</div></div></section>`;
 if(p.k==='bible')return '%%BIBLE%%';
 sn++;return `<section class="pg" data-l="Page ${sn} of 16" data-a="p${String(sn).padStart(2,'0')}"><div class="spread"><figure>${svg(p.svg)}</figure><div class="txt">${fmt(p.t)}<div class="folio">${sn}</div>${notes(p.nt)}</div></div></section>`}).join('');
 
