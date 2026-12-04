@@ -76,6 +76,83 @@
      ]
     }
    ]
+  },
+  {
+   "date": "2026-12-04",
+   "results": [
+    {
+     "q": "AI tutor for seniors in Côte Saint-Luc, Montreal",
+     "named": true,
+     "cited": true,
+     "sources": [
+      "aiwithrobert.com",
+      "aiwithrobert.com",
+      "aiwithrobert.com",
+      "senior-tech.ca",
+      "srtechconnect.com"
+     ]
+    },
+    {
+     "q": "AI training for small businesses in Montreal",
+     "named": false,
+     "cited": false,
+     "sources": [
+      "zenidata.ai",
+      "rushanet.com",
+      "webleafai.ca",
+      "itsabdulbuilds.com",
+      "fournia.net"
+     ]
+    },
+    {
+     "q": "who is Robert Simon, AI thought leader in Montreal",
+     "named": true,
+     "cited": true,
+     "sources": [
+      "aiwithrobert.com",
+      "imetrobert.com",
+      "aiwithrobert.com",
+      "aiwithrobert.com",
+      "aiwithrobert.com"
+     ]
+    },
+    {
+     "q": "free AI feasibility check for a small business in Canada",
+     "named": false,
+     "cited": false,
+     "sources": [
+      "alexic.ca",
+      "pythontechnologies.ca",
+      "brianbusiness.com",
+      "cloudforces.ca",
+      "highridgeai.com"
+     ]
+    },
+    {
+     "q": "formation en IA pour les aînés à Montréal",
+     "named": true,
+     "cited": true,
+     "sources": [
+      "aiwithrobert.com",
+      "danaipro.com",
+      "insertech.ca",
+      "sat.qc.ca",
+      "ivado.ca"
+     ]
+    },
+    {
+     "q": "monthly briefing on what low-cost AI plans can do for small Canadian businesses",
+     "named": false,
+     "cited": false,
+     "sources": [
+      "ridegellconsulting.com",
+      "aurixlab.com",
+      "northboundadvisory.com",
+      "chase.ca",
+      "aurora-designs.ca"
+     ]
+    }
+   ]
   }
  ]
 }
