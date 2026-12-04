@@ -1,5 +1,5 @@
 name: Keep games and books out of search
-# Adds the noindex tag to any game in games/ or book in books/ that lacks it (see docs/GAMES.md and docs/BOOKS.md).
+# Adds the noindex tag to any game in games/ that lacks it, and the folder icon to games and books (books are public since 2026-12-04; see docs/GAMES.md and docs/BOOKS.md).
 # Runs on pushes to games/, daily (commits made by other robots do not trigger push workflows), and by hand.
 on:
   push:

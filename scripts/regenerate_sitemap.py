@@ -56,6 +56,13 @@ if os.path.exists("blog/canadian-ai-adoption.html"):
 # the highest non-homepage priority — once a wave actually exists.
 if os.path.exists("blog/canadian-ai-pulse.html"):
     entries.append((f"{BASE_URL}/blog/canadian-ai-pulse.html", today, "0.90"))
+# Picture books in books/ are public (Robert's choice, 2026-12-04); skip any page marked noindex.
+import glob
+for bpath in sorted(glob.glob("books/*.html")):
+    with open(bpath, encoding="utf-8", errors="replace") as bf:
+        if re.search(r'<meta[^>]+name=["\']robots["\'][^>]+noindex', bf.read(), re.I):
+            continue
+    entries.append((f"{BASE_URL}/{bpath}", today, "0.6"))
 for i, fname in enumerate(posts):
     priority = "0.90" if i == 0 else ("0.75" if i == 1 else "0.65")
     entries.append((f"{BASE_URL}/blog/posts/{fname}", iso_date(fname), priority))
