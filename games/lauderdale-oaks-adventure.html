@@ -1,0 +1,777 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#1a1a1a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Lauderdale Oaks Adventure</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a lost 1980 cartridge, deadpan condo comedy
+   IDEA: an Atari 2600 console: black wood-grain bezel, chunky pixels, big plastic buttons
+   PICTURE: the game screen itself, 13 rooms of Lauderdale Oaks in fat pixels
+   COLOUR and TYPE: Atari palette (brick red, palm green, pool blue, condo beige); Press Start 2P
+   LAYOUT: screen on top, joystick D-pad + GRAB / USE buttons below, keyboard also works */
+html,body{margin:0;height:100%;background:#111;overflow:hidden;overscroll-behavior:none;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+body{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);box-sizing:border-box;font-family:"Press Start 2P","Courier New",monospace;background:linear-gradient(#2a1a10,#110a05)}
+#bezel{padding:8px;border-radius:10px;background:repeating-linear-gradient(90deg,#3b2414 0 6px,#4a2e1a 6px 9px,#2e1b0e 9px 14px);box-shadow:0 0 0 3px #000,0 10px 30px rgba(0,0,0,.6)}
+canvas{display:block;image-rendering:pixelated;image-rendering:crisp-edges;touch-action:none;background:#000}
+#pad{display:flex;align-items:center;justify-content:space-between;gap:18px;touch-action:none}
+.dpad{display:grid;grid-template-columns:repeat(3,50px);grid-template-rows:repeat(3,44px);gap:4px}
+.btn{appearance:none;border:0;border-radius:8px;background:linear-gradient(#3a3a3a,#1c1c1c);color:#e8e8e8;font:inherit;font-size:12px;box-shadow:0 4px 0 #000;touch-action:none;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}
+.btn:active,.btn.on{transform:translateY(3px);box-shadow:0 1px 0 #000}
+.btn:focus-visible{outline:3px solid #ffd33a;outline-offset:2px}
+#up{grid-column:2;grid-row:1}#left{grid-column:1;grid-row:2}#right{grid-column:3;grid-row:2}#down{grid-column:2;grid-row:3}
+.side{display:grid;grid-template-columns:auto auto;gap:10px;align-items:center}
+.round{width:70px;height:70px;border-radius:50%;font-size:9px;background:radial-gradient(circle at 35% 30%,#ff7a5c,#c83c1e 60%,#7e1c0a);box-shadow:0 5px 0 #4a0f04}
+#use{background:radial-gradient(circle at 35% 30%,#ffe27a,#d8a400 60%,#8a6400);color:#1a1200;box-shadow:0 5px 0 #4e3800}
+.small{height:30px;font-size:8px;padding:0 10px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="bezel"><canvas id="game" aria-label="Lauderdale Oaks Adventure game"></canvas></div>
+<div id="pad">
+  <div class="dpad">
+    <button class="btn" id="up" aria-label="Up">▲</button>
+    <button class="btn" id="left" aria-label="Left">◀</button>
+    <button class="btn" id="right" aria-label="Right">▶</button>
+    <button class="btn" id="down" aria-label="Down">▼</button>
+  </div>
+  <div class="side">
+    <button class="btn round" id="grab" aria-label="Grab or drop">GRAB</button>
+    <button class="btn round" id="use" aria-label="Use item">USE</button>
+    <button class="btn small" id="pause" aria-label="Pause">PAUSE</button>
+    <button class="btn small" id="mute" aria-label="Sound">SOUND</button>
+  </div>
+</div>
+<script>
+'use strict';
+/* =====================================================================
+   LAUDERDALE OAKS ADVENTURE: The Hunt for the Hand Marks
+   Hero: Robbie, a hound in glasses.
+   Code map (search for the banner lines):
+   1 CONSTANTS + PALETTE      5 ENEMIES (AI)        9 SOUND + MUSIC
+   2 SPRITES                  6 GAME STATE          10 INPUT
+   3 ROOMS (the map)          7 UPDATE              11 MAIN LOOP
+   4 ITEMS + HAND MARKS       8 DRAWING
+   To add a room: add it to ROOMS with a grid position and matching exits.
+   ===================================================================== */
+{
+/* ===================== 1 CONSTANTS + PALETTE ===================== */
+const W = 320, H = 232, TOP = 24, T = 16, COLS = 20, ROWS = 12, RH = ROWS * T; // room is 320x192 below a 24px HUD
+const FONT = '"Press Start 2P", "Courier New", monospace';
+const C = {                 // Atari-ish limited palette
+  black: '#000000', white: '#ececec', grey: '#8e8e8e', dgrey: '#4a4a4a', brick: '#a8402a', brickD: '#6e2414',
+  roof: '#b8563c', tan: '#d2a66c', sand: '#e0c890', palm: '#3c9c3c', palmD: '#1c6c1c', pool: '#3c78d8', poolL: '#7cb4ff',
+  gold: '#e8c43c', yellow: '#fce08c', red: '#d82800', blue: '#2c50c8', navy: '#1c2870', pink: '#e87cb4', purple: '#9c48c8',
+  orange: '#e87c1c', teal: '#2ca8a0', brown: '#7c4c1c', beige: '#c8b48c', green: '#5cb83c', cyan: '#5ce0e0', skin: '#e8b48c'
+};
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const rand = (a, b) => a + Math.random() * (b - a);
+const pick = a => a[Math.floor(Math.random() * a.length)];
+const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+
+/* ===================== 2 SPRITES (8-wide grids, drawn at 2x) ===================== */
+const SP = {};
+function sprite(name, rows, pal) {
+  const make = (flip) => {
+    const c = document.createElement('canvas'); c.width = 8; c.height = rows.length; const g = c.getContext('2d');
+    rows.forEach((r, y) => [...r].forEach((ch, x) => { if (pal[ch]) { g.fillStyle = pal[ch]; g.fillRect(flip ? 7 - x : x, y, 1, 1); } }));
+    return c;
+  };
+  SP[name] = { r: make(false), l: make(true) };
+}
+const HOUND_PAL = { b: '#c8873e', d: '#6b3a1a', k: '#000', w: '#fff', r: '#d82800', y: '#3c78d8', s: '#a86a2a', g: '#000', e: '#9ce8ff' };
+// Robbie: a hound in a blue shirt, always wearing his glasses
+const HB = ["...bbb..", ".ddbgggb", "dddgegeb", "dd.bbbbk", "d..bbww.", "....rr..", "...yyyy.", "..yyyyyy", "...yyyy."];
+sprite('hound0', HB.concat(["...b..b.", "..bb.bb."]), HOUND_PAL);
+sprite('hound1', HB.concat(["....bb..", "...b.bb."]), HOUND_PAL);
+function person(name, head, body, pal) {
+  sprite(name + '0', head.concat(body, ["..s..s..", ".ww..ww."]), pal);
+  sprite(name + '1', head.concat(body, ["...s.s..", "..ww.ww."]), pal);
+}
+const BASE = { s: C.skin, k: '#000', w: '#fff' };
+person('man', ["..wwww..", ".wssssw.", "..kssk..", "..ssss..", "...ss..."], [".hhhhhh.", "hhphhphh", "s.hhhh.s", "..cccc..", "..c..c.."], Object.assign({ h: C.orange, p: C.yellow, c: C.tan }, BASE));
+person('lady', [".vvvvvv.", "vvssssvv", "..kkkk..", "..ssss..", "...ss..."], [".mmmmmm.", "mmmmmmmm", "s.mmmm.s", "..mmmm..", ".mmmmmm."], Object.assign({ v: '#c8b4f0', m: C.pink }, BASE));
+person('clip', ["...gg...", "..gggg..", "..skks..", "..ssss..", "...ss..."], [".nnnnnn.", "nnnnnnoo", "s.nnnnoo", "..nnnn..", "..zzzz.."], Object.assign({ g: '#9a9a9a', n: C.teal, o: C.brown, z: C.navy }, BASE));
+person('pres', [".wwwwww.", "wkkkkkkw", "..skks..", "..ssss..", "...ss..."], [".zzzzzz.", "zrzzzzzz", "s.zrzz.s", "..zzrz..", "..zzzz.."], Object.assign({ z: C.navy, r: C.red }, BASE));
+person('watch', ["eeeeeeee", "..eeee..", "..kkkk..", "..ssss..", "...ss..."], [".ffffff.", "ffkkffff", "s.ffff.s", "..cccc..", "..c..c.."], Object.assign({ e: C.sand, f: C.green, c: C.tan }, BASE));
+person('goss', [".q.q.q..", ".vvvvvv.", "..skks..", "..ssss..", "...ss..."], [".uuuuuu.", "uuuuuuuu", "s.uuuu.s", "..uuuu..", ".uuuuuu."], Object.assign({ q: C.pink, v: '#f0f0f0', u: C.poolL }, BASE));
+// items
+const HAND = [".x.x.x..", ".x.x.x.x", ".x.x.x.x", ".xxxxxxx", "xxxxxxxx", "xxxxxxx.", ".xxxxx..", "..xxx..."];
+sprite('i_tag', ["...kk...", "..k..k..", "..yyyy..", ".yyyyyy.", ".yykkyy.", ".yyyyyy.", ".yyyyyy.", "..yyyy.."], { k: '#000', y: C.yellow });
+sprite('i_master', [".ooo....", "o...o...", "o...oooo", ".ooo..o.", "......oo", "........", "........", "........"], { o: C.gold });
+sprite('i_maint', ["........", ".gg.....", "g..g....", "g..ggggg", ".gg..g.g", "........", "........", "........"], { g: '#b4b4b4' });
+sprite('i_card', ["........", "wwwwwwww", "kkkkkkkk", "wwwwwwww", "wbbwwwww", "wbbwwwww", "wwwwwwww", "........"], { w: '#fff', k: '#222', b: C.blue });
+sprite('i_clip', ["..kkkk..", ".oowwoo.", ".owwwwo.", ".owkkwo.", ".owwwwo.", ".owkkwo.", ".owwwwo.", ".oooooo."], { k: '#555', o: C.brown, w: '#fff' });
+sprite('i_glasses', ["........", "........", "kkkk.kkkk".slice(0, 8), "kccknkcc".slice(0, 8), "kkk...kk", "........", "........", "........"], { k: '#000', c: C.cyan, n: '#000' });
+sprite('i_cart', ["...gg...", "..g..g..", "..gggg..", ".gggggg.", ".gwggwg.", ".gggggg.", "..gggg..", "........"], { g: C.green, w: '#fff' });
+sprite('i_dir', [".rrrrrr.", ".rwwwwr.", ".rrrrrr.", ".rwrwrr.", ".rrrrrr.", ".rwwwwr.", ".rrrrrr.", "........"], { r: C.red, w: C.yellow });
+sprite('h_access', HAND, { x: C.cyan });
+sprite('h_pool', HAND, { x: C.pool });
+sprite('h_auth', HAND, { x: C.purple });
+sprite('h_maint', HAND, { x: C.orange });
+sprite('h_gold', HAND, { x: C.gold });
+
+/* ===================== 3 ROOMS (the map) =====================
+   Each room is a 20x12 tile grid built from: border walls + exits + obstacle rectangles.
+   Exit chars: '.' open, 'M' maintenance-key door, 'A' access-card door, 'K' master-key door,
+   'G' pool gate (opens when all 5 Hand Marks are on the board), 'S' secret wall (passable with reading glasses).
+   Tiles: '#' wall, 'X' building, 'C' car, 'T' palm, 'W' water, 'B' bench/furniture, 'H' bulletin board,
+          '=' shuffleboard lines, '~' stairs, 'P' parking lines (floor). */
+const ROOMS = {
+  entrance: { name: 'MAIN ENTRANCE', pos: [1, 2], bg: '#7c9c48', wall: C.brick, exits: { n: '.', e: '.', w: '.' },
+    obs: [[8, 3, 4, 2, 'X'], [2, 2, 1, 1, 'T'], [17, 2, 1, 1, 'T'], [2, 9, 1, 1, 'T'], [17, 9, 1, 1, 'T'], [5, 9, 3, 1, 'B'], [12, 9, 3, 1, 'B']],
+    quip: 'Lauderdale Oaks. Est. 1972. Pool tags must be displayed at all times.' },
+  court: { name: 'THE COURTYARD', pos: [1, 1], bg: '#8cb45c', wall: C.brick, exits: { n: '.', e: '.', s: '.', w: '.' },
+    obs: [[8, 4, 4, 3, 'W'], [3, 2, 2, 1, 'B'], [15, 2, 2, 1, 'B'], [3, 9, 2, 1, 'B'], [15, 9, 2, 1, 'B'], [1, 1, 1, 1, 'T'], [18, 10, 1, 1, 'T']],
+    quip: 'The Courtyard. Gossip travels faster than you here.' },
+  bldgA: { name: 'BUILDING A', pos: [0, 1], bg: C.beige, wall: C.brickD, exits: { n: 'M', e: '.', s: '.' },
+    obs: [[3, 2, 5, 3, 'X'], [12, 2, 5, 3, 'X'], [3, 7, 5, 3, 'X'], [12, 7, 5, 3, 'X']],
+    quip: 'Building A. Shoes off. Voices down. Rule 7-B.' },
+  shed: { name: 'MAINTENANCE SHED', pos: [0, 0], bg: '#6c6c6c', wall: C.dgrey, exits: { s: 'M' },
+    obs: [[2, 2, 6, 1, 'B'], [12, 2, 6, 1, 'B'], [2, 5, 1, 4, 'B'], [17, 5, 1, 4, 'B'], [8, 6, 4, 1, 'X']],
+    quip: 'Maintenance Shed. Work order #4471 (pool light) opened in 1998.' },
+  bldgB: { name: 'BUILDING B STAIRS', pos: [0, 2], bg: '#b4a07c', wall: C.brickD, exits: { n: '.', e: '.' },
+    obs: [[4, 2, 1, 6, 'X'], [8, 4, 1, 6, 'X'], [12, 1, 1, 6, 'X'], [15, 4, 1, 6, 'X'], [5, 8, 3, 2, '~'], [13, 1, 2, 3, '~']],
+    quip: 'Building B. The elevator has been "almost fixed" since 2003.' },
+  lotN: { name: 'NORTH PARKING LOT', pos: [1, 0], bg: '#5c5c5c', wall: C.dgrey, exits: { s: '.', e: '.' },
+    obs: [[2, 2, 2, 1, 'C'], [5, 2, 2, 1, 'C'], [9, 2, 2, 1, 'C'], [13, 2, 2, 1, 'C'], [16, 2, 2, 1, 'C'],
+          [3, 5, 2, 1, 'C'], [7, 5, 2, 1, 'C'], [12, 5, 2, 1, 'C'], [15, 6, 2, 1, 'C'],
+          [2, 8, 2, 1, 'C'], [6, 8, 2, 1, 'C'], [13, 8, 2, 1, 'C'], [16, 8, 2, 1, 'C']],
+    quip: 'North Lot. Every space is reserved. For someone.' },
+  lobby: { name: 'CLUBHOUSE LOBBY', pos: [2, 0], bg: '#c89c6c', wall: C.brown, exits: { w: '.', s: '.', e: 'A' },
+    obs: [[6, 2, 8, 1, 'X'], [2, 8, 3, 1, 'B'], [15, 8, 3, 1, 'B'], [1, 1, 1, 1, 'T'], [18, 1, 1, 1, 'T']],
+    quip: 'Clubhouse. Office hours: Tuesdays, 10:00 to 10:05.' },
+  board: { name: 'THE BOARDROOM', pos: [3, 0], bg: '#9c7c5c', wall: C.brown, exits: { w: 'A' },
+    obs: [[5, 4, 10, 3, 'X'], [4, 3, 1, 1, 'B'], [15, 3, 1, 1, 'B'], [4, 7, 1, 1, 'B'], [15, 7, 1, 1, 'B']],
+    quip: 'The Boardroom. MEETING IN PROGRESS (since 1994).' },
+  rec: { name: 'RECREATION AREA', pos: [2, 1], bg: '#a8c87c', wall: C.brick, exits: { n: '.', w: '.', s: '.', e: 'G' },
+    obs: [[2, 2, 6, 1, '='], [2, 4, 6, 1, '='], [3, 8, 4, 2, 'X'], [16, 2, 2, 2, 'H'], [11, 7, 1, 1, 'T']],
+    quip: 'Recreation Area. Shuffleboard is a contact sport here.' },
+  pool: { name: 'THE POOL', pos: [3, 1], bg: '#e0d0a8', wall: C.brick, exits: { w: 'G' },
+    obs: [[5, 3, 11, 6, 'W'], [2, 2, 2, 1, 'B'], [2, 9, 2, 1, 'B'], [17, 2, 1, 1, 'T'], [17, 9, 1, 1, 'T']],
+    quip: 'THE POOL. Sacred waters. Committee President on duty.' },
+  lotS: { name: 'SOUTH PARKING LOT', pos: [2, 2], bg: '#5c5c5c', wall: C.dgrey, exits: { w: '.', n: '.', e: 'K' },
+    obs: [[2, 2, 2, 1, 'C'], [6, 2, 2, 1, 'C'], [12, 2, 2, 1, 'C'], [4, 5, 2, 1, 'C'], [9, 6, 2, 1, 'C'], [14, 5, 2, 1, 'C'],
+          [2, 9, 2, 1, 'C'], [7, 9, 2, 1, 'C'], [11, 9, 2, 1, 'C'], [16, 9, 2, 1, 'C']],
+    quip: 'South Lot. "You can\'t park there!" (You are a dog.)' },
+  cart: { name: 'GOLF CART PATH', pos: [3, 2], bg: '#7cac4c', wall: C.palmD, exits: { w: 'K', s: 'S' },
+    obs: [[1, 3, 15, 1, 'X'], [4, 8, 15, 1, 'X'], [17, 1, 1, 1, 'T'], [2, 10, 1, 1, 'T'], [17, 10, 1, 1, 'T']],
+    quip: 'Restricted Walkway. Golf carts only. And committee members.' },
+  lost: { name: 'LOST AND FOUND', pos: [3, 3], bg: '#5c4c3c', wall: C.brown, exits: { n: '.' },
+    obs: [[2, 2, 3, 2, 'B'], [15, 2, 3, 2, 'B'], [2, 7, 3, 2, 'B'], [15, 7, 3, 2, 'B']],
+    quip: 'Lost and Found. 312 unclaimed pool tags. None of them yours.' }
+};
+const ROOM_AT = {};
+for (const [id, r] of Object.entries(ROOMS)) {
+  ROOM_AT[r.pos.join(',')] = id;
+  const g = [];
+  for (let y = 0; y < ROWS; y++) { const row = []; for (let x = 0; x < COLS; x++) row.push(x === 0 || y === 0 || x === COLS - 1 || y === ROWS - 1 ? '#' : '.'); g.push(row); }
+  const ex = r.exits;
+  if (ex.n) { g[0][9] = g[0][10] = ex.n; }
+  if (ex.s) { g[ROWS - 1][9] = g[ROWS - 1][10] = ex.s; }
+  if (ex.e) { g[5][COLS - 1] = g[6][COLS - 1] = ex.e; }
+  if (ex.w) { g[5][0] = g[6][0] = ex.w; }
+  for (const [x, y, w, h, ch] of r.obs) for (let j = y; j < y + h; j++) for (let i = x; i < x + w; i++) g[j][i] = ch;
+  r.grid = g;
+  r.carColors = r.obs.map(() => pick([C.red, C.blue, C.yellow, C.white, C.teal, C.pink]));
+}
+const DIRS = { n: [0, -1], s: [0, 1], e: [1, 0], w: [-1, 0] };
+const neighbor = (id, d) => ROOM_AT[(ROOMS[id].pos[0] + DIRS[d][0]) + ',' + (ROOMS[id].pos[1] + DIRS[d][1])];
+const BOARD = { room: 'rec', x: 17 * T, y: 3 * T };   // bulletin board centre, in room pixels
+
+/* ===================== 4 ITEMS + HAND MARKS ===================== */
+const ITEM_INFO = {
+  tag:     { name: 'POOL TAG',       spr: 'i_tag',     use: 'Flash it! Patrols freeze: "Oh! Carry on, dear."' },
+  master:  { name: 'MASTER KEY',     spr: 'i_master',  use: 'Opens the RESTRICTED WALKWAY door.', door: 'K' },
+  maint:   { name: 'MAINT. KEY',     spr: 'i_maint',   use: 'Opens the MAINTENANCE SHED door.', door: 'M' },
+  card:    { name: 'ACCESS CARD',    spr: 'i_card',    use: 'Opens the BOARDROOM door.', door: 'A' },
+  clip:    { name: 'CLIPBOARD',      spr: 'i_clip',    use: 'Drop it: residents MUST read it.' },
+  glasses: { name: 'READING GLASSES', spr: 'i_glasses', use: 'Robbie already wears glasses, but these are READING glasses. Fake walls show up now.' },
+  cart:    { name: 'GOLF CART KEY',  spr: 'i_cart',    use: 'VROOM. Golf cart speed!' },
+  dir:     { name: 'DIRECTORY',      spr: 'i_dir',     use: '"UNIT 214: ROBBIE. RESIDENT SINCE 1987."' },
+  h_access:{ name: 'HAND OF ACCESS', spr: 'h_access', hand: true },
+  h_pool:  { name: 'HAND OF THE POOL', spr: 'h_pool', hand: true },
+  h_auth:  { name: 'HAND OF AUTHORITY', spr: 'h_auth', hand: true },
+  h_maint: { name: 'HAND OF MAINTENANCE', spr: 'h_maint', hand: true },
+  h_gold:  { name: 'GOLDEN HAND MARK', spr: 'h_gold', hand: true }
+};
+const ITEM_START = [
+  ['glasses', 'entrance', 14, 7], ['tag', 'bldgA', 1.5, 5.5], ['clip', 'court', 5, 6], ['maint', 'rec', 10, 9.5],
+  ['card', 'shed', 5, 8], ['h_maint', 'shed', 14, 8], ['h_pool', 'bldgB', 10, 9], ['master', 'lotN', 2.5, 6.5],
+  ['h_access', 'lotN', 17.5, 3.6], ['dir', 'board', 3, 9.5], ['h_auth', 'board', 16.5, 2], ['cart', 'lotS', 17.5, 3.6],
+  ['h_gold', 'lost', 10, 6]
+];
+
+/* ===================== 5 ENEMIES (AI) ===================== */
+const QUOTES = ['Excuse me! Where is your POOL TAG?', "You can't park there!", 'I know the president of the board!', "That's a restricted walkway!",
+  "Young man, I've lived here 27 years!", 'You need committee approval!', 'Is that dog registered with the board?', "I'm writing this down!",
+  'Rule 14-B, subsection C!', 'Quiet hours start at 7 PM!', 'Who let you in?', 'No running on the walkway!', 'We had a MEETING about you!'];
+const ENEMY_START = {
+  court: [['goss', 230, 60], ['goss', 250, 72], ['goss', 270, 60]],
+  bldgA: [['man', 160, 96]],
+  shed: [['lady', 160, 140]],
+  bldgB: [['man', 100, 40], ['lady', 220, 150]],
+  lotN: [['watch', 160, 58, 30, 290], ['watch', 160, 114, 30, 290]],
+  lobby: [['clip', 160, 100]],
+  board: [['man', 60, 40], ['lady', 260, 150]],
+  rec: [['man', 100, 100], ['lady', 200, 160]],
+  pool: [['pres', 280, 96]],
+  lotS: [['watch', 160, 116, 30, 290], ['man', 260, 40]],
+  cart: [['clip', 280, 80], ['man', 60, 150]]
+};
+const ENEMY_NAMES = { man: 'POOL TAG PATROL', lady: 'POOL TAG PATROL', clip: 'THE CLIPBOARD LADY', pres: 'POOL COMMITTEE PRESIDENT', watch: 'PARKING LOT WATCHER', goss: 'GOSSIP PATROL' };
+
+/* ===================== 6 GAME STATE ===================== */
+let state = 'title', prevState = 'play', time = 0, stT = 0, audioReady = false;
+let hero, items, enemies, doorsOpen, secretFound, mounted, notices, room, visited, msg, msgT, endPage, endT, playTime, tagCool, chasing, clipLie;
+const MAX_NOTICES = 5, START = { room: 'entrance', x: 160, y: 150 };
+function newGame() {
+  hero = { x: START.x, y: START.y, face: 'r', moving: false, step: 0, inv: 1.5, carry: null };
+  items = ITEM_START.map(([id, r, tx, ty]) => ({ id, room: r, x: tx * T + 8, y: ty * T + 8 }));
+  enemies = {};
+  for (const [r, list] of Object.entries(ENEMY_START)) enemies[r] = list.map(([type, x, y, x1, x2]) => ({
+    type, x, y, hx: x, hy: y, x1: x1 || 0, x2: x2 || 0, dir: pick(['n', 's', 'e', 'w']), turnT: rand(0.5, 2), freeze: 0, alertT: 0, chasing: false, say: null, sayT: 0, step: 0, readT: 0, dashT: 0, px: 1
+  }));
+  doorsOpen = { M: false, A: false, K: false, G: false }; secretFound = false; mounted = []; notices = 0;
+  room = START.room; visited = { entrance: true }; playTime = 0; tagCool = 0; clipLie = null; chasing = false;
+  message(ROOMS[room].quip, 4);
+}
+function message(t, s = 3) { msg = t; msgT = s; }
+function diffMul() { return 1 + mounted.length * 0.09 + Math.min(playTime / 600, 0.25); }   // gets harder as you progress
+
+/* ===================== 7 UPDATE ===================== */
+const solidChars = new Set(['#', 'X', 'C', 'T', 'W', 'B', 'H']);
+function tileAt(r, px, py) {
+  const tx = Math.floor(px / T), ty = Math.floor(py / T);
+  if (tx < 0 || ty < 0 || tx >= COLS || ty >= ROWS) return null;
+  return ROOMS[r].grid[ty][tx];
+}
+function blocks(ch, forEnemy) {
+  if (ch === null) return !!forEnemy;
+  if (solidChars.has(ch)) return true;
+  if (ch === 'M' || ch === 'A' || ch === 'K' || ch === 'G') return forEnemy || !doorsOpen[ch];
+  if (ch === 'S') return forEnemy || !(secretFound || hero.carry === 'glasses');
+  return false;
+}
+function hitsWall(r, x, y, hw, hh, forEnemy) {
+  for (const [px, py] of [[x - hw, y - hh], [x + hw, y - hh], [x - hw, y + hh], [x + hw, y + hh], [x, y - hh], [x, y + hh]]) {
+    const ch = tileAt(r, px, py);
+    if (forEnemy && (px < T || py < T || px > W - T || py > RH - T)) return '#';
+    if (blocks(ch, forEnemy)) return ch;
+  }
+  return false;
+}
+function moveBody(b, dx, dy, hw, hh, forEnemy) {
+  let hit = false, hitCh = null;
+  if (dx) { const w = hitsWall(room, b.x + dx, b.y, hw, hh, forEnemy); if (w) { hit = true; hitCh = w; } else b.x += dx; }
+  if (dy) { const w = hitsWall(room, b.x, b.y + dy, hw, hh, forEnemy); if (w) { hit = true; hitCh = hitCh || w; } else b.y += dy; }
+  return { hit, hitCh };
+}
+const held = { up: false, down: false, left: false, right: false };
+
+function update(dt) {
+  time += dt; stT += dt;
+  if (msgT > 0) msgT -= dt;
+  if (state === 'end') { endT += dt; if (endT > 4.5 && endPage < END_PAGES.length) { endPage++; endT = 0; } return; }
+  if (state !== 'play') return;
+  playTime += dt; if (tagCool > 0) tagCool -= dt;
+  // ---- hero ----
+  const spd = (hero.carry === 'cart' ? 125 : 76);
+  let vx = (held.right ? 1 : 0) - (held.left ? 1 : 0), vy = (held.down ? 1 : 0) - (held.up ? 1 : 0);
+  if (vx && vy) { vx *= 0.7071; vy *= 0.7071; }
+  hero.moving = !!(vx || vy);
+  if (vx) hero.face = vx > 0 ? 'r' : 'l';
+  if (hero.moving) {
+    hero.step += dt;
+    if (hero.step > (hero.carry === 'cart' ? 0.12 : 0.2)) { hero.step = 0; sfx.step(); hero.frame = !hero.frame; }
+    const r = moveBody(hero, vx * spd * dt, vy * spd * dt, 6, 7, false);
+    if (r.hit) tryDoor(r.hitCh);
+  }
+  if (hero.inv > 0) hero.inv -= dt;
+  if (hero.carry === 'glasses' && !secretFound && tileAt(room, hero.x, hero.y + 8) === 'S') { secretFound = true; sfx.door(); message('A FAKE WALL! The glasses saw right through it.', 3); }
+  // ---- room exits ----
+  let d = null;
+  if (hero.x < 0) d = 'w'; else if (hero.x > W) d = 'e'; else if (hero.y < 0) d = 'n'; else if (hero.y > RH) d = 's';
+  if (d) {
+    const nr = neighbor(room, d);
+    if (nr) {
+      room = nr; visited[nr] = true;
+      if (d === 'w') hero.x = W - 2; if (d === 'e') hero.x = 2; if (d === 'n') hero.y = RH - 2; if (d === 's') hero.y = 2;
+      clipLie = null; sfx.enter(); message(ROOMS[nr].name + ': ' + ROOMS[nr].quip, 3.5);
+      if (nr === 'pool') message('THE POOL. "Halt! Not one paw in my pool without proof of residence!"', 4);
+    } else { hero.x = clamp(hero.x, 6, W - 6); hero.y = clamp(hero.y, 7, RH - 7); }
+  }
+  // carried item follows the hero
+  if (hero.carry) { const it = items.find(i => i.id === hero.carry); it.room = room; it.x = hero.x + (hero.face === 'r' ? 14 : -14); it.y = hero.y + 2; }
+  // ---- enemies ----
+  chasing = false;
+  for (const e of enemies[room] || []) { updEnemy(e, dt); if (e.chasing) chasing = true; }
+  if (clipLie) { clipLie.t -= dt; if (clipLie.t <= 0) clipLie = null; }
+}
+
+function tryDoor(ch) {
+  if (!ch || doorsOpen[ch] === undefined || doorsOpen[ch]) return;
+  if (ch === 'G') { message('THE POOL GATE: "Present all FIVE Hand Marks on the bulletin board." (' + mounted.length + '/5)', 3); sfx.deny(); return; }
+  const need = Object.entries(ITEM_INFO).find(([, v]) => v.door === ch);
+  if (hero.carry === need[0]) {
+    doorsOpen[ch] = true; sfx.door();
+    message(ch === 'M' ? 'The shed creaks open. It smells like 1998.' : ch === 'A' ? 'BEEP. Access granted. The board meeting does not notice you.' : 'The Restricted Walkway is now slightly less restricted.', 3.5);
+  } else if (msgT <= 0.5) { sfx.deny(); message('LOCKED. You need the ' + need[1].name + '.', 2.2); }
+}
+
+function updEnemy(e, dt) {
+  const m = diffMul();
+  if (e.sayT > 0) e.sayT -= dt; else e.say = null;
+  if (e.freeze > 0) { e.freeze -= dt; e.chasing = false; return; }
+  // distracted by a freshly dropped clipboard
+  if (clipLie && e.type !== 'pres' && Math.hypot(e.x - clipLie.x, e.y - clipLie.y) < 170) {
+    e.chasing = false;
+    const dx = clipLie.x - e.x, dy = clipLie.y - e.y, dd = Math.hypot(dx, dy);
+    if (dd > 20) { moveBody(e, dx / dd * 50 * dt, dy / dd * 50 * dt, 6, 10, true); e.step += dt; }
+    else if (!e.say) { e.say = pick(['Hmm... page 47...', 'Who approved THIS?', 'Is this the new bylaw?', 'Let me get my glasses...']); e.sayT = 2; }
+    return;
+  }
+  const d = dist(e, hero), hasTag = hero.carry === 'tag';
+  let chase = false, spd = 34;
+  if (e.type === 'man' || e.type === 'lady') { chase = d < 72 && !hasTag; spd = chase ? 50 : 32; }
+  else if (e.type === 'goss') {
+    if (d < 74 && !hasTag) for (const g of enemies[room]) if (g.type === 'goss') { if (g.alertT <= 0 && g !== e) { g.say = pick(['DID YOU HEAR?!', 'HE\'S HERE!', 'MILDRED, LOOK!']); g.sayT = 1.5; } g.alertT = 4; }
+    if (e.alertT > 0) e.alertT -= dt;
+    chase = e.alertT > 0; spd = chase ? 56 : 30;
+  } else if (e.type === 'clip') { chase = d < 140; spd = chase ? 58 : 46; }
+  else if (e.type === 'pres') { chase = d < 230; spd = 86; }
+  else if (e.type === 'watch') {
+    // Parking Lot Watchers pace a line, then dash sideways to intercept anyone crossing their row
+    if (Math.abs(hero.y - e.y) < 18 && d < 170) { chase = true; e.dashT = 0.6; }
+    if (e.dashT > 0) { e.dashT -= dt; const dx = Math.sign(hero.x - e.x); moveBody(e, dx * 118 * m * dt, 0, 6, 10, true); e.step += dt; e.chasing = true; }
+    else {
+      const r = moveBody(e, e.px * 40 * m * dt, 0, 6, 10, true); e.step += dt;
+      if (r.hit || e.x < e.x1 || e.x > e.x2) e.px *= -1;
+      e.chasing = false;
+    }
+    if (chase && !e.wasChasing) spotted(e);
+    e.wasChasing = e.dashT > 0;
+    catchCheck(e); return;
+  }
+  if (chase && !e.wasChasing) spotted(e);
+  e.wasChasing = chase; e.chasing = chase;
+  if (chase) {
+    const dx = hero.x - e.x, dy = hero.y - e.y, dd = Math.hypot(dx, dy) || 1;
+    const r = moveBody(e, dx / dd * spd * m * dt, dy / dd * spd * m * dt, 6, 10, true);
+    if (r.hit) moveBody(e, (Math.random() - 0.5) * 30 * dt, (Math.random() - 0.5) * 30 * dt, 6, 10, true);
+  } else {
+    e.turnT -= dt;
+    if (e.turnT <= 0) { e.dir = pick(['n', 's', 'e', 'w']); e.turnT = e.type === 'clip' ? rand(0.25, 0.9) : rand(1, 2.6); }
+    const [ux, uy] = DIRS[e.dir];
+    const r = moveBody(e, ux * spd * m * dt, uy * spd * m * dt, 6, 10, true);
+    if (r.hit) e.turnT = 0;
+  }
+  e.step += dt;
+  catchCheck(e);
+}
+function spotted(e) {
+  e.say = e.type === 'pres' ? 'PROOF OF RESIDENCE! NOW!' : e.type === 'clip' ? "I'm writing this DOWN!" : e.type === 'watch' ? "You can't park there!" : pick(QUOTES);
+  e.sayT = 2.2; sfx.spotted();
+}
+function catchCheck(e) {
+  if (hero.inv > 0 || Math.abs(e.x - hero.x) > 12 || Math.abs(e.y - hero.y) > 16) return;
+  if (e.type === 'pres' && hero.carry === 'dir') { winGame(); return; }
+  caught(e);
+}
+function caught(e) {
+  notices++; sfx.caught(); sfx.poolTag();
+  // drop whatever you carried right here (like the original Adventure)
+  if (hero.carry) { const it = items.find(i => i.id === hero.carry); it.x = clamp(hero.x, 24, W - 24); it.y = clamp(hero.y, 24, RH - 24); hero.carry = null; }
+  for (const x of enemies[room] || []) { x.alertT = 0; x.dashT = 0; x.x = x.hx; x.y = x.hy; x.chasing = false; x.wasChasing = false; }
+  if (notices >= MAX_NOTICES) { state = 'over'; stT = 0; sfx.stopMusic(); sfx.gameOver(); return; }
+  const who = ENEMY_NAMES[e.type];
+  message('"POOL TAG!" ' + who + ' writes Violation Notice #' + notices + '. Back to the entrance!', 4);
+  room = START.room; hero.x = START.x; hero.y = START.y; hero.inv = 2; clipLie = null;
+}
+function winGame() { state = 'end'; endPage = 0; endT = 0; stT = 0; hero.carry = null; sfx.stopMusic(); sfx.win(); }
+const END_PAGES = [
+  'The President squints at the Directory. "Unit 214... ROBBIE... resident since 1987."',
+  'He blows his whistle. The Board convenes an EMERGENCY MEETING. It lasts 4 hours.',
+  'PLOT TWIST: The Hand Marks were never stolen.',
+  'They were locked in the Clubhouse during the 1994 board meeting...',
+  '...because nobody could agree who had the authority to approve replacement pool tags.',
+  'MOTION: "Robbie may swim." PASSED 4 to 3. (One abstention. One nap.)'
+];
+
+function grab() {
+  if (state !== 'play') return;
+  const near = items.filter(i => i.room === room && i.id !== hero.carry && Math.hypot(i.x - hero.x, i.y - hero.y) < 22)
+    .sort((a, b) => Math.hypot(a.x - hero.x, a.y - hero.y) - Math.hypot(b.x - hero.x, b.y - hero.y))[0];
+  if (hero.carry) dropCarried();
+  if (near) { hero.carry = near.id; sfx.pick(); const inf = ITEM_INFO[near.id]; message('GOT: ' + inf.name + (inf.hand ? '! Bring it to the board in the Recreation Area.' : '. ' + (inf.use || '')), 3); }
+}
+function dropCarried() {
+  const it = items.find(i => i.id === hero.carry); hero.carry = null;
+  it.x = clamp(it.x, 20, W - 20); it.y = clamp(it.y, 20, RH - 20);
+  if (blocks(tileAt(room, it.x, it.y), false)) { it.x = hero.x; it.y = hero.y; }
+  sfx.drop();
+  const inf = ITEM_INFO[it.id];
+  if (inf.hand && room === BOARD.room && Math.hypot(it.x - BOARD.x, it.y - BOARD.y) < 46) {
+    mounted.push(it.id); items = items.filter(i => i !== it); sfx.hand();
+    if (mounted.length === 5) { doorsOpen.G = true; sfx.door(); message('ALL FIVE HAND MARKS! The pool gate creaks open... by unanimous vote. Bring proof of residence!', 5); }
+    else message(inf.name + ' pinned to the board! ' + mounted.length + ' of 5. The residents are getting suspicious...', 3.5);
+    return;
+  }
+  if (it.id === 'clip') { clipLie = { x: it.x, y: it.y, t: 6 }; message('You drop the clipboard. Residents cannot resist reading it.', 2.5); }
+}
+function useItem() {
+  if (state !== 'play') return;
+  if (!hero.carry) { message('Nothing to use. Grab something first (GRAB / SPACE).', 2); return; }
+  const inf = ITEM_INFO[hero.carry];
+  if (hero.carry === 'tag') {
+    if (tagCool > 0) { message('Your arm is tired from flashing the tag. (' + Math.ceil(tagCool) + 's)', 1.5); return; }
+    tagCool = 8; sfx.activate();
+    for (const e of enemies[room] || []) if (e.type !== 'pres') { e.freeze = 3; e.say = 'Oh! Carry on, dear.'; e.sayT = 2; e.alertT = 0; e.dashT = 0; }
+    message('*FLASHES POOL TAG*', 2); return;
+  }
+  if (hero.carry === 'clip') { dropCarried(); sfx.activate(); return; }
+  sfx.activate();
+  message(inf.hand ? inf.name + ': it glows with condominium authority.' : inf.name + ': ' + inf.use, 3);
+}
+
+/* ===================== 8 DRAWING ===================== */
+const cv = document.getElementById('game'), ctx = cv.getContext('2d');
+let scale = 1;
+function resize() {
+  const padH = document.getElementById('pad').offsetHeight + 40;
+  const s = Math.min((innerWidth - 28) / W, (innerHeight - padH - 20) / H, 4);
+  const cw = Math.floor(W * s), ch = Math.floor(H * s), dpr = window.devicePixelRatio || 1;
+  cv.style.width = cw + 'px'; cv.style.height = ch + 'px';
+  cv.width = Math.round(cw * dpr); cv.height = Math.round(ch * dpr); scale = cv.width / W;
+}
+const R = (x, y, w, h, c) => { ctx.fillStyle = c; ctx.fillRect(Math.round(x), Math.round(y), w, h); };
+function txt(s, x, y, size, color, align = 'center') {
+  ctx.font = `${size}px ${FONT}`; ctx.textAlign = align; ctx.textBaseline = 'middle';
+  ctx.fillStyle = '#000'; ctx.fillText(s, x + 1, y + 1); ctx.fillStyle = color; ctx.fillText(s, x, y);
+}
+function wrap(s, size, maxW) {
+  ctx.font = `${size}px ${FONT}`; const out = []; let l = '';
+  for (const w of s.split(' ')) { const t = l ? l + ' ' + w : w; if (ctx.measureText(t).width > maxW && l) { out.push(l); l = w; } else l = t; }
+  if (l) out.push(l); return out;
+}
+function spr(name, x, y, face = 'r', k = 2) { const s = SP[name][face]; ctx.drawImage(s, Math.round(x - s.width * k / 2), Math.round(y - s.height * k / 2), s.width * k, s.height * k); }
+
+// The entrance sign, drawn from the photo: tall brick pagoda roof, dark slatted eaves, white sign, brick planter
+function drawSign(cx, base, k) {
+  ctx.save(); ctx.translate(cx, base); ctx.scale(k, k);
+  R(-30, -10, 60, 10, C.brick); for (let i = -28; i < 30; i += 8) R(i, -7, 6, 1, C.brickD); R(-30, -10, 60, 1, '#c8603c');
+  R(-21, -38, 4, 28, '#4a2c18'); R(17, -38, 4, 28, '#4a2c18');
+  R(-26, -40, 52, 18, '#f0ece0'); R(-26, -40, 52, 1, '#5a3a20'); R(-26, -23, 52, 1, '#5a3a20'); R(-26, -40, 1, 18, '#5a3a20'); R(25, -40, 1, 18, '#5a3a20');
+  ctx.font = '5px ' + FONT; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#9a7a2a';
+  ctx.fillText('LAUDERDALE', 0, -35); ctx.fillText('OAKS', 0, -28);
+  ctx.fillStyle = '#3a2414'; ctx.beginPath(); ctx.moveTo(-40, -42); ctx.lineTo(40, -42); ctx.lineTo(30, -52); ctx.lineTo(-30, -52); ctx.closePath(); ctx.fill();
+  ctx.strokeStyle = '#1c1008'; ctx.lineWidth = 0.6; for (let i = -36; i <= 36; i += 4) { ctx.beginPath(); ctx.moveTo(i, -42); ctx.lineTo(i * 0.8, -51); ctx.stroke(); }
+  ctx.fillStyle = C.roof; ctx.beginPath(); ctx.moveTo(-31, -52); ctx.lineTo(31, -52); ctx.lineTo(8, -78); ctx.lineTo(-8, -78); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = C.brickD; for (let y = -76; y < -52; y += 3) { const half = 8 + (y + 78) * 0.88; ctx.fillRect(-half, y, half * 2, 0.6); }
+  R(-8, -80, 16, 2, '#5a3a20');
+  ctx.restore();
+}
+function drawTile(r, ch, x, y, idx) {
+  const px = x * T, py = TOP + y * T;
+  switch (ch) {
+    case '#': R(px, py, T, T, r.wall); break;
+    case 'X': R(px, py, T, T, r.id === 'entrance' ? r.bg : C.tan); if (r.id !== 'entrance') { R(px, py, T, 2, '#a07c4c'); R(px + 4, py + 5, 3, 4, C.navy); R(px + 10, py + 5, 3, 4, C.navy); } break;
+    case 'C': { R(px + 1, py + 3, T - 2, 10, idx); R(px + 3, py + 4, 4, 3, C.cyan); R(px + 3, py + 13, 3, 2, '#000'); R(px + 10, py + 13, 3, 2, '#000'); break; }
+    case 'T': R(px + 7, py + 6, 3, 10, C.brown); R(px + 1, py + 2, 14, 3, C.palm); R(px + 3, py, 10, 2, C.palmD); R(px, py + 5, 4, 2, C.palm); R(px + 12, py + 5, 4, 2, C.palm); break;
+    case 'W': R(px, py, T, T, C.pool); if (((x + y + Math.floor(time * 2)) % 3) === 0) R(px + 3, py + 6, 8, 1, C.poolL); break;
+    case 'B': R(px + 1, py + 4, T - 2, 8, C.brown); R(px + 1, py + 4, T - 2, 2, '#a8743c'); break;
+    case 'H': R(px, py, T, T, '#8c5c2c'); R(px + 1, py + 1, T - 2, T - 2, '#c89c5c'); break;
+    case '=': R(px, py + 6, T, 3, C.white); R(px, py + 7, T, 1, C.red); break;
+    case '~': R(px, py, T, T, '#9c8c6c'); for (let i = 0; i < 4; i++) R(px, py + i * 4, T, 1, '#6c5c3c'); break;
+    case 'M': case 'A': case 'K': if (!doorsOpen[ch]) { R(px, py, T, T, ch === 'M' ? C.orange : ch === 'A' ? C.blue : C.gold); R(px + 6, py + 6, 4, 4, '#000'); } break;
+    case 'G': if (!doorsOpen.G) { R(px, py, T, T, r.bg); for (let i = 1; i < T; i += 4) R(px + i, py, 2, T, C.white); R(px, py + 3, T, 2, C.white); R(px, py + 11, T, 2, C.white); } break;
+    case 'S': if (secretFound || hero.carry === 'glasses') { R(px, py, T, T, r.bg); ctx.strokeStyle = r.wall; ctx.setLineDash([2, 2]); ctx.strokeRect(px + 0.5, py + 0.5, T - 1, T - 1); ctx.setLineDash([]); } else R(px, py, T, T, r.wall); break;
+  }
+}
+function drawRoom() {
+  const r = ROOMS[room]; r.id = room;
+  R(0, TOP, W, RH, r.bg);
+  if (room === 'lotN' || room === 'lotS') for (let x = 16; x < W; x += 32) R(x, TOP + 16, 1, RH - 32, '#8a8a8a');
+  let oi = 0;
+  r.obs.forEach((o, i) => { if (o[4] === 'C') for (let j = o[1]; j < o[1] + o[3]; j++) for (let k = o[0]; k < o[0] + o[2]; k++) drawTile(r, 'C', k, j, r.carColors[i]); });
+  for (let y = 0; y < ROWS; y++) for (let x = 0; x < COLS; x++) { const ch = r.grid[y][x]; if (ch !== '.' && ch !== 'C') drawTile(r, ch, x, y); }
+  if (room === 'entrance') drawSign(160, TOP + 5 * T, 0.9);
+  if (room === 'rec') {   // the bulletin board with mounted hand marks
+    for (let i = 0; i < 5; i++) { const has = mounted[i]; if (has) spr(ITEM_INFO[has].spr, 16 * T + 6 + (i % 3) * 10, TOP + 2 * T + 8 + Math.floor(i / 3) * 12, 'r', 1); }
+    txt('BOARD', BOARD.x, TOP + 4 * T + 6, 5, '#000');
+  }
+  if (room === 'board') txt('MEETING IN PROGRESS', 160, TOP + 5.5 * T, 6, C.yellow);
+  if (room === 'pool' && !doorsOpen.G) txt('CLOSED', 160, TOP + 6 * T, 8, C.white);
+  oi++;
+}
+function drawItems() {
+  for (const it of items) if (it.room === room) {
+    const inf = ITEM_INFO[it.id];
+    if (inf.hand && Math.floor(time * 4) % 2) { ctx.fillStyle = 'rgba(255,255,255,0.25)'; ctx.fillRect(it.x - 10, TOP + it.y - 10, 20, 20); }
+    spr(inf.spr, it.x, TOP + it.y);
+  }
+}
+function drawEnemies() {
+  for (const e of enemies[room] || []) {
+    const f = Math.floor(e.step * 6) % 2, face = hero.x < e.x ? 'l' : 'r';
+    const flash = e.freeze > 0 && Math.floor(time * 8) % 2;
+    if (!flash) spr(e.type + f, e.x, TOP + e.y, face);
+    if (e.chasing && Math.floor(time * 6) % 2) R(e.x - 1, TOP + e.y - 22, 2, 5, C.red), R(e.x - 1, TOP + e.y - 15, 2, 2, C.red);
+    if (e.say) bubble(e.x, TOP + e.y - 18, e.say);
+  }
+}
+function bubble(x, y, s) {
+  const lines = wrap(s, 5, 110), w = Math.max(...lines.map(l => ctx.measureText(l).width)) + 8, h = lines.length * 8 + 5;
+  const bx = clamp(x - w / 2, 2, W - w - 2), by = clamp(y - h - 4, TOP + 2, H);
+  R(bx, by, w, h, C.white); R(bx, by + h, w, 1, '#000');
+  R(clamp(x - 1, bx + 2, bx + w - 4), by + h, 3, 3, C.white);
+  ctx.font = '5px ' + FONT; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#000';
+  lines.forEach((l, i) => ctx.fillText(l, bx + w / 2, by + 6 + i * 8));
+}
+function drawHero() {
+  if (hero.inv > 0 && Math.floor(time * 10) % 2) return;
+  const f = hero.moving && hero.frame ? 1 : 0;
+  if (hero.carry === 'cart') { R(hero.x - 12, TOP + hero.y + 4, 24, 6, C.white); R(hero.x - 12, TOP + hero.y - 10, 2, 14, C.grey); R(hero.x + 10, TOP + hero.y - 10, 2, 14, C.grey); R(hero.x - 12, TOP + hero.y - 12, 24, 2, C.green); R(hero.x - 9, TOP + hero.y + 10, 4, 3, '#000'); R(hero.x + 5, TOP + hero.y + 10, 4, 3, '#000'); }
+  spr('hound' + f, hero.x, TOP + hero.y, hero.face);
+}
+function drawHUD() {
+  R(0, 0, W, TOP, '#1a1a1a'); R(0, TOP - 2, W, 2, C.brick);
+  txt('CARRYING', 6, 7, 5, C.grey, 'left');
+  if (hero.carry) { spr(ITEM_INFO[hero.carry].spr, 12, 16, 'r', 1); txt(ITEM_INFO[hero.carry].name, 22, 17, 5, C.white, 'left'); } else txt('NOTHING', 6, 17, 5, C.dgrey, 'left');
+  txt('HAND MARKS', 158, 7, 5, C.grey, 'left');
+  ['h_access', 'h_pool', 'h_auth', 'h_maint', 'h_gold'].forEach((h, i) => { if (mounted.includes(h)) spr(ITEM_INFO[h].spr, 162 + i * 11, 17, 'r', 1); else R(158 + i * 11, 13, 8, 8, '#333'); });
+  txt('NOTICES', 222, 7, 5, C.grey, 'left');
+  for (let i = 0; i < MAX_NOTICES; i++) R(222 + i * 8, 13, 6, 8, i < notices ? C.red : '#333');
+  // sound icon (tap target)
+  const c = sfx.muted ? C.red : C.white; R(296, 9, 3, 6, c); ctx.fillStyle = c; ctx.beginPath(); ctx.moveTo(299, 9); ctx.lineTo(303, 5); ctx.lineTo(303, 19); ctx.lineTo(299, 15); ctx.fill();
+  if (sfx.muted) { R(306, 11, 6, 2, C.red); } else { R(306, 9, 1, 6, c); R(309, 7, 1, 10, c); }
+}
+function drawMsg() {
+  R(0, TOP + RH, W, H - TOP - RH, '#000');
+  if (msgT > 0 && msg) { const lines = wrap(msg, 5, W - 10); lines.slice(0, 2).forEach((l, i) => txt(l, W / 2, TOP + RH + 5 + i * 8 + (lines.length === 1 ? 3 : 0), 5, C.yellow)); }
+  else txt(ROOMS[room].name, W / 2, TOP + RH + 8, 6, C.grey);
+}
+function panel(x, y, w, h) { R(x, y, w, h, 'rgba(0,0,0,0.88)'); R(x, y, w, 2, C.brick); R(x, y + h - 2, w, 2, C.brick); }
+function drawTitle() {
+  R(0, 0, W, H, '#5c9cdc'); R(0, 150, W, 82, '#3c8c2c'); R(0, 196, W, 36, '#6c6c6c'); R(0, 210, W, 2, C.yellow);
+  for (const px of [30, 70, 250, 290]) { R(px, 96, 4, 60, C.brown); R(px - 14, 92, 32, 5, C.palm); R(px - 8, 86, 20, 6, C.palmD); R(px - 18, 97, 8, 3, C.palm); R(px + 14, 97, 8, 3, C.palm); }
+  drawSign(160, 196, 1.45);
+  txt('LAUDERDALE OAKS', 160, 22, 12, C.yellow); txt('ADVENTURE', 160, 40, 10, C.white);
+  txt('THE HUNT FOR THE HAND MARKS', 160, 56, 6, C.brickD);
+  txt('STARRING ROBBIE', 160, 70, 5, C.white);
+  spr('hound' + (Math.floor(time * 4) % 2), 110 + ((time * 30) % 100), 184, 'r');
+  spr('man' + (Math.floor(time * 4) % 2), 70 + ((time * 30) % 100), 182, 'r');
+  if (Math.floor(time * 4) % 4 === 0) bubble(70 + ((time * 30) % 100), 172, 'POOL TAG!');
+  if (Math.floor(time * 2) % 2) txt(audioReady ? 'PRESS GRAB OR SPACE TO START' : 'TAP OR PRESS ANY KEY', 160, 222, 6, C.white);
+}
+function drawHelp() {
+  panel(18, 34, W - 36, 160);
+  const lines = ['THE BOARD SAYS: no swimming without', 'all FIVE HAND MARKS. They vanished.', 'The President blames YOU, Robbie.', '',
+    'Find the 5 Hand Marks. Carry each one', 'to the BULLETIN BOARD in the', 'Recreation Area (one item at a time).', '',
+    'MOVE: arrows / WASD / D-pad', 'GRAB / SPACE: pick up, drop, swap', 'USE / E: use what you carry', 'P: pause + map   M: sound',
+    '5 Violation Notices = no pool for you.'];
+  lines.forEach((l, i) => txt(l, W / 2, 46 + i * 11, 5, i < 3 ? C.yellow : C.white));
+  if (Math.floor(time * 2) % 2) txt('PRESS GRAB TO BEGIN', W / 2, 206, 6, C.white);
+}
+function drawPause() {
+  panel(20, 30, W - 40, 180);
+  txt('PAUSED', W / 2, 42, 8, C.white); txt('MAP OF LAUDERDALE OAKS', W / 2, 56, 5, C.grey);
+  for (const [id, r] of Object.entries(ROOMS)) {
+    const x = 80 + r.pos[0] * 42, y = 68 + r.pos[1] * 26;
+    if (!visited[id]) { R(x, y, 38, 22, '#222'); continue; }
+    R(x, y, 38, 22, r.bg); if (id === room) { R(x, y, 38, 2, C.red); R(x, y + 20, 38, 2, C.red); }
+    ctx.font = '3.6px ' + FONT; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#000';
+    r.name.split(' ').slice(0, 2).forEach((w, i) => ctx.fillText(w, x + 19, y + 8 + i * 6));
+  }
+  txt('Hand Marks on board: ' + mounted.length + '/5', W / 2, 180, 5, C.yellow);
+  txt('GRAB / P to resume   R to restart', W / 2, 196, 5, C.white);
+}
+function drawEnd() {
+  R(0, 0, W, H, '#000');
+  if (endPage < END_PAGES.length) {
+    txt('MEANWHILE, AT THE POOL...', W / 2, 30, 6, C.grey);
+    spr('pres0', 120, 110, 'r'); spr('hound0', 200, 112, 'l'); spr('i_dir', 186, 112, 'r');
+    wrap(END_PAGES[endPage], 6, 270).forEach((l, i) => txt(l, W / 2, 150 + i * 12, 6, C.white));
+    txt('GRAB to continue', W / 2, 220, 5, C.dgrey);
+  } else {
+    R(0, 0, W, H, '#5c9cdc'); R(0, 120, W, 112, '#e0d0a8'); R(40, 140, 240, 70, C.pool);
+    for (let i = 0; i < 8; i++) { const a = time * 2 + i; R(160 + Math.cos(a) * (40 + (time * 30 % 60)), 60 + Math.sin(a) * 30, 3, 3, pick([C.red, C.yellow, C.white, C.pink])); }
+    const jump = ((time * 1.2) % 2) - 1, hy = 150 - 70 * (1 - jump * jump);
+    spr('hound' + (Math.floor(time * 6) % 2), 160, hy, 'r');
+    if (jump > 0.8) for (let i = 0; i < 10; i++) R(140 + i * 4, 140 - (i % 3) * 6, 3, 3, C.poolL);
+    ['man', 'lady', 'goss', 'clip', 'pres'].forEach((p, i) => spr(p + (Math.floor(time * 4 + i) % 2), 30 + i * 64, 128, 'r'));
+    txt('YOU WIN!', W / 2, 24, 14, C.yellow);
+    txt('ROBBIE MAY NOW SWIM.', W / 2, 44, 6, C.white);
+    const mm = Math.floor(playTime / 60), ss = String(Math.floor(playTime % 60)).padStart(2, '0');
+    txt('TIME ' + mm + ':' + ss + '   NOTICES ' + notices + '/' + MAX_NOTICES, W / 2, 218, 5, '#000');
+    if (endT > 1 && Math.floor(time * 2) % 2) txt('GRAB TO PLAY AGAIN', W / 2, 228, 5, C.navy);
+  }
+}
+function render() {
+  ctx.setTransform(scale, 0, 0, scale, 0, 0); ctx.imageSmoothingEnabled = false;
+  if (state === 'title') { drawTitle(); return; }
+  if (state === 'help') { drawTitle(); drawHelp(); return; }
+  if (state === 'end') { drawEnd(); return; }
+  drawRoom(); drawItems(); drawEnemies(); drawHero(); drawHUD(); drawMsg();
+  if (state === 'paused') drawPause();
+  if (state === 'over') {
+    panel(30, 60, W - 60, 120);
+    txt('GAME OVER', W / 2, 80, 12, C.red);
+    txt('FIVE VIOLATION NOTICES.', W / 2, 102, 6, C.white);
+    txt('Your pool privileges are suspended', W / 2, 118, 5, C.white);
+    txt('pending a committee review (2031).', W / 2, 128, 5, C.white);
+    txt('Hand Marks found: ' + mounted.length + '/5', W / 2, 146, 5, C.yellow);
+    if (stT > 1 && Math.floor(time * 2) % 2) txt('GRAB OR R TO TRY AGAIN', W / 2, 166, 6, C.white);
+  }
+}
+
+/* ===================== 9 SOUND + MUSIC (Web Audio, starts only after the first tap/key) ===================== */
+const sfx = {
+  ctx: null, muted: false, lastTalk: 0,
+  unlock() {
+    if (!this.ctx) {
+      const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+      try {
+        this.ctx = new AC(); this.master = this.ctx.createGain(); this.master.gain.value = this.muted ? 0 : 0.7; this.master.connect(this.ctx.destination);
+        this.noise = this.ctx.createBuffer(1, this.ctx.sampleRate, this.ctx.sampleRate); const d = this.noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+        const b = this.ctx.createBufferSource(); b.buffer = this.ctx.createBuffer(1, 1, 22050); b.connect(this.ctx.destination); b.start(0);
+      } catch (e) { this.ctx = null; return; }
+    }
+    if (this.ctx.state === 'suspended') this.ctx.resume();
+    audioReady = true;
+  },
+  setMuted(m) { this.muted = m; if (this.master) this.master.gain.value = m ? 0 : 0.7; if (m && window.speechSynthesis) speechSynthesis.cancel(); },
+  tone(f, dur, type = 'square', vol = 0.08, when = 0, f2 = 0) {
+    if (!this.ctx) return; const t = this.ctx.currentTime + when, o = this.ctx.createOscillator(), g = this.ctx.createGain();
+    o.type = type; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + dur);
+    g.gain.setValueAtTime(vol, t); g.gain.setValueAtTime(vol, t + dur * 0.7); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g).connect(this.master); o.start(t); o.stop(t + dur + 0.02);
+  },
+  hiss(dur, vol = 0.1, freq = 3000, when = 0, type = 'bandpass') {
+    if (!this.ctx) return; const t = this.ctx.currentTime + when, s = this.ctx.createBufferSource(), f = this.ctx.createBiquadFilter(), g = this.ctx.createGain();
+    s.buffer = this.noise; f.type = type; f.frequency.value = freq; g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    s.connect(f).connect(g).connect(this.master); s.start(t, Math.random() * 0.5); s.stop(t + dur + 0.02);
+  },
+  step() { this.hiss(0.03, 0.04, hero && hero.carry === 'cart' ? 700 : 1800); },
+  pick() { this.tone(400, 0.06, 'square', 0.07); this.tone(800, 0.08, 'square', 0.07, 0.06); },
+  drop() { this.tone(500, 0.06, 'square', 0.07); this.tone(250, 0.1, 'square', 0.07, 0.06); },
+  hand() { [523, 659, 784, 1047, 1319].forEach((f, i) => this.tone(f, 0.1, 'square', 0.07, i * 0.07)); this.tone(1568, 0.4, 'triangle', 0.08, 0.35); },
+  door() { this.tone(110, 0.35, 'sawtooth', 0.08, 0, 330); this.hiss(0.3, 0.05, 900); },
+  deny() { this.tone(150, 0.12, 'square', 0.07); this.tone(110, 0.16, 'square', 0.07, 0.12); },
+  enter() { this.tone(660, 0.04, 'square', 0.04); this.tone(990, 0.05, 'square', 0.04, 0.04); },
+  spotted() { for (let i = 0; i < 3; i++) { this.tone(880, 0.07, 'square', 0.06, i * 0.14); this.tone(660, 0.07, 'square', 0.06, i * 0.14 + 0.07); } },
+  activate() { this.tone(300, 0.2, 'square', 0.06, 0, 1200); },
+  caught() { this.tone(400, 0.5, 'sawtooth', 0.1, 0, 80); this.hiss(0.4, 0.12, 600); },
+  poolTag() {   // "POOL TAG!": a square-wave shout, plus the device voice when available
+    [[392, 0], [392, 0.16], [523, 0.34]].forEach(([f, w]) => { this.tone(f, 0.13, 'square', 0.09, w); this.tone(f * 1.5, 0.13, 'square', 0.03, w); });
+    try {
+      if (!this.muted && window.speechSynthesis && performance.now() - this.lastTalk > 2500) {
+        this.lastTalk = performance.now(); const u = new SpeechSynthesisUtterance('Pool tag!'); u.rate = 1.1; u.pitch = 0.4; u.volume = 0.8; speechSynthesis.speak(u);
+      }
+    } catch (e) {}
+  },
+  win() { const n = [523, 523, 523, 659, 784, 659, 784, 1047]; n.forEach((f, i) => this.tone(f, i === 7 ? 0.6 : 0.12, 'square', 0.08, i * 0.13)); this.tone(300, 0.5, 'sawtooth', 0.06, 1.1, 1400); this.tone(1400, 0.5, 'sawtooth', 0.06, 1.6, 300); },
+  gameOver() { [392, 370, 349, 330].forEach((f, i) => this.tone(f, i === 3 ? 0.9 : 0.35, 'sawtooth', 0.08, i * 0.4, i === 3 ? 290 : 0)); },
+  /* Music: title melody, tense exploration loop, faster urgent loop when residents give chase */
+  startMusic(kind) {
+    if (!this.ctx) return; this.kind = kind;
+    if (this.mOn) return; this.mOn = true; this.mStep = 0; this.mNext = this.ctx.currentTime + 0.1;
+    this.mTimer = setInterval(() => this.sched(), 40);
+  },
+  stopMusic() { this.mOn = false; clearInterval(this.mTimer); },
+  sched() {
+    if (!this.ctx || !this.mOn) return;
+    const c = this.ctx, mf = n => 440 * Math.pow(2, (n - 69) / 12);
+    while (this.mNext < c.currentTime + 0.2) {
+      const w = this.mNext - c.currentTime, s = this.mStep;
+      if (this.kind === 'title') {
+        const MEL = [67, 0, 72, 0, 76, 74, 72, 0, 69, 0, 72, 0, 74, 0, 0, 0, 67, 0, 72, 0, 76, 79, 81, 0, 79, 76, 74, 72, 74, 0, 72, 0];
+        const BAS = [48, 0, 55, 0, 48, 0, 55, 0, 45, 0, 52, 0, 43, 0, 50, 0];
+        const n = MEL[s % 32]; if (n) this.tone(mf(n), 0.16, 'square', 0.05, w);
+        const b = BAS[s % 16]; if (b) this.tone(mf(b), 0.2, 'triangle', 0.09, w);
+        this.mNext += 0.17;
+      } else {
+        const urgent = state === 'play' && chasing;
+        const BAS = [45, 45, 48, 45, 51, 50, 48, 47];   // tense chromatic ostinato
+        if (s % 2 === 0) this.tone(mf(BAS[(s / 2) % 8] - (urgent ? 0 : 12)), urgent ? 0.1 : 0.2, 'square', urgent ? 0.05 : 0.045, w);
+        if (urgent) { this.tone(mf(81 + (s % 4 === 0 ? 3 : 0)), 0.05, 'square', 0.025, w); if (s % 2 === 1) this.hiss(0.03, 0.04, 5000, w); }
+        else if (s % 8 === 4) this.tone(mf(69), 0.08, 'triangle', 0.03, w);
+        this.mNext += urgent ? 0.1 : 0.16;
+      }
+      this.mStep = (s + 1) % 64;
+    }
+  }
+};
+
+/* ===================== 10 INPUT ===================== */
+function onGrab() {
+  sfx.unlock();
+  if (state === 'title') { if (!audioReady) return; state = 'help'; stT = 0; return; }
+  if (state === 'help') { newGame(); state = 'play'; stT = 0; sfx.stopMusic(); sfx.startMusic('explore'); return; }
+  if (state === 'paused') { state = 'play'; sfx.ctx && sfx.ctx.resume(); return; }
+  if (state === 'over') { if (stT > 1) restart(); return; }
+  if (state === 'end') { if (endPage < END_PAGES.length) { endPage++; endT = 0; } else if (endT > 1) restart(); return; }
+  grab();
+}
+function restart() { newGame(); state = 'play'; stT = 0; sfx.stopMusic(); sfx.startMusic('explore'); }
+function togglePause() {
+  if (state === 'play') { state = 'paused'; for (const k in held) held[k] = false; if (sfx.ctx) sfx.ctx.suspend(); }
+  else if (state === 'paused') { state = 'play'; if (sfx.ctx) sfx.ctx.resume(); }
+}
+function firstTouch() { if (!audioReady) { sfx.unlock(); if (state === 'title') sfx.startMusic('title'); } }
+function setMute(m) { sfx.setMuted(m); document.getElementById('mute').textContent = m ? 'MUTED' : 'SOUND'; }
+const KEYS = { ArrowUp: 'up', w: 'up', W: 'up', ArrowDown: 'down', s: 'down', S: 'down', ArrowLeft: 'left', a: 'left', A: 'left', ArrowRight: 'right', d: 'right', D: 'right' };
+addEventListener('keydown', e => {
+  const wasReady = audioReady; firstTouch();
+  const k = KEYS[e.key];
+  if (k) { e.preventDefault(); held[k] = true; return; }
+  if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); if (!e.repeat && (wasReady || state !== 'title')) onGrab(); }
+  else if (e.key === 'e' || e.key === 'E') useItem();
+  else if (e.key === 'p' || e.key === 'P' || e.key === 'Escape') togglePause();
+  else if (e.key === 'm' || e.key === 'M') setMute(!sfx.muted);
+  else if ((e.key === 'r' || e.key === 'R') && (state === 'over' || state === 'paused' || state === 'end')) restart();
+});
+addEventListener('keyup', e => { const k = KEYS[e.key]; if (k) held[k] = false; });
+for (const id of ['up', 'down', 'left', 'right']) {
+  const el = document.getElementById(id);
+  el.addEventListener('pointerdown', e => { e.preventDefault(); firstTouch(); held[id] = true; el.classList.add('on'); try { el.setPointerCapture(e.pointerId); } catch (_) {} });
+  const up = () => { held[id] = false; el.classList.remove('on'); };
+  el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up); el.addEventListener('lostpointercapture', up);
+  el.addEventListener('contextmenu', e => e.preventDefault());
+}
+const tapBtn = (id, fn) => { const el = document.getElementById(id); el.addEventListener('pointerdown', e => { e.preventDefault(); const wasReady = audioReady; firstTouch(); fn(wasReady); }); el.addEventListener('contextmenu', e => e.preventDefault()); };
+tapBtn('grab', wasReady => { if (state !== 'title' || wasReady) onGrab(); });
+tapBtn('use', () => useItem());
+tapBtn('pause', () => togglePause());
+tapBtn('mute', () => setMute(!sfx.muted));
+cv.addEventListener('pointerdown', e => {
+  e.preventDefault(); const wasReady = audioReady; firstTouch();
+  const r = cv.getBoundingClientRect(), x = (e.clientX - r.left) * W / r.width, y = (e.clientY - r.top) * H / r.height;
+  if (y < TOP && x > 288 && state !== 'title') { setMute(!sfx.muted); return; }
+  if (state === 'title' && !wasReady) return;
+  if (state !== 'play') onGrab();
+});
+cv.addEventListener('contextmenu', e => e.preventDefault());
+document.addEventListener('visibilitychange', () => { if (document.hidden && state === 'play') togglePause(); });
+addEventListener('resize', resize);
+addEventListener('orientationchange', () => setTimeout(resize, 200));
+
+/* ===================== 11 MAIN LOOP ===================== */
+newGame(); resize();
+let last = performance.now();
+function frame(now) {
+  const dt = Math.min(0.05, Math.max(0, (now - last) / 1000)); last = now;
+  update(dt); render(); requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>
