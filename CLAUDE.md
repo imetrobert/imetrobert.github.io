@@ -56,7 +56,7 @@ Photo: the portrait is `profile.jpg` in the repo root (no WebP twin); upload a n
 Recipes for the usual homepage edits (phone, bio, awards, styling, images): `docs/common-edits.md` (open it first).
 
 ## `games/` — small browser games
-One self-contained HTML file per game. List, add and delete steps: `docs/GAMES.md` (delete = Actions > **Delete a game**, no code). Games must never be indexed: `Disallow: /games/` in robots.txt AND a noindex meta tag in every game file.
+One self-contained HTML file per game. List, add and delete steps: `docs/GAMES.md` (delete = Actions > **Delete a game**, no code). Games must never be indexed: `Disallow: /games/` in robots.txt AND a noindex meta tag in every game file. The **Keep games out of search** workflow adds the tag automatically if a game lacks it.
 
 ## Something went wrong? Read `docs/DIAGNOSE.md` first (and `docs/IF-ALL-ELSE-FAILS.md` if stuck)
 Run Actions > **Blog health report** (or `python3 scripts/diagnose.py`) and paste the summary: failures come with a plain
