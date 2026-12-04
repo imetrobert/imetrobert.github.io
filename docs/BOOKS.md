@@ -8,11 +8,6 @@ text all inside the file; nothing else on the site links to it), served at
 <!-- One line per book. -->
 - `latkes-in-gatkes` | Latkes in Gatkes | animated Hanukkah picture book in rhyme by Robert Simon (16 story pages, cover, title, dedication, closing message, "Behind the book" page) | https://www.imetrobert.com/books/latkes-in-gatkes.html
 
-## Read to me (narration)
-The book has a "Read to me" button. It reads each page aloud and turns the pages by itself.
-- By default it uses the reader's own device voice (a warm English male voice when one exists, slowed down), with Yiddish words respelled so they sound right (gatkes, Zaidie, bubbeleh, shtetl, shamash...). The respellings are the `PR` list in the book's script.
-- To use a real recorded voice instead (Robert, a grandparent, or an ElevenLabs voice), upload MP3 files to `books/audio/latkes-in-gatkes/` named `cover.mp3`, `title.mp3`, `dedication.mp3`, `p01.mp3` ... `p16.mp3`, `end.mp3` (one per page). If the files exist they play automatically; if not, the device voice reads. No code change needed.
-
 ## Keep books out of search (required)
 Same two guards as games, keep both:
 - `robots.txt` has `Disallow: /books/` under every user agent (stops crawling).
