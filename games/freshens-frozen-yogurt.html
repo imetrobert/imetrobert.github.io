@@ -68,6 +68,13 @@ const KINDS = {
   jock:    { hair: '#4a2c1a', jacket: '#c0392b', letter: true, spd: 0.9, jock: true }
 };
 const SKINS = ['#f5cba7', '#e0a982', '#c68642', '#8d5524', '#ffdbac'];
+// Difficulty: chosen on the start screen; changes speed, crowd size, cup speed, lives and points
+const DIFFS = [
+  { name: 'EASY',   color: '#7CFC00', speed: 0.7,  interval: 1.35, empty: 0.8, pause: 1.4,  count: 0.8,  lives: 5, pts: 1 },
+  { name: 'NORMAL', color: '#9ffff0', speed: 1,    interval: 1,    empty: 1,   pause: 1,    count: 1,    lives: 3, pts: 1 },
+  { name: 'HARD',   color: '#ffb347', speed: 1.25, interval: 0.8,  empty: 1.2, pause: 0.7,  count: 1.15, lives: 3, pts: 1.5 },
+  { name: 'INSANE', color: '#ff4f6d', speed: 1.55, interval: 0.6,  empty: 1.4, pause: 0.45, count: 1.3,  lives: 2, pts: 2 }
+];
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const rand = (a, b) => a + Math.random() * (b - a);
 const pick = a => a[Math.floor(Math.random() * a.length)];
@@ -205,19 +212,27 @@ let teens = [], cups = [], empties = [], tips = [], parts = [], pops = [], bubbl
 let spawnLeft = 0, spawnT = 0, breakT = 0, shake = 0, oopsMsg = '', newHigh = false, startHi = 0;
 const karyn = { lane: 0, x: TAP_X, fillT: 0, run: 0 };
 const held = { left: false, right: false };
-let bonus = null;
-try { hi = parseInt(localStorage.getItem('freshens_hi'), 10) || 0; } catch (e) {}
-const saveHi = () => { try { localStorage.setItem('freshens_hi', String(hi)); } catch (e) {} };
+let bonus = null, diff = 1;
+const his = [0, 0, 0, 0];
+try {
+  for (let i = 0; i < 4; i++) his[i] = parseInt(localStorage.getItem('freshens_hi_' + DIFFS[i].name), 10) || 0;
+  his[1] = Math.max(his[1], parseInt(localStorage.getItem('freshens_hi'), 10) || 0);
+  const d = parseInt(localStorage.getItem('freshens_diff'), 10); if (d >= 0 && d < 4) diff = d;
+} catch (e) {}
+hi = his[diff];
+const saveHi = () => { his[diff] = hi; try { localStorage.setItem('freshens_hi_' + DIFFS[diff].name, String(hi)); localStorage.setItem('freshens_diff', String(diff)); } catch (e) {} };
+function setDiff(d) { diff = (d + 4) % 4; hi = his[diff]; sfx.tick(); try { localStorage.setItem('freshens_diff', String(diff)); } catch (e) {} }
 
 function stageCfg(n) {
-  return { total: 6 + n * 3, interval: Math.max(1.0, 3.4 - n * 0.28), speed: 13 + n * 3.2, pause: Math.max(0.12, 0.65 - n * 0.06), empty: 60 + n * 6 };
+  const d = DIFFS[diff];
+  return { total: Math.round((6 + n * 3) * d.count), interval: Math.max(0.55, (3.4 - n * 0.28) * d.interval), speed: (13 + n * 3.2) * d.speed, pause: Math.max(0.08, (0.65 - n * 0.06) * d.pause), empty: (60 + n * 6) * d.empty };
 }
 const addPop = (x, y, text, color = '#fff') => pops.push({ x, y, text, color, life: 1 });
-function addScore(n, x, y) { score += n; if (score > hi) hi = score; if (x !== undefined) addPop(x, y, '+' + n, n >= 500 ? '#ffe066' : '#ffffff'); }
+function addScore(n, x, y) { n = Math.round(n * DIFFS[diff].pts); score += n; if (score > hi) hi = score; if (x !== undefined) addPop(x, y, '+' + n, n >= 500 ? '#ffe066' : '#ffffff'); }
 function burst(x, y, colors, n, sp = 120) { for (let i = 0; i < n; i++) parts.push({ x, y, vx: rand(-sp, sp), vy: rand(-sp * 1.5, -sp * 0.3), c: pick(colors), life: rand(0.4, 0.9), s: rand(1.5, 3) }); }
 
 function startGame() {
-  score = 0; lives = 3; stage = 1; startHi = hi; newHigh = false; sfx.start(); beginStage();
+  hi = his[diff]; score = 0; lives = DIFFS[diff].lives; stage = 1; startHi = hi; newHigh = false; sfx.start(); beginStage();
 }
 function beginStage() {
   cfg = stageCfg(stage); spawnLeft = cfg.total; spawnT = 1.2;
@@ -510,8 +525,8 @@ function drawHUD() {
   R(0, 0, W, HUD, '#1b1030'); R(0, HUD - 2, W, 2, '#ff5fa2');
   txt('SCORE', 6, 7, 5, '#ff9ad5', 'left'); txt(String(score).padStart(6, '0'), 6, 16, 7, '#ffffff', 'left');
   txt('HI', 92, 7, 5, '#ff9ad5', 'left'); txt(String(hi).padStart(6, '0'), 92, 16, 7, '#ffe066', 'left');
-  txt('STAGE', 178, 7, 5, '#ff9ad5', 'left'); txt(String(stage), 178, 16, 7, '#9ffff0', 'left');
-  for (let i = 0; i < Math.max(0, lives); i++) drawCup(234 + i * 12, 19, true, 0.75);
+  txt('STAGE', 178, 7, 5, '#ff9ad5', 'left'); txt(String(stage), 178, 16, 7, '#9ffff0', 'left'); txt(DIFFS[diff].name[0], 196, 16, 7, DIFFS[diff].color, 'left');
+  for (let i = 0; i < Math.max(0, lives); i++) drawCup(226 + i * 11, 19, true, 0.7);
   // speaker icon (also a tap target)
   const mx = 340, my = 11, c = sfx.muted ? '#ff6b6b' : '#ffffff';
   R(mx - 6, my - 2, 3, 4, c); ctx.fillStyle = c; ctx.beginPath(); ctx.moveTo(mx - 3, my - 2); ctx.lineTo(mx + 1, my - 5); ctx.lineTo(mx + 1, my + 5); ctx.lineTo(mx - 3, my + 2); ctx.fill();
@@ -585,13 +600,16 @@ function drawOverlay() {
     txt('FROZEN YOGURT', W / 2, 92, 10, '#9ffff0');
     txt("MALL RUSH '86", W / 2, 108, 6, '#ffe066');
     const lines = ['Serve the rowdy mall teens!', 'UP/DOWN: change counter', 'LEFT/RIGHT: run for cups + tips', 'SERVE / SPACE: pour + slide', 'Catch every empty cup.', "Don't let teens reach Karyn!"];
-    lines.forEach((l, i) => txt(l, W / 2, 132 + i * 15, 6, '#ffffff'));
-    txt('HIGH SCORE ' + String(hi).padStart(6, '0'), W / 2, 236, 7, '#ffe066');
-    if (blink()) txt('PRESS SERVE TO START', W / 2, 262, 8, '#ff9ad5');
+    lines.forEach((l, i) => txt(l, W / 2, 126 + i * 14, 6, '#ffffff'));
+    txt('DIFFICULTY', W / 2, 218, 6, '#c9b8ff');
+    txt('<  ' + DIFFS[diff].name + '  >', W / 2, 232, 10, DIFFS[diff].color);
+    txt('HIGH SCORE ' + String(hi).padStart(6, '0'), W / 2, 252, 6, '#ffe066');
+    if (blink()) txt('PRESS SERVE TO START', W / 2, 274, 8, '#ff9ad5');
   } else if (state === 'intro') {
     panel(118, 64);
     txt('STAGE ' + stage + ':', W / 2, 138, 9, '#9ffff0');
     txt(STAGE_NAMES[(stage - 1) % STAGE_NAMES.length], W / 2, 160, 10, '#ff9ad5');
+    txt(DIFFS[diff].name, W / 2, 175, 5, DIFFS[diff].color);
   } else if (state === 'ready') {
     panel(130, 40); txt('READY!', W / 2, 150, 12, '#ffe066');
   } else if (state === 'oops') {
@@ -603,7 +621,7 @@ function drawOverlay() {
     panel(80, 160);
     txt('GAME OVER', W / 2, 108, 16, '#ff5fa2');
     txt('SCORE ' + String(score).padStart(6, '0'), W / 2, 140, 9, '#ffffff');
-    txt('REACHED STAGE ' + stage, W / 2, 160, 6, '#9ffff0');
+    txt('REACHED STAGE ' + stage + ' ON ' + DIFFS[diff].name, W / 2, 160, 6, '#9ffff0');
     if (newHigh && score > 0) txt('NEW HIGH SCORE!', W / 2, 180, 8, blink() ? '#ffe066' : '#ffffff');
     if (st > 1 && blink()) txt('PRESS SERVE TO PLAY AGAIN', W / 2, 214, 6, '#ff9ad5');
   } else if (state === 'paused') {
@@ -627,7 +645,7 @@ function render() {
 /* ====================== input: keyboard, on-screen buttons, canvas taps ====================== */
 function press(btn) {
   sfx.unlock();
-  if (state === 'title') { if (btn === 'serve') startGame(); return; }
+  if (state === 'title') { if (btn === 'serve') startGame(); else if (btn === 'left' || btn === 'up') setDiff(diff - 1); else if (btn === 'right' || btn === 'down') setDiff(diff + 1); return; }
   if (state === 'over') { if (btn === 'serve' && st > 1) startGame(); return; }
   if (state === 'paused') { if (btn === 'serve') togglePause(); return; }
   if (state === 'bonus' && bonus && bonus.phase === 'pick') {
@@ -675,6 +693,7 @@ cv.addEventListener('pointerdown', e => {
     for (let i = 0; i < 5; i++) if (Math.abs(x - slotX(i)) < 26 && y > 170 && y < 250) { bonus.sel = i; bonusPick(i); }
     return;
   }
+  if (state === 'title' && y > 222 && y < 242) { setDiff(diff + (x < W / 2 ? -1 : 1)); return; }
   if (state === 'title' || state === 'over' || state === 'paused') press('serve');
 });
 document.addEventListener('visibilitychange', () => { if (document.hidden && state !== 'paused') togglePause(); });
