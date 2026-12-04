@@ -551,7 +551,7 @@ stood a Zaidie named Yossel, with a beard white as snow.
 ['Many years later, the same doorway as page 2. Yossel is now the zaidie, filling the glowing door; his granddaughter stands in the snow and points at his ankles.','Old Yossel: Zaidie’s exact pose and joy, with Yossel’s honey scarf (still his) and a navy long coat. Granddaughter: wide-eyed, mouth in an “O”, red-brown braid, burgundy coat.','The same blue night and warm doorway. Inside, the old menorah now has all eight candles lit.','The repeated layout is the key: readers should feel the circle close. His gatkes have the same red stripes and blue patch.','Same movements as page 2 so it feels like an echo: cuffs hitch up (5.5 s), snow falls, doorway glow pulses, flames flicker in the tiny menorah.']);
 
 P.push({k:'end',svg:()=>`<rect width="800" height="450" fill="url(#eve)"/><circle class="glw" cx="400" cy="250" r="320" fill="url(#glow)" opacity=".6"/>`+menorah(400,380,8,1.9)});
-P.push({k:'bible'});
+P.push({k:'words'});P.push({k:'family'});P.push({k:'about'});
 
 /* ---------- render ---------- */
 const fmt=t=>t.split('\n\n').map(p=>`<p>${p.split('\n').map(l=>`<span class="v">${l}</span>`).join('')}</p>`).join('');
@@ -560,50 +560,26 @@ const notes=()=>'';
 const svg=(f,vb='0 0 800 600')=>`<svg viewBox="${vb}" preserveAspectRatio="xMidYMid slice" role="img">${f()}</svg>`;
 let sn=0;const html=P.map((p,i)=>{
 if(p.k==='cover')return `<section class="pg cover" data-l="Cover" data-a="cover"><div class="spread"><figure>${svg(p.svg)}<div class="ctitle"><h1>${HL.stacked('hlc')}</h1><div class="sub">A Hanukkah story in rhyme</div><div class="by">by Robert Simon</div></div></figure></div></section>`;
-if(p.k==='title')return `<section class="pg plain tp" data-l="Title page" data-a="title"><div class="spread"><figure>${svg(p.svg,'0 0 800 450')}</figure><div class="txt"><h2>${HL.stacked('hlt')}</h2><div class="k">An illustrated Hanukkah story in rhyme</div><div class="au"><small>Written by </small>Robert Simon</div>${notes(['Title vignette: two pairs of Zaidie’s gatkes and one tiny child’s pair on a washing line in the snow.','No characters; the gatkes are the characters.','Night sky, snowy yard, wooden posts.','The blue darned patch is visible on each big pair. The small pair at the centre hints at the ending.','The gatkes sway on the line (2.6–3.4 s, back and forth, out of step). Snow falls.'],'Title page notes')}</div></div></section>`;
+if(p.k==='title')return `<section class="pg plain tp" data-l="Title page" data-a="title"><div class="spread"><figure>${svg(p.svg,'0 0 800 450')}</figure><div class="txt"><h2>${HL.stacked('hlt')}</h2><div class="k">An illustrated Hanukkah story in rhyme</div><div class="au"><small>Written by </small>Robert Simon</div><p class="cr">© 2026 Robert Simon. All rights reserved.</p>${notes(['Title vignette: two pairs of Zaidie’s gatkes and one tiny child’s pair on a washing line in the snow.','No characters; the gatkes are the characters.','Night sky, snowy yard, wooden posts.','The blue darned patch is visible on each big pair. The small pair at the centre hints at the ending.','The gatkes sway on the line (2.6–3.4 s, back and forth, out of step). Snow falls.'],'Title page notes')}</div></div></section>`;
 if(p.k==='ded')return `<section class="pg plain ded" data-l="Dedication" data-a="dedication"><div class="spread"><div class="txt"><p>For every Zaidie who kept a light burning, <br>and for every child who ever asked, “But why?”</p><div class="folio">✦</div></div></div></section>`;
 if(p.k==='end')return `<section class="pg plain end" data-l="A Hanukkah message" data-a="end"><div class="spread"><figure>${svg(p.svg,'0 0 800 450')}</figure><div class="txt"><h2>The light of one generation becomes the light of the next.</h2><p>Hanukkah means “dedication”: making something holy and new again. Every year we light one more candle, eight nights in a row, to remember a small jar of oil that was never meant to last, and did.</p><p>Traditions live because we share them: in the kitchen, by the window, in the questions children ask and the stories grandparents tell, and sometimes in a pair of very old, very itchy underwear.</p><div class="big">${HL.line('LATKES IN GATKES!','hle')}</div><p style="margin-top:.6em"><em>Happy Hanukkah. Chag sameach.</em></p>${notes(['The fully lit menorah, large and centred, glowing on a dark brown ground.','None.','The brightest, warmest light in the book.','All eight candles plus the shamash.','Nine flames flicker out of step; the glow behind them breathes (2.4 s).'],'Closing page notes')}</div></div></section>`;
-if(p.k==='bible')return '%%BIBLE%%';
-sn++;return `<section class="pg" data-l="Page ${sn} of 16" data-a="p${String(sn).padStart(2,'0')}"><div class="spread"><figure>${svg(p.svg)}</figure><div class="txt">${fmt(p.t)}<div class="folio">${sn}</div>${notes(p.nt)}</div></div></section>`}).join('');
+if(p.k==='words')return `<section class="pg plain extra" data-l="Words to know"><div class="spread"><div class="txt"><h2 class="xh">Words to know</h2><p class="lead">Zaidie’s words, with a little help saying them.</p><dl class="gl"><div class="w"><dt><b>bubbeleh</b> <span>BUB-buh-leh</span></dt><dd>sweetheart, little darling</dd></div><div class="w"><dt><b>Bubbie</b> <span>BUB-ee</span></dt><dd>grandmother</dd></div><div class="w"><dt><b>dreidel</b> <span>DRAY-dl</span></dt><dd>a four-sided spinning top for a Hanukkah game. Its letters nun, gimel, hey and shin stand for “A great miracle happened there.”</dd></div><div class="w"><dt><b>gatkes</b> <span>GOT-kess</span></dt><dd>long woolly underwear, worn under trousers to keep warm</dd></div><div class="w"><dt><b>gelt</b> <span>GELT</span></dt><dd>money; on Hanukkah, often chocolate coins wrapped in gold foil</dd></div><div class="w"><dt><b>Hanukkah</b> <span>KHAH-nuh-kah</span></dt><dd>the eight-night Festival of Lights. The word means “dedication.”</dd></div><div class="w"><dt><b>latkes</b> <span>LOT-kuss</span></dt><dd>crispy potato pancakes fried in oil</dd></div><div class="w"><dt><b>Maccabees</b> <span>MACK-uh-beez</span></dt><dd>the small, brave group who stood up for the Jewish people long ago</dd></div><div class="w"><dt><b>mazel tov</b> <span>MAH-zl tov</span></dt><dd>congratulations!</dd></div><div class="w"><dt><b>menorah</b> <span>meh-NOR-ah</span></dt><dd>the Hanukkah candle holder, with eight candles and one helper candle</dd></div><div class="w"><dt><b>meshuggeneh</b> <span>muh-SHOOG-uh-nuh</span></dt><dd>a silly, crazy one (said with love)</dd></div><div class="w"><dt><b>nu</b> <span>noo</span></dt><dd>so? well? come on!</dd></div><div class="w"><dt><b>oy vey</b> <span>oy VAY</span></dt><dd>oh my! oh dear!</dd></div><div class="w"><dt><b>Reb</b> <span>REB</span></dt><dd>a respectful way to say Mister</dd></div><div class="w"><dt><b>shamash</b> <span>SHAH-mus</span></dt><dd>the helper candle that lights all the others</dd></div><div class="w"><dt><b>shtetl</b> <span>SHTET-l</span></dt><dd>a small Jewish town in Eastern Europe long ago</dd></div><div class="w"><dt><b>Zaidie</b> <span>ZAY-dee</span></dt><dd>grandfather</dd></div><div class="w"><dt><b>chag sameach</b> <span>khag sah-MAY-akh</span></dt><dd>happy holiday!</dd></div></dl></div></div></section>`;
+if(p.k==='family')return `<section class="pg plain extra" data-l="For the family"><div class="spread"><div class="txt"><h2 class="xh">For the family</h2>
+<h3 class="xs">Things to talk about</h3><ol class="qs"><li>Why do you think Zaidie kept wearing his gatkes, even when everyone teased him?</li><li>What does your family do every Hanukkah? Who started it?</li><li>Ask a grandparent: what was Hanukkah like when they were little?</li><li>The Maccabees were small but brave. When have you been brave?</li><li>Zaidie learned more from laughing together than from explaining. What have you learned from someone by doing something together?</li><li>What tradition would you like to pass on one day?</li></ol>
+<h3 class="xs">Bubbie’s latkes</h3><p class="note">Makes about 16. A grown-up does all the grating and frying; children can mix, count and taste.</p>
+<div class="rc"><ul><li>4 medium potatoes, peeled</li><li>1 small onion</li><li>2 eggs</li><li>¼ cup flour or matzah meal</li><li>1 teaspoon salt and a pinch of pepper</li><li>Vegetable oil for frying</li></ul>
+<ol><li>Grate the potatoes and onion. Wrap them in a clean towel and squeeze out as much water as you can.</li><li>Mix in the eggs, flour, salt and pepper.</li><li>A grown-up heats a thin layer of oil in a frying pan over medium-high heat.</li><li>Drop in spoonfuls of the mix and flatten them a little. Fry 3 to 4 minutes on each side until golden and crispy.</li><li>Drain on paper towels. Serve hot with applesauce or sour cream.</li></ol></div>
+<p class="note">Hot oil spatters, so little cooks stand back from the stove. And keep the latkes out of your gatkes!</p></div></div></section>`;
+if(p.k==='about')return `<section class="pg plain extra about" data-l="About the book"><div class="spread"><div class="txt"><h2 class="xh">About the book</h2>
+<p><em>Latkes in Gatkes</em> is a funny, warm Hanukkah story about a curious boy, his old-fashioned Zaidie, and the traditions that pass from one generation to the next, one latke (and one pair of long underwear) at a time.</p>
+<h3 class="xs">About the author</h3><p>Robert Simon lives in Montreal, Quebec. He wrote <em>Latkes in Gatkes</em> for every family that keeps the Hanukkah lights burning, and for every Zaidie with a story to tell.</p>
+<h3 class="xs">Credits</h3><p>Story by Robert Simon. Illustrations and animation created with the help of AI.</p>
+<p class="cr">© 2026 Robert Simon. All rights reserved.</p></div></div></section>`;
+sn++;return `<section class="pg" data-l="Page ${sn} of 16" data-a="p${String(sn).padStart(2,'0')}"><div class="spread"><figure>${svg(p.svg)}</figure><div class="txt">${fmt(p.t)}${sn===16?'<div class="fin">The End</div>':''}<div class="folio">${sn}</div>${notes(p.nt)}</div></div></section>`}).join('');
 
-const sw=[['Warm sand','#e3c592'],['Honey gold','#d9a441'],['Cream','#f6ecd8'],['Muted amber','#c98a3c'],['Rich brown','#6b4428'],['Soft burgundy','#7d2a35'],['Winter blue','#4a6a9a'],['Night blue','#13203a']];
-const BIBLE=`<section class="pg plain bible" data-l="Behind the book"><div class="spread" style="max-width:980px"><div class="txt" style="text-align:left;align-items:stretch">
-<h2 style="font:800 clamp(30px,4vw,46px)/1.05 Fraunces,serif;color:var(--burg);margin:0 0 .3em">Behind the book</h2>
-<p><em>The creative bible for <b>Latkes in Gatkes</b> by Robert Simon: story heart, characters, art direction and animation rules, so every illustrator, painter or animator keeps the same world.</em></p>
-<h3 class="bh">The heart</h3>
-<p>Yossel thinks Hanukkah is latkes, gelt and games. Zaidie knows it is memory, courage and family. Neither is wrong. Over one night, Yossel learns his fun is connected to everyone who came before him, and Zaidie learns that tradition is passed on by sharing it and laughing about it, not by explaining it. The gatkes are the joke and, by the end, the symbol: hidden, a bit old-fashioned, handed down, and they keep you warm.</p>
-<p><b>Arc:</b> curiosity (pp. 1–4) → chaos and comedy (5–7) → wonder (8–10) → joy (11–12) → quiet memory (13–14) → inheritance (15) → the circle closes (16).</p>
-<h3 class="bh">Characters</h3>
-<p><b>Yossel</b>, about 7. Round face, apple-red cheeks, a few freckles, big brown eyes with a bright sparkle, dark brown curly hair. Outdoors: a winter-blue knitted cap with a honey-gold pompom. Always: a winter-blue sweater and a honey-gold scarf with one dangling, fringed end (his signature, he keeps it all his life), dark brown trousers, grey felt boots. Habits: asks “But why?”, points at whatever puzzles him, cheers with one fist up, sticks his tongue out when concentrating.</p>
-<p><b>Zaidie (Hershel)</b>, about 75. Sturdy, about 1.7 times Yossel’s height. A long grey-white beard with darker grey strands, tapering to a point at his chest, curled grey side locks (peyos), grey eyebrows, round brass-rimmed spectacles, a black yarmulke indoors and a black brimmed hat outdoors. A dark charcoal long coat (kapote) over a white shirt, white tzitzit fringes hanging below the coat, dark trousers, black shoes. <b>His gatkes:</b> cream wool long underwear with thin red pinstripes and a blue darned patch on the right shin, always peeking out between his trouser hem and his shoes. Habits: “Nu?”, throws his arms wide like he is on stage, laughs with his whole belly, gets quietly misty about the past, and is a bit stubborn about the right way to flip a latke.</p>
-<p><b>Bubbie</b>. Burgundy headscarf, grey hair at the front, navy dress, a cream apron always dusted with flour. Says “Oy vey!” and “Meshuggeneh!” with love. <b>Reb Feivel</b>, a neighbour: fur cap, grey beard, kind laugh. <b>Cousins</b>: a red-haired boy in burgundy and a dark-haired girl with a braid in amber. <b>Old Yossel</b> (p. 16): Zaidie’s shape and beard, his own honey scarf, a navy long coat, the same striped gatkes. <b>His granddaughter</b>: red-brown braid, burgundy coat, Yossel’s blue cap.</p>
-<h3 class="bh">Palette</h3>
-<div class="sws">${sw.map(([n,c])=>`<div><i style="background:${c}"></i>${n}<small>${c}</small></div>`).join('')}</div>
-<p>Night scenes use winter blues; the inside of the house uses sand, honey and amber; burgundy is for the people we love (Bubbie’s scarf, the family’s warm touches), and Zaidie’s dark coat keeps him rooted in the old country. Candlelight is always the brightest thing on the page.</p>
-<h3 class="bh">Illustration style</h3>
-<p>Hand-painted picture book: gouache and soft watercolour, visible paper grain, softly rough edges, gentle expressive faces drawn with few lines. Warm light from inside against cold blue snow outside. Rich detail at the edges, calm space around the faces. No glossy 3D, no exaggerated noses or stereotypes, no generic “AI” faces. The shtetl is affectionate and specific (mezuzah on the doorpost, cobblestones, wood-burning stove, copper pots), never a caricature.</p>
-<h3 class="bh">Prompt for painted art</h3>
-<p>To commission or generate fully painted pages, start each page’s prompt with this style line, then describe the scene, the characters’ expressions and the lighting for that page:</p>
-<pre class="pr">Hand-painted children's picture-book illustration, gouache and soft watercolour on textured paper, warm nostalgic storybook style with a subtle cinematic light. Palette: warm sand, honey gold, cream, muted amber, rich brown, soft burgundy, winter blues. A small 19th-century Jewish shtetl in Russia in winter, during Hanukkah. Gentle expressive faces, no caricature, not 3D, not glossy. Characters: Yossel, a 7-year-old boy with dark curly hair, rosy cheeks, big brown eyes, winter-blue sweater, honey-gold scarf; Zaidie, his sturdy grandfather, round brass spectacles, long grey-white beard tapering to a point, curled grey side locks, black yarmulke (black brimmed hat outdoors), dark charcoal long coat with white tzitzit fringes below it, dark trousers, cream long underwear with thin red stripes and a blue darned patch showing at the ankles.</pre>
-<p>For consistency, first make one character sheet (front, three-quarter and side views of Yossel and Zaidie, plus the gatkes on their own), then use it as the reference image for every page.</p>
-<h3 class="bh">Animation rules</h3>
-<p>Slow, small and looping. Only things that would really move: snow, flames, steam, smoke, light, and the gatkes gag. Nothing flashes, nothing bounces for no reason, and the quiet pages (5, 13, 14) barely move. All motion stops for readers whose device asks for reduced motion.</p>
-<div class="scroll"><table class="an"><thead><tr><th>Element</th><th>Movement</th><th>Timing</th></tr></thead><tbody>
-<tr><td>Snow</td><td>Falls and drifts sideways</td><td>7–16 s per flake, endless</td></tr>
-<tr><td>Candle flames</td><td>Flicker and lean, each out of step</td><td>1.6 s loop</td></tr>
-<tr><td>Candle and window glow</td><td>Brighter and dimmer</td><td>2.4–5 s, back and forth</td></tr>
-<tr><td>Steam and smoke</td><td>Rise, curl and fade</td><td>3.6–7 s loop</td></tr>
-<tr><td>Gatkes peek</td><td>Trouser cuffs ride up, then drop</td><td>5.5 s loop</td></tr>
-<tr><td>Eye sparkle</td><td>Highlight pulses</td><td>3.2 s loop</td></tr>
-<tr><td>Dreidel</td><td>Spins; later tips and settles on gimel</td><td>0.42 s / 3 s loop</td></tr>
-<tr><td>Hug</td><td>Slow breath</td><td>4.5 s loop</td></tr>
-</tbody></table></div>
-<h3 class="bh">About this edition</h3>
-<p>The pictures in this edition are drawn in code so the book can move, page by page, in any web browser, including on a phone with no app. They are faithful layouts of every scene, not the final painted art. Painted pages made from the prompts above can replace them one at a time without changing the text or animation plan.</p>
-<p><b>Credit:</b> Story and creative direction by Robert Simon.</p>
-</div></div></section>`;
 
-document.getElementById('track').innerHTML=html.replace('%%BIBLE%%',BIBLE);
+
+document.getElementById('track').innerHTML=html;
 }
 </script>
 <style>
@@ -616,6 +592,16 @@ document.getElementById('track').innerHTML=html.replace('%%BIBLE%%',BIBLE);
 .scroll{overflow-x:auto}
 .an{border-collapse:collapse;width:100%;font-size:15px}.an th,.an td{text-align:left;padding:7px 10px;border-bottom:1px solid #d9c39b}.an th{font-family:Fraunces,serif;color:var(--burg)}
 .an td:last-child{white-space:nowrap}
+.xh{font:800 clamp(30px,4vw,42px)/1.05 Fraunces,serif;color:var(--burg);margin:0 0 .3em;text-align:center}
+.extra .txt{text-align:left;align-items:stretch}.extra .txt p,.extra li,.extra dd{font-size:17px;line-height:1.55}
+.lead{text-align:center;font-style:italic;color:#7a5a3a}
+.xs{font:700 20px Fraunces,serif;color:var(--burg);margin:1.1em 0 .3em}
+.gl{margin:.6em 0 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px 24px}
+.gl .w{border-left:3px solid var(--honey);padding:2px 0 2px 12px}.gl dt b{font:700 18px Fraunces,serif;color:var(--ink)}.gl dt span{font-style:italic;color:#8a6a4a;font-size:15px;margin-left:4px}.gl dd{margin:2px 0 0}
+.qs li,.rc li{margin:.3em 0}.rc{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:6px 28px}@media(max-width:640px){.rc{grid-template-columns:1fr}}
+.note{font-size:15px!important;color:#6b4428}
+.cr{font-size:14px!important;color:#8a6a4a;margin-top:1.2em!important}
+.fin{text-align:center;font:800 italic 26px Fraunces,serif;color:var(--burg);margin:1em 0 .2em;letter-spacing:.02em}.fin::before,.fin::after{content:" ✦ ";color:var(--honey);font-style:normal;font-size:16px;vertical-align:middle}
 </style>
 <script>
 {
@@ -642,7 +628,7 @@ function onPage(){if(reading&&started)setTimeout(()=>{if(reading&&started)play()
 rd.onclick=e=>{e.stopPropagation();if(reading){reading=false;started=false;store('off');stopAudio()}else{reading=true;store('on');started=true;play()}setBtn()};
 fetch(DIR+'cover.mp3',{method:'HEAD'}).then(r=>{if(!r.ok)return;has=true;reading=store()!=='off';rd.hidden=false;
  const fig=document.querySelector('.cover figure');if(fig){startBtn=document.createElement('button');startBtn.className='start';startBtn.type='button';startBtn.textContent='Tap to begin the story';fig.appendChild(startBtn)}
- const c=document.querySelector('.bible .txt');if(c){const q=document.createElement('p');q.textContent='Narration voice made with ElevenLabs.';c.appendChild(q)}
+ const c=document.querySelector('.about .txt');if(c){const q=document.createElement('p');q.textContent='Narration voice made with ElevenLabs.';c.insertBefore(q,c.querySelector('.cr'))}
  setBtn()}).catch(()=>{});
 document.addEventListener('click',begin,true);document.addEventListener('touchend',begin,true);document.addEventListener('keydown',begin,true);
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&started){stopAudio();started=false;setBtn()}});
