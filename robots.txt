@@ -3,6 +3,7 @@
 # Public content (homepage + blog) is open to search crawlers AND to answer
 # engines — being quotable in AI answers is the point of the blog.
 # Everything under /blog/staging/ is private tooling and must never be indexed.
+# /games/ holds Robert's private games: never crawled or indexed (pages also carry noindex).
 #
 # NOTE: Disallow stops crawling, not indexing. A disallowed URL can still be
 # listed (URL only) if something links to it, and because the crawler never
@@ -14,6 +15,7 @@ User-agent: *
 Allow: /
 Disallow: /blog/staging/
 Disallow: /docs/
+Disallow: /games/
 
 # --- Answer engines / AI crawlers -------------------------------------------
 # Allowed on the public content so the blog can be cited, blocked on tooling.
@@ -22,55 +24,66 @@ User-agent: GPTBot
 Allow: /
 Disallow: /blog/staging/
 Disallow: /docs/
+Disallow: /games/
 
 User-agent: OAI-SearchBot
 Allow: /
 Disallow: /blog/staging/
 Disallow: /docs/
+Disallow: /games/
 
 User-agent: ChatGPT-User
 Allow: /
 Disallow: /blog/staging/
 Disallow: /docs/
+Disallow: /games/
 
 User-agent: ClaudeBot
 Allow: /
 Disallow: /blog/staging/
 Disallow: /docs/
+Disallow: /games/
 
 User-agent: Claude-Web
 Allow: /
 Disallow: /blog/staging/
 Disallow: /docs/
+Disallow: /games/
 
 User-agent: anthropic-ai
 Allow: /
 Disallow: /blog/staging/
 Disallow: /docs/
+Disallow: /games/
 
 User-agent: PerplexityBot
 Allow: /
 Disallow: /blog/staging/
 Disallow: /docs/
+Disallow: /games/
 
 User-agent: Google-Extended
 Allow: /
 Disallow: /blog/staging/
 Disallow: /docs/
+Disallow: /games/
 
 User-agent: Applebot-Extended
 Allow: /
 Disallow: /blog/staging/
 Disallow: /docs/
+Disallow: /games/
 
 User-agent: Bingbot
 Allow: /
 Disallow: /blog/staging/
 Disallow: /docs/
+Disallow: /games/
 
 User-agent: CCBot
 Allow: /
 Disallow: /blog/staging/
 Disallow: /docs/
+Disallow: /games/
 
 Sitemap: https://www.imetrobert.com/sitemap.xml

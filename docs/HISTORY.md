@@ -65,3 +65,4 @@ The December 2026 issue is published (third regenerate; audit OK; Rehearse publi
 ## 2026-12-03: games folder
 - New games/ folder: one self-contained HTML game per file (games/fruit-mania.html, games/cheesy-melon.html), served at www.imetrobert.com/games/<name>.html, not linked from the site or the sitemap.
 - docs/GAMES.md lists every game (one line each) with add and delete steps. To delete a game: Actions > "Delete a game" (.github/workflows/delete-game.yml), type the short name and DELETE; it removes the file and its GAMES.md line. CLAUDE.md has a games/ section pointing to GAMES.md.
+- 2026-12-03: third game games/freshens-frozen-yogurt.html (80s mall frozen yogurt counter game). All games are kept out of search: robots.txt Disallow: /games/ for every user agent plus a noindex, nofollow, noarchive meta tag in each game file (rule written in docs/GAMES.md and CLAUDE.md).

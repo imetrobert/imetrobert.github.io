@@ -19,5 +19,11 @@ Small browser games Robert asked for. Each is ONE self-contained file in `games/
 If the run fails, open the failed run: the last line says why (name not found, or confirm not typed).
 Never delete anything outside `games/` this way.
 
+## Keep games out of search (required)
+Games are private fun, never in search results. Two guards, keep both:
+- `robots.txt` has `Disallow: /games/` under every user agent (stops crawling).
+- Every game file has `<meta name="robots" content="noindex, nofollow, noarchive">` in its `<head>` (stops indexing even if someone links to it).
+Never add a game to `sitemap.xml`, `llms.txt` or any page link.
+
 ## Add a game
-Put the single HTML file at `games/<short-name>.html` (lowercase letters, digits, hyphens) and add a line to the list above.
+Put the single HTML file at `games/<short-name>.html` (lowercase letters, digits, hyphens), make sure its `<head>` has the noindex tag above, and add a line to the list above.
