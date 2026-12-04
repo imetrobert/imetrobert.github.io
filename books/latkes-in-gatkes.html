@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Latkes in Gatkes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT@9..144,400..800,100&family=Alegreya:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+/* VOICE: tender, funny, read-aloud picture book — warm candlelight against winter blue
+   IDEA: a hand-bound storybook you page through by a window on a snowy night
+   PICTURE: hand-painted SVG scenes of the shtetl, kitchen and menorah, gently moving
+   COLOUR and TYPE: honey, cream, sand, amber, brown, burgundy, winter blues; Fraunces soft display + Alegreya text
+   LAYOUT: one spread per screen, picture beside the verse; stacked picture-over-verse on phones */
+:root{color-scheme:dark;--night:#13203a;--night2:#1d3052;--cream:#f7eedc;--paper:#f3e6cc;--ink:#3a2416;--honey:#d9a441;--amber:#c98a3c;--burg:#7d2a35;--brown:#6b4428;--blue:#4a6a9a}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{background:radial-gradient(ellipse at 50% 0%,var(--night2),var(--night) 70%);color:var(--ink);font:20px/1.6 Alegreya,Georgia,serif;overflow:hidden}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.track{position:fixed;inset:0 0 64px 0;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none}
+.track::-webkit-scrollbar{display:none}
+.pg{flex:0 0 100%;scroll-snap-align:start;overflow-y:auto;display:grid;padding:clamp(10px,2.4vw,32px)}
+.spread{width:min(1240px,100%);display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);margin:auto;background:var(--paper);border-radius:6px;box-shadow:0 30px 60px -20px #000a,0 0 0 1px #0002;overflow:hidden;position:relative}
+.spread::before{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,transparent 58%,#0000001a 59.2%,transparent 61%);z-index:2}
+figure{margin:0;position:relative;aspect-ratio:4/3;min-height:100%;background:#2a1a12;overflow:hidden}
+figure>svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+figure::after{content:"";position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 70px #2a140a55;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .25 0 0 0 0 .15 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");mix-blend-mode:multiply;opacity:.55}
+.txt{padding:clamp(22px,3.4vw,52px);display:flex;flex-direction:column;justify-content:center;gap:.2em;background:linear-gradient(180deg,#f7eedc,#f1e2c4)}
+.txt p{margin:0 0 .9em;font-size:clamp(17px,1.45vw,20px);line-height:1.6}
+.txt p .v{display:block;padding-left:1.1em;text-indent:-1.1em}
+.txt p:last-of-type{margin-bottom:0}
+.chant{font-family:Fraunces,serif;font-weight:800;color:var(--burg);letter-spacing:.01em;white-space:nowrap}
+.folio{margin-top:1.4em;font:italic 15px Alegreya,serif;color:#8a6a4a;display:flex;align-items:center;gap:10px}
+.folio::before,.folio::after{content:"";flex:1;height:1px;background:#c9a46a88}
+@media (max-width:820px){.spread{grid-template-columns:1fr;margin:0 auto auto}.spread::before{display:none}figure{min-height:0}.txt{padding:22px 22px 26px}}
+</style>
+<style>
+.cover .spread,.full .spread{grid-template-columns:1fr}
+.cover figure{aspect-ratio:auto;min-height:min(78vh,720px)}
+.cover .spread::before,.plain .spread::before{display:none}
+.ctitle{position:absolute;inset:0;z-index:3;display:flex;flex-direction:column;align-items:center;padding-top:clamp(20px,5vh,60px);text-align:center;pointer-events:none}
+.ctitle h1{margin:0;font:800 clamp(44px,8vw,104px)/.95 Fraunces,serif;font-variation-settings:"SOFT" 100;color:#f6c45e;text-shadow:0 3px 0 #7d2a35,0 8px 24px #000a;text-wrap:balance}
+.ctitle .sub{margin-top:10px;font:italic clamp(16px,1.8vw,22px) Alegreya,serif;color:#f7eedc;text-shadow:0 2px 8px #000}
+.ctitle .by{position:absolute;bottom:clamp(14px,3vh,30px);font:600 clamp(17px,1.9vw,24px) Fraunces,serif;color:#f7eedc;text-shadow:0 2px 10px #000;letter-spacing:.02em}
+.plain .spread{grid-template-columns:1fr;max-width:860px}
+.plain .txt{text-align:center;align-items:center;padding:clamp(30px,6vw,70px)}
+.plain figure{aspect-ratio:16/9}
+.tp h2{margin:0;font:800 clamp(40px,6vw,72px)/1 Fraunces,serif;font-variation-settings:"SOFT" 100;color:var(--burg);text-wrap:balance}
+.tp .k{font:italic 20px Alegreya,serif;color:#7a5a3a;margin:12px 0 26px}
+.tp .au{font:600 clamp(20px,2.2vw,26px) Fraunces,serif;color:var(--ink)}
+.tp .au small{display:block;font:italic 16px Alegreya,serif;color:#8a6a4a;margin-bottom:4px}
+.ded p{font-style:italic;font-size:clamp(20px,2vw,24px)}
+.end h2{margin:0 0 .4em;font:800 clamp(34px,4.6vw,56px)/1.05 Fraunces,serif;color:var(--burg);font-variation-settings:"SOFT" 100;text-wrap:balance}
+.end .big{font:800 clamp(30px,4vw,50px)/1.1 Fraunces,serif;color:var(--honey);text-shadow:0 2px 0 #7d2a35;margin-top:.5em}
+</style>
+<style>
+.nt{display:none;margin-top:18px;border-top:1px dashed #b8946099;padding-top:12px;font-size:15px;line-height:1.5}
+body.notes .nt{display:block}
+.nt h3{margin:0 0 6px;font:700 15px Fraunces,serif;color:var(--burg)}
+.nt dl{margin:0;display:grid;grid-template-columns:7.2em minmax(0,1fr);gap:4px 10px}
+.nt dt{font-weight:600;color:#6b4428}.nt dd{margin:0;color:#3a2416}
+@media (max-width:520px){.nt dl{grid-template-columns:1fr}.nt dd{margin-bottom:6px}}
+.bar{position:fixed;left:0;right:0;bottom:0;height:64px;display:flex;align-items:center;justify-content:center;gap:12px;padding:0 12px;background:#0e1830ee;border-top:1px solid #ffffff14}
+.bar button{min-width:48px;height:44px;border-radius:22px;border:1px solid #d9a44166;background:#1d3052;color:#f7eedc;font:600 16px Alegreya,serif;padding:0 16px;cursor:pointer}
+.bar button:focus-visible{outline:3px solid #f6c45e;outline-offset:2px}
+.bar button:disabled{opacity:.35}
+.bar .lab{color:#f7eedc;font:italic 16px Alegreya,serif;min-width:8.5em;text-align:center}
+.bar #nb[aria-pressed=true]{background:#7d2a35}
+@media (max-width:420px){.bar .lab{min-width:5.5em;font-size:14px}.bar button{padding:0 12px}}
+</style>
+<style>
+/* animation system */
+.sn{fill:#f4f6fb;opacity:.85;animation:fall linear infinite}
+@keyframes fall{from{transform:translate(0,-12px)}to{transform:translate(var(--dx),var(--h))}}
+.tw{animation:tw 4s ease-in-out infinite alternate}@keyframes tw{from{opacity:.25}to{opacity:1}}
+.win{animation:winp 5s ease-in-out infinite alternate}@keyframes winp{from{opacity:.78}to{opacity:1}}
+.smk{animation:smk 7s ease-out infinite;opacity:0}@keyframes smk{0%{transform:translate(0,0);opacity:0}25%{opacity:.45}100%{transform:translate(-16px,-60px);opacity:0}}
+.fl{transform-box:fill-box;transform-origin:50% 100%;animation:flick 1.6s ease-in-out infinite}
+@keyframes flick{0%,100%{transform:scale(1,1) skewX(0)}30%{transform:scale(.9,1.1) skewX(3deg)}60%{transform:scale(1.06,.94) skewX(-3deg)}80%{transform:scale(.96,1.05) skewX(1deg)}}
+.glw{animation:glw 2.4s ease-in-out infinite alternate}@keyframes glw{from{opacity:.7}to{opacity:1}}
+.stm{animation:stm 3.6s ease-in-out infinite;opacity:0}@keyframes stm{0%{transform:translateY(0);opacity:0}35%{opacity:.65}100%{transform:translate(6px,-38px);opacity:0}}
+.trs{animation:peek 5.5s ease-in-out infinite}@keyframes peek{0%,62%,100%{transform:translateY(0)}70%,88%{transform:translateY(-16px)}}
+.lift{transform:translateY(-40px)}
+.bob{transform-box:fill-box;transform-origin:50% 100%;animation:bob .62s ease-in-out infinite alternate}@keyframes bob{from{transform:translateY(0) rotate(-2deg)}to{transform:translateY(-9px) rotate(2deg)}}
+.hop{transform-box:fill-box;transform-origin:50% 100%;animation:hop .8s ease-in-out infinite}@keyframes hop{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-26px) rotate(3deg)}}
+.wob{transform-box:fill-box;transform-origin:50% 100%;animation:wob .45s ease-in-out infinite alternate}@keyframes wob{from{transform:rotate(-2.5deg)}to{transform:rotate(2.5deg)}}
+.spk{animation:spk 3.2s ease-in-out infinite}@keyframes spk{0%,100%{opacity:.6}50%{opacity:1}}
+.fly{transform-box:fill-box;transform-origin:50% 50%;animation:fly 4.2s ease-in-out infinite}
+@keyframes fly{0%,8%{transform:translate(0,0) rotate(0)}38%{transform:translate(-70px,-190px) rotate(300deg)}52%{transform:translate(-110px,-205px) rotate(400deg)}78%{transform:translate(-150px,-60px) rotate(560deg);opacity:1}86%,100%{transform:translate(-160px,-30px) rotate(600deg);opacity:0}}
+.lump{animation:lump 1.6s ease-in infinite}@keyframes lump{0%{transform:translateY(0);opacity:1}80%{transform:translateY(92px);opacity:1}100%{transform:translateY(100px);opacity:0}}
+.drop{animation:drop 1.6s ease-in infinite;opacity:0}@keyframes drop{0%,78%{transform:translate(0,0);opacity:0}82%{opacity:1}100%{transform:translate(26px,22px);opacity:1}}
+.tear{animation:tear 3.4s ease-in infinite;opacity:0}@keyframes tear{0%,30%{transform:translateY(0);opacity:0}40%{opacity:.9}100%{transform:translateY(34px);opacity:0}}
+.spin{transform-box:fill-box;transform-origin:50% 100%;animation:spin .42s linear infinite}@keyframes spin{0%{transform:rotate(-9deg) scaleX(1)}25%{transform:rotate(0) scaleX(.55)}50%{transform:rotate(9deg) scaleX(1)}75%{transform:rotate(0) scaleX(.55)}100%{transform:rotate(-9deg) scaleX(1)}}
+.settle{transform-box:fill-box;transform-origin:50% 100%;animation:settle 3s ease-out infinite}@keyframes settle{0%{transform:rotate(-14deg)}30%{transform:rotate(9deg)}55%{transform:rotate(-5deg)}75%,100%{transform:rotate(0)}}
+.pop{transform-box:fill-box;transform-origin:50% 100%;animation:pop 6s ease-in-out infinite;opacity:0}@keyframes pop{0%{transform:scale(.3);opacity:0}8%,70%{transform:scale(1);opacity:1}80%,100%{transform:scale(.9);opacity:0}}
+.sway{transform-box:fill-box;transform-origin:50% 100%;animation:sway 3.2s ease-in-out infinite alternate}@keyframes sway{from{transform:skewX(-2deg) scale(1)}to{transform:skewX(2deg) scale(1.02)}}
+.seq{animation:seq 9s ease-in-out infinite;opacity:0}@keyframes seq{0%{opacity:0}6%,85%{opacity:1}95%,100%{opacity:0}}
+.mem{animation:mem 7s ease-in-out infinite;opacity:0}@keyframes mem{0%,100%{opacity:0}35%,70%{opacity:.75}}
+.brth{transform-box:fill-box;transform-origin:50% 100%;animation:brth 4.5s ease-in-out infinite}@keyframes brth{0%,100%{transform:scale(1)}50%{transform:scale(1.012,1.018)}}
+.buzz{animation:buzz .18s linear infinite alternate}@keyframes buzz{from{transform:translateX(-2px)}to{transform:translateX(2px)}}
+.peekin{animation:peekin 4s ease-in-out infinite alternate}@keyframes peekin{from{transform:translateY(8px)}to{transform:translateY(0)}}
+.pg:not(.on) svg *{animation-play-state:paused!important}
+</style>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0f1a33"/><stop offset=".6" stop-color="#2b4571"/><stop offset="1" stop-color="#5d79a5"/></linearGradient>
+<radialGradient id="glow"><stop offset="0" stop-color="#ffd27a" stop-opacity=".95"/><stop offset=".4" stop-color="#f3a845" stop-opacity=".35"/><stop offset="1" stop-color="#f3a845" stop-opacity="0"/></radialGradient>
+<radialGradient id="moon"><stop offset="0" stop-color="#fff6dc" stop-opacity=".55"/><stop offset="1" stop-color="#fff6dc" stop-opacity="0"/></radialGradient>
+<linearGradient id="wall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c99f66"/><stop offset=".7" stop-color="#e3c592"/><stop offset="1" stop-color="#d7b27a"/></linearGradient>
+<radialGradient id="warm" cx=".5" cy=".6" r=".75"><stop offset="0" stop-color="#ffe6a8"/><stop offset=".7" stop-color="#e7a95a"/><stop offset="1" stop-color="#b9783a"/></radialGradient>
+<radialGradient id="eve" cx=".5" cy=".55" r=".8"><stop offset="0" stop-color="#9a6638"/><stop offset=".6" stop-color="#5a3620"/><stop offset="1" stop-color="#2a1810"/></radialGradient>
+<radialGradient id="shad" cx=".5" cy=".95" r=".9"><stop offset="0" stop-color="#ffdc94"/><stop offset=".55" stop-color="#d79a52"/><stop offset="1" stop-color="#6e4325"/></radialGradient>
+<linearGradient id="floor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7a5134"/><stop offset="1" stop-color="#4e311e"/></linearGradient>
+<pattern id="gk" width="9" height="9" patternUnits="userSpaceOnUse"><rect width="9" height="9" fill="#f4ead6"/><rect x="3" width="2.4" height="9" fill="#b8434f"/></pattern>
+<filter id="soft"><feGaussianBlur stdDeviation="2.4"/></filter>
+<filter id="sepia"><feColorMatrix type="matrix" values=".39 .77 .19 0 0 .35 .69 .17 0 0 .27 .53 .13 0 0 0 0 0 1 0"/></filter>
+<filter id="paint" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="2" seed="4" result="t"/><feDisplacementMap in="SourceGraphic" in2="t" scale="5"/></filter>
+</defs></svg>
+
+<main class="track" id="track" aria-label="Latkes in Gatkes storybook"></main>
+<nav class="bar" aria-label="Page controls">
+<button id="pv" aria-label="Previous page">‹</button>
+<span class="lab" id="lab" aria-live="polite">Cover</span>
+<button id="nx" aria-label="Next page">›</button>
+</nav>
+
+<script>
+{
+const C={honey:'#d9a441',cream:'#f6ecd8',amber:'#c98a3c',brown:'#6b4428',dbrown:'#3a2416',burg:'#7d2a35',blue:'#4a6a9a',navy:'#2f4466',skin:'#efc9a4',skinS:'#dba582',beard:'#f5f2eb'};
+let seed=11;const R=()=>{seed=(seed*16807)%2147483647;return (seed-1)/2147483646};
+let uid=0;
+
+/* ---------- small helpers ---------- */
+const snow=(n,x0=0,w=800,h=640,clip='')=>{let s=`<g${clip?` clip-path="url(#${clip})"`:''}>`;for(let i=0;i<n;i++){const x=(x0+R()*w).toFixed(0),r=(1.2+R()*2.8).toFixed(1),d=(7+R()*9).toFixed(1),dl=(-R()*16).toFixed(1),dx=(R()*44-22).toFixed(0);s+=`<circle class="sn" cx="${x}" cy="0" r="${r}" style="--dx:${dx}px;--h:${h}px;animation-duration:${d}s;animation-delay:${dl}s"/>`}return s+'</g>'};
+const arm=(sx,sy,ex,ey,c,w=20)=>{const mx=(sx+ex)/2+(ey-sy)*.16,my=(sy+ey)/2-(ex-sx)*.16;return `<path d="M${sx} ${sy}Q${mx.toFixed(0)} ${my.toFixed(0)} ${ex} ${ey}" stroke="${c}" stroke-width="${w}" fill="none" stroke-linecap="round"/><circle cx="${ex}" cy="${ey}" r="${(w*.55).toFixed(1)}" fill="${C.skin}"/>`};
+const steam=(x,y,k=3)=>Array.from({length:k},(_,i)=>`<path class="stm" d="M${x+(i-1)*12} ${y} q-7 -12 0 -24 q7 -12 0 -24" stroke="#fff" stroke-opacity=".75" stroke-width="4" fill="none" stroke-linecap="round" style="animation-delay:${(i*1.1).toFixed(1)}s"/>`).join('');
+const coin=(x,y,r=9)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${C.honey}" stroke="#9c7020" stroke-width="2"/><circle cx="${x-2}" cy="${y-2}" r="${r*.45}" fill="#f6d27e" opacity=".7"/>`;
+const plate=(x,y)=>`<g transform="translate(${x} ${y})"><ellipse rx="48" ry="12" fill="${C.cream}" stroke="#c9a46a" stroke-width="2"/><ellipse cx="-17" cy="-6" rx="17" ry="7" fill="#c98a3c"/><ellipse cx="15" cy="-7" rx="17" ry="7" fill="#d9a441"/><ellipse cx="0" cy="-14" rx="16" ry="6.5" fill="#b9792f"/>${steam(0,-20)}</g>`;
+const latke=(x,y,cls='',st='')=>`<g class="${cls}" style="${st}"><ellipse cx="${x}" cy="${y}" rx="19" ry="9" fill="#c98a3c"/><ellipse cx="${x-3}" cy="${y-2}" rx="12" ry="5" fill="#e2b15a"/><path d="M${x-14} ${y+2}q6 3 12 0" stroke="#8a5525" stroke-width="2" fill="none"/></g>`;
+const dreidel=(x,y,s=1,l='ג',cls='')=>`<g transform="translate(${x} ${y}) scale(${s})"><g class="${cls}"><rect x="-3" y="-46" width="6" height="15" rx="2" fill="#8a5a2b"/><path d="M-18 -33 L18 -33 L18 -6 L0 13 L-18 -6Z" fill="${C.burg}"/><path d="M-18 -33 L-8 -33 L-8 1 L-18 -6Z" fill="#5a1d26"/><text x="5" y="-10" font-size="20" text-anchor="middle" fill="${C.honey}" font-family="serif" font-weight="700">${l}</text></g></g>`;
+
+/* ---------- characters ---------- */
+const EY={dot:(x,y,r=3.6)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="#2a1a10"/><circle class="spk" cx="${x-1.2}" cy="${y-1.4}" r="${r*.38}" fill="#fff"/>`,
+ arc:(x,y)=>`<path d="M${x-6} ${y+2}Q${x} ${y-7} ${x+6} ${y+2}" stroke="#2a1a10" stroke-width="2.8" fill="none" stroke-linecap="round"/>`,
+ soft:(x,y)=>`<path d="M${x-6} ${y-1}Q${x} ${y+5} ${x+6} ${y-1}" stroke="#2a1a10" stroke-width="2.6" fill="none" stroke-linecap="round"/>`,
+ wide:(x,y,r=3.6)=>`<circle cx="${x}" cy="${y}" r="${r*1.45}" fill="#fff"/>${'<circle cx="'+x+'" cy="'+y+'" r="'+(r*1.05)+'" fill="#2a1a10"/>'}<circle class="spk" cx="${x-1.3}" cy="${y-1.6}" r="${r*.42}" fill="#fff"/>`,
+ oy:(x,y,s)=>`<path d="M${x-6*s} ${y-5}L${x+4*s} ${y}L${x-6*s} ${y+5}" stroke="#2a1a10" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`};
+const XP={happy:['arc','smile'],laugh:['arc','laugh'],oy:['oy','oy'],soft:['soft','smile'],look:['dot','smile'],wow:['wide','o'],talk:['dot','talk'],grin:['dot','grin'],curious:['dot','hmm']};
+const eyes=(t,x,y,r)=>t==='oy'?EY.oy(-x,y,1)+EY.oy(x,y,-1):EY[t](-x,y,r)+EY[t](x,y,r);
+
+const ZA={down:[[-72,-165],[72,-165]],wide:[[-132,-262],[132,-262]],up:[[-92,-345],[92,-345]],hold:[[-26,-205],[34,-208]],point:[[-72,-165],[124,-250]],shadow:[[-40,-330],[48,-340]],shoulder:[[-72,-165],[100,-140]],hug:[[-24,-108],[26,-104]],cheeks:[[-34,-280],[34,-280]],belly:[[-40,-170],[42,-175]]};
+function zArms(a,vest){const[L,Rr]=ZA[a];return arm(-58,-255,L[0],L[1],C.cream,22)+arm(58,-255,Rr[0],Rr[1],C.cream,22)}
+function zaidie(o={}){const{x=0,y=0,s=1,f=1,e='happy',a='down',peek=1,cls='',vest=C.burg,scarf=0,kip='#2a2838',held='',noArms=0,extra=''}=o;const[et,mt]=XP[e];
+const mouth={smile:'<path d="M-11 -277Q0 -268 11 -277" stroke="#6b2a2a" stroke-width="3" fill="none" stroke-linecap="round"/>',laugh:'<path d="M-13 -279Q0 -256 13 -279Z" fill="#7a2b2b"/>',oy:'<ellipse cx="0" cy="-272" rx="8" ry="10" fill="#7a2b2b"/>',o:'<ellipse cx="0" cy="-274" rx="5.5" ry="7" fill="#7a2b2b"/>',talk:'<ellipse cx="0" cy="-275" rx="8" ry="4.5" fill="#7a2b2b"/>',grin:'<path d="M-13 -279Q0 -262 13 -279Z" fill="#7a2b2b"/>',hmm:'<path d="M-9 -275L9 -278" stroke="#6b2a2a" stroke-width="3"/>'}[mt];
+return `<g transform="translate(${x} ${y}) scale(${s*f} ${s})"><g class="${cls}">
+<ellipse cx="0" cy="2" rx="80" ry="11" fill="#1a0f08" opacity=".22"/>
+<rect x="-46" y="-112" width="34" height="110" rx="10" fill="url(#gk)"/><rect x="12" y="-112" width="34" height="110" rx="10" fill="url(#gk)"/>
+<rect x="17" y="-62" width="16" height="14" rx="3" fill="${C.blue}" stroke="#2f4466" stroke-width="1.5" stroke-dasharray="3 2" transform="rotate(-8 25 -55)"/>
+<g class="${peek===2?'lift':peek?'trs':''}"><path d="M-55 -178L-50 -44Q-29 -38 -8 -44L0 -128L8 -44Q29 -38 50 -44L55 -178Z" fill="${C.brown}"/><path d="M-50 -48Q-29 -42 -8 -48M8 -48Q29 -42 50 -48" stroke="${C.dbrown}" stroke-width="5" fill="none"/></g>
+${extra}
+<ellipse cx="-30" cy="-5" rx="27" ry="11" fill="#24160d"/><ellipse cx="30" cy="-5" rx="27" ry="11" fill="#24160d"/>
+<path d="M-64 -152C-82 -205 -68 -262 -34 -275L34 -275C68 -262 82 -205 64 -152Q0 -136 -64 -152Z" fill="${vest}"/>
+<path d="M-20 -275L0 -236L20 -275Z" fill="${C.cream}"/>
+${[-238,-214,-190,-166].map(b=>`<circle cx="0" cy="${b}" r="4" fill="${C.honey}"/>`).join('')}
+<path d="M3 -205Q26 -193 46 -212" stroke="${C.honey}" stroke-width="2" fill="none"/>
+${noArms?'':zArms(a,vest)}
+<rect x="-14" y="-292" width="28" height="22" fill="${C.skinS}"/>
+${scarf?`<path d="M-38 -284Q0 -262 38 -284L38 -268Q0 -246 -38 -268Z" fill="${C.honey}"/><path d="M16 -268l16 54l-20 2Z" fill="#c8912f"/>`:''}
+<circle cx="-44" cy="-306" r="10" fill="${C.skin}"/><circle cx="44" cy="-306" r="10" fill="${C.skin}"/>
+<circle cx="0" cy="-308" r="44" fill="${C.skin}"/>
+<path d="M-46 -324q-12 10 -3 28M46 -324q12 10 3 28" stroke="#ece7dc" stroke-width="11" stroke-linecap="round" fill="none"/>
+<path d="M-31 -343Q0 -367 31 -343Q0 -351 -31 -343Z" fill="${kip}"/>
+<path d="M-43 -304C-62 -268 -50 -228 -22 -217C-8 -205 8 -205 22 -217C50 -228 62 -268 43 -304C30 -284 -30 -284 -43 -304Z" fill="${C.beard}" stroke="#dcd5c6" stroke-width="2"/>
+${[[-30,-232,14],[0,-221,16],[30,-232,14],[-44,-262,12],[44,-262,12]].map(c=>`<circle cx="${c[0]}" cy="${c[1]}" r="${c[2]}" fill="${C.beard}"/>`).join('')}
+${mouth}
+<path d="M-2 -289C-14 -298 -31 -294 -33 -282C-21 -285 -10 -283 -2 -285ZM2 -289C14 -298 31 -294 33 -282C21 -285 10 -283 2 -285Z" fill="#fbf9f3" stroke="#dcd5c6" stroke-width="1.5"/>
+<ellipse cx="0" cy="-298" rx="9" ry="8" fill="${C.skinS}"/>
+<circle cx="-27" cy="-296" r="8" fill="#d9706a" opacity=".3"/><circle cx="27" cy="-296" r="8" fill="#d9706a" opacity=".3"/>
+${eyes(et,16,-314,3.6)}
+<circle cx="-16" cy="-314" r="13" fill="#fff" fill-opacity=".12" stroke="#9a7a46" stroke-width="2.2"/><circle cx="16" cy="-314" r="13" fill="#fff" fill-opacity=".12" stroke="#9a7a46" stroke-width="2.2"/><path d="M-3 -315Q0 -318 3 -315" stroke="#9a7a46" stroke-width="2.2" fill="none"/>
+<path d="M-31 -331Q-18 ${e==='wow'?-348:-342} -5 -333M31 -331Q18 ${e==='wow'?-348:-342} 5 -333" stroke="#f1ede4" stroke-width="7" stroke-linecap="round" fill="none"/>
+${held}
+</g></g>`}
+
+const YA={down:[[-44,-74],[44,-74]],up:[[-58,-196],[58,-196]],wide:[[-84,-130],[84,-130]],hold:[[-12,-92],[16,-92]],point:[[-44,-74],[90,-152]],hug:[[-62,-150],[62,-152]],cheer:[[-60,-198],[44,-74]]};
+function kid(o={}){const{x=0,y=0,s=1,f=1,e='look',a='down',cap=0,hair='#3a2214',top=C.blue,braid=0,cls='',gk=0,held=''}=o;const[et,mt]=XP[e];const[L,Rr]=YA[a];
+const mouth={smile:'<path d="M-9 -152Q0 -145 9 -152" stroke="#6b2a2a" stroke-width="2.6" fill="none" stroke-linecap="round"/>',laugh:'<path d="M-12 -154Q0 -136 12 -154Z" fill="#7a2b2b"/>',oy:'<ellipse cx="0" cy="-150" rx="6" ry="7" fill="#7a2b2b"/>',o:'<ellipse cx="0" cy="-150" rx="5.5" ry="7" fill="#7a2b2b"/>',talk:'<ellipse cx="0" cy="-151" rx="6" ry="3.5" fill="#7a2b2b"/>',grin:'<path d="M-13 -155Q0 -139 13 -155Z" fill="#7a2b2b"/><path d="M-10 -154h20" stroke="#fff" stroke-width="3"/>',hmm:'<path d="M-6 -150Q2 -154 8 -149" stroke="#6b2a2a" stroke-width="2.6" fill="none"/>'}[mt];
+const curls=[[-26,-194,12],[-12,-205,13],[5,-208,13],[21,-200,12],[32,-186,10],[-34,-181,9],[-30,-200,8]].map(c=>`<circle cx="${c[0]}" cy="${c[1]}" r="${c[2]}" fill="${hair}"/>`).join('');
+return `<g transform="translate(${x} ${y}) scale(${s*f} ${s})"><g class="${cls}">
+<ellipse cx="0" cy="2" rx="46" ry="8" fill="#1a0f08" opacity=".22"/>
+<rect x="-26" y="-76" width="22" height="62" rx="6" fill="#4a3020"/><rect x="4" y="-76" width="22" height="62" rx="6" fill="#4a3020"/>
+${gk?'<rect x="-26" y="-30" width="22" height="12" fill="url(#gk)"/><rect x="4" y="-30" width="22" height="12" fill="url(#gk)"/>':''}
+<rect x="-31" y="-22" width="29" height="22" rx="9" fill="#5d6068"/><rect x="2" y="-22" width="29" height="22" rx="9" fill="#5d6068"/>
+<path d="M-36 -66C-43 -96 -38 -123 -26 -131L26 -131C38 -123 43 -96 36 -66Q0 -58 -36 -66Z" fill="${top}"/>
+<path d="M-35 -72Q0 -63 35 -72" stroke="#ffffff33" stroke-width="5" fill="none"/>
+${arm(-30,-120,L[0],L[1],top,15)}${arm(30,-120,Rr[0],Rr[1],top,15)}
+<rect x="-9" y="-142" width="18" height="14" fill="${C.skinS}"/>
+<rect x="-29" y="-142" width="58" height="14" rx="7" fill="${C.honey}"/><path d="M12 -134l10 40l-15 1Z" fill="#c8912f"/><path d="M8 -94h15" stroke="${C.honey}" stroke-width="3" stroke-dasharray="2 2"/>
+${braid?`<g fill="${hair}"><circle cx="34" cy="-168" r="9"/><circle cx="38" cy="-153" r="8"/><circle cx="40" cy="-139" r="7"/><circle cx="41" cy="-126" r="6"/></g><circle cx="41" cy="-117" r="5" fill="${C.burg}"/>`:''}
+<circle cx="-35" cy="-170" r="8" fill="${C.skin}"/><circle cx="35" cy="-170" r="8" fill="${C.skin}"/>
+<circle cx="0" cy="-172" r="36" fill="${C.skin}"/>
+${cap?`<path d="M-39 -182Q0 -232 39 -182Z" fill="#3c5a88"/><rect x="-40" y="-188" width="80" height="12" rx="6" fill="#2f4466"/><circle cx="0" cy="-222" r="10" fill="${C.honey}"/>`:curls}
+${eyes(et,13,-172,5)}
+<path d="M-20 ${e==='curious'?-190:-185}Q-13 ${e==='curious'?-196:-190} -6 -186M6 -186Q13 ${e==='wow'?-195:-190} 20 -185" stroke="${hair}" stroke-width="3" fill="none" stroke-linecap="round"/>
+<ellipse cx="0" cy="-163" rx="4.5" ry="3.5" fill="${C.skinS}"/>
+<circle cx="-22" cy="-158" r="7" fill="#e06d68" opacity=".35"/><circle cx="22" cy="-158" r="7" fill="#e06d68" opacity=".35"/>
+<g fill="#b9774f" opacity=".6"><circle cx="-17" cy="-163" r="1.3"/><circle cx="-13" cy="-160" r="1.3"/><circle cx="16" cy="-162" r="1.3"/></g>
+${mouth}${held}
+</g></g>`}
+
+const BA={down:[[-62,-150],[62,-150]],up:[[-84,-305],[84,-305]],hold:[[-20,-182],[30,-186]],cheeks:[[-30,-262],[30,-262]],belly:[[-34,-160],[36,-165]]};
+function bubbie(o={}){const{x=0,y=0,s=1,f=1,e='happy',a='down',held=''}=o;const[et,mt]=XP[e];const[L,Rr]=BA[a];
+const mouth={smile:'<path d="M-9 -252Q0 -245 9 -252" stroke="#6b2a2a" stroke-width="2.6" fill="none"/>',laugh:'<path d="M-11 -254Q0 -237 11 -254Z" fill="#7a2b2b"/>',oy:'<ellipse cx="0" cy="-249" rx="6" ry="8" fill="#7a2b2b"/>',o:'<ellipse cx="0" cy="-249" rx="5" ry="6" fill="#7a2b2b"/>',talk:'<ellipse cx="0" cy="-250" rx="6" ry="3.5" fill="#7a2b2b"/>',grin:'<path d="M-11 -254Q0 -240 11 -254Z" fill="#7a2b2b"/>',hmm:''}[mt];
+return `<g transform="translate(${x} ${y}) scale(${s*f} ${s})">
+<ellipse cx="0" cy="2" rx="72" ry="10" fill="#1a0f08" opacity=".22"/>
+<path d="M-50 -152L-72 -2L72 -2L50 -152Z" fill="${C.navy}"/>
+<path d="M-38 -152L-48 -14L48 -14L38 -152Z" fill="${C.cream}"/><path d="M-44 -40Q0 -30 44 -40" stroke="#d9c39b" stroke-width="3" fill="none"/>
+<g fill="#fff" opacity=".8"><circle cx="-12" cy="-110" r="3"/><circle cx="14" cy="-84" r="2.4"/><circle cx="-4" cy="-60" r="2"/></g>
+<path d="M-46 -150C-54 -200 -42 -238 -22 -246L22 -246C42 -238 54 -200 46 -150Z" fill="${C.navy}"/>
+<rect x="-26" y="-226" width="52" height="74" rx="4" fill="${C.cream}"/>
+${arm(-44,-232,L[0],L[1],C.navy,18)}${arm(44,-232,Rr[0],Rr[1],C.navy,18)}
+<circle cx="0" cy="-276" r="38" fill="${C.skin}"/>
+<path d="M-30 -292q30 -14 60 0" stroke="#c9c2b5" stroke-width="8" fill="none" stroke-linecap="round"/>
+<path d="M-44 -266Q-48 -326 0 -326Q48 -326 44 -266Q32 -300 0 -302Q-32 -300 -44 -266Z" fill="${C.burg}"/><path d="M36 -268l18 22l-14 4Z" fill="#5e1f28"/>
+${eyes(et,13,-278,3.4)}
+<ellipse cx="0" cy="-266" rx="5" ry="4.5" fill="${C.skinS}"/>
+<circle cx="-21" cy="-261" r="7" fill="#e06d68" opacity=".33"/><circle cx="21" cy="-261" r="7" fill="#e06d68" opacity=".33"/>
+${mouth}${held}</g>`}
+
+/* ---------- props & sets ---------- */
+function menorah(x,y,n,s=1,sham=1){const sl=[90,70,50,30,-30,-50,-70,-90];let g=`<g transform="translate(${x} ${y}) scale(${s})">`;
+const lit=[];
+g+=`<path d="M-34 0L34 0L20 -14L-20 -14Z" fill="${C.honey}"/><rect x="-5" y="-82" width="10" height="70" fill="#c8912f"/>
+<path d="M-90 -76Q-90 -40 0 -40Q90 -40 90 -76M-70 -76Q-70 -48 0 -48Q70 -48 70 -76M-50 -76Q-50 -56 0 -56Q50 -56 50 -76M-30 -76Q-30 -62 0 -62Q30 -62 30 -76" stroke="${C.honey}" stroke-width="5" fill="none"/>
+<rect x="-6" y="-112" width="12" height="34" fill="${C.honey}"/>`;
+sl.forEach((sx,i)=>{g+=`<rect x="${sx-7}" y="-82" width="14" height="7" rx="2" fill="${C.honey}"/>`;if(i<n){g+=`<rect x="${sx-4}" y="-104" width="8" height="23" rx="2" fill="${i%2?'#9fb4d6':C.cream}"/>`;lit.push([sx,-104])}});
+g+=`<rect x="-8" y="-116" width="16" height="7" rx="2" fill="${C.honey}"/>`;
+if(sham&&n>0||sham===2){g+=`<rect x="-4" y="-140" width="8" height="25" rx="2" fill="${C.cream}"/>`;lit.push([0,-140])}
+lit.forEach(([fx,fy],i)=>{g+=`<circle class="glw" cx="${fx}" cy="${fy-9}" r="20" fill="url(#glow)" style="animation-delay:${(i*.37).toFixed(2)}s"/><g class="fl" style="animation-delay:${(i*.23).toFixed(2)}s"><path d="M${fx} ${fy-22}C${fx+6} ${fy-12} ${fx+6} ${fy-2} ${fx} ${fy}C${fx-6} ${fy-2} ${fx-6} ${fy-12} ${fx} ${fy-22}Z" fill="#f7b543"/><ellipse cx="${fx}" cy="${fy-6}" rx="2.4" ry="5" fill="#fff4d6"/></g>`});
+return g+'</g>'}
+
+function house(x,b,w,h,col,glow=0){const top=b-h,rh=w*.55;return `<g><rect x="${x}" y="${top}" width="${w}" height="${h}" fill="${col}"/>
+<path d="M${x} ${top+h*.3}h${w}M${x} ${top+h*.6}h${w}" stroke="#00000014" stroke-width="2"/>
+<rect x="${x+w*.68}" y="${top-rh*.85}" width="15" height="${rh*.6}" fill="#5a3a28"/><rect x="${x+w*.68-3}" y="${top-rh*.85-5}" width="21" height="7" rx="3" fill="#f2f4f8"/>
+<path class="smk" d="M${x+w*.68+7} ${top-rh*.9}q-10 -16 0 -30q10 -16 0 -30" stroke="#c9d1df" stroke-width="9" fill="none" stroke-linecap="round" style="animation-delay:${(-R()*7).toFixed(1)}s"/>
+<path d="M${x-12} ${top}L${x+w/2} ${top-rh}L${x+w+12} ${top}Z" fill="#4a2e1c"/>
+<path d="M${x-14} ${top+2}L${x+w/2} ${top-rh-3}L${x+w+14} ${top+2}L${x+w+2} ${top+4}L${x+w/2} ${top-rh+12}L${x-2} ${top+4}Z" fill="#f2f4f8"/>
+<circle class="win" cx="${x+w*.32}" cy="${top+h*.42}" r="${w*.34}" fill="url(#glow)" opacity=".8"/>
+<rect class="win" x="${x+w*.18}" y="${top+h*.25}" width="${w*.28}" height="${h*.32}" fill="#f6c56b"/>
+<path d="M${x+w*.32} ${top+h*.25}v${h*.32}M${x+w*.18} ${top+h*.41}h${w*.28}" stroke="#5a3a28" stroke-width="3"/>
+<rect x="${x+w*.15}" y="${top+h*.57}" width="${w*.34}" height="6" fill="#f2f4f8"/>
+<rect x="${x+w*.6}" y="${b-h*.55}" width="${w*.24}" height="${h*.55}" fill="${glow?'#f8cd78':'#4a2e1c'}" ${glow?'class="win"':''}/>
+${glow?`<circle cx="${x+w*.72}" cy="${b-h*.2}" r="${w*.5}" fill="url(#glow)" opacity=".6" class="win"/>`:''}</g>`}
+
+function village(o={}){seed=o.seed||11;let s=`<rect width="800" height="600" fill="url(#sky)"/>`;
+for(let i=0;i<46;i++)s+=`<circle class="tw" cx="${(R()*800).toFixed(0)}" cy="${(R()*240).toFixed(0)}" r="${(R()*1.5+.4).toFixed(1)}" fill="#fff8e0" style="animation-delay:${(-R()*4).toFixed(1)}s"/>`;
+s+=`<circle cx="660" cy="104" r="95" fill="url(#moon)"/><circle cx="660" cy="104" r="36" fill="#f6eed6"/><circle cx="648" cy="96" r="7" fill="#e6dcc0"/><circle cx="672" cy="116" r="5" fill="#e6dcc0"/>
+<path d="M0 340Q180 290 380 326T800 300L800 600L0 600Z" fill="#b7c4d9"/>
+<g filter="url(#paint)">${house(10,445,150,112,'#b89a74')}${house(330,432,110,82,'#9c7a58')}${house(185,452,120,92,'#a57f5a')}${house(470,440,118,96,'#b38f68')}${house(612,448,172,124,'#c2a27a',o.door?1:0)}</g>
+<path d="M0 450Q400 418 800 452L800 600L0 600Z" fill="#edf1f7"/>
+<path d="M250 600Q330 520 400 452L470 452Q470 520 560 600Z" fill="#d6dbe4"/>`;
+for(let i=0;i<26;i++){const t=R(),yy=470+t*125,xx=400+(R()-.5)*(80+t*240);s+=`<ellipse cx="${xx.toFixed(0)}" cy="${yy.toFixed(0)}" rx="${(6+t*12).toFixed(0)}" ry="${(3+t*5).toFixed(0)}" fill="#a9a39a" opacity=".55"/>`}
+return s}
+
+function nightWin(x,y,w,h,flakes=18){const id='w'+(uid++);seed=uid*7+3;let s=`<clipPath id="${id}"><rect x="${x}" y="${y}" width="${w}" height="${h}"/></clipPath><g clip-path="url(#${id})"><rect x="${x}" y="${y}" width="${w}" height="${h}" fill="url(#sky)"/>`;
+for(let i=0;i<14;i++)s+=`<circle class="tw" cx="${(x+R()*w).toFixed(0)}" cy="${(y+R()*h*.5).toFixed(0)}" r="1.1" fill="#fff8e0"/>`;
+s+=`<path d="M${x} ${y+h*.78}Q${x+w/2} ${y+h*.66} ${x+w} ${y+h*.78}V${y+h}H${x}Z" fill="#dfe5ef"/>`;
+for(let i=0;i<4;i++){const hx=x+w*(.08+i*.24),hw=w*.13,hy=y+h*.76;s+=`<path d="M${hx} ${hy}v-${hw*.6}l${hw/2} -${hw*.45}l${hw/2} ${hw*.45}v${hw*.6}Z" fill="#3a2a2a"/><rect class="win" x="${hx+hw*.3}" y="${hy-hw*.45}" width="${hw*.3}" height="${hw*.25}" fill="#f6c56b"/>`}
+s+=snow(flakes,x,w,y+h+20,'')+`</g><rect x="${x}" y="${y}" width="${w}" height="${h}" fill="none" stroke="#3a2416" stroke-width="14"/><path d="M${x+w/2} ${y}V${y+h}M${x} ${y+h*.48}H${x+w}" stroke="#3a2416" stroke-width="8"/>`;return s}
+
+function kitchen(o={}){const{win=[60,70,190,170],stove=1,shelf=1,table=0}=o;let s=`<rect width="800" height="470" fill="url(#wall)"/>
+<rect y="455" width="800" height="145" fill="url(#floor)"/>${[490,530,575].map(v=>`<path d="M0 ${v}H800" stroke="#3a24164d" stroke-width="2"/>`).join('')}
+<rect y="448" width="800" height="12" fill="#5a3a24"/>`;
+s+=nightWin(...win)+`<rect x="${win[0]-12}" y="${win[1]+win[3]}" width="${win[2]+24}" height="12" rx="3" fill="#6b4428"/>`;
+if(shelf)s+=`<rect x="300" y="96" width="250" height="10" fill="#6b4428"/><path d="M318 106l12 18M532 106l-12 18" stroke="#6b4428" stroke-width="6"/>
+<ellipse cx="340" cy="80" rx="22" ry="18" fill="#b8683a"/><rect x="322" y="62" width="36" height="6" rx="3" fill="#8a4a28"/>
+<path d="M392 96v-36h30v36Z" fill="#e8dcc0"/><path d="M392 70h30" stroke="#4a6a9a" stroke-width="5"/>
+<ellipse cx="470" cy="84" rx="30" ry="12" fill="#c98a3c"/><ellipse cx="470" cy="80" rx="22" ry="6" fill="#8a5525"/>
+<circle cx="520" cy="80" r="14" fill="#7d2a35"/>
+<path d="M600 40q-6 40 6 80" stroke="#d9c39b" stroke-width="3" fill="none"/>${[52,70,88,106].map((v,i)=>`<circle cx="${603+i%2*4}" cy="${v}" r="9" fill="#e9d7b0" stroke="#c9b38a"/>`).join('')}`;
+if(stove)s+=`<circle cx="690" cy="380" r="170" fill="url(#glow)" opacity=".45" class="glw"/>
+<rect x="666" y="0" width="30" height="230" fill="#2b2522"/><rect x="610" y="228" width="160" height="22" rx="4" fill="#3a3330"/>
+<rect x="618" y="250" width="144" height="200" rx="8" fill="#2b2522"/><rect x="646" y="320" width="88" height="62" rx="30" fill="#e8873a" class="glw"/><rect x="660" y="332" width="60" height="38" rx="19" fill="#ffd27a" class="glw"/>
+<path d="M646 351h88" stroke="#2b2522" stroke-width="4"/><rect x="628" y="400" width="124" height="8" fill="#3a3330"/>`;
+if(table)s+=`<rect x="70" y="402" width="340" height="18" rx="4" fill="#8a5a34"/><rect x="80" y="420" width="16" height="110" fill="#6b4428"/><rect x="384" y="420" width="16" height="110" fill="#6b4428"/><rect x="150" y="395" width="190" height="12" fill="${C.burg}" opacity=".9"/>`;
+return s}
+
+function evening(n,o={}){let s=`<rect width="800" height="600" fill="url(#eve)"/>
+<rect y="500" width="800" height="100" fill="#3a2416"/><path d="M0 500H800" stroke="#24160d" stroke-width="6"/>
+${nightWin(230,70,340,300,22)}
+<rect x="210" y="368" width="380" height="20" rx="4" fill="#6b4428"/>
+<circle class="glw" cx="400" cy="330" r="300" fill="url(#glow)" opacity="${.15+n*.06}"/>
+${o.memory||''}
+${menorah(400,368,n,1)}`;return s}
+
+function door(o={}){const{n=1}=o;let s=`<rect width="800" height="600" fill="url(#sky)"/>
+<rect y="40" width="800" height="490" fill="#6e4b31"/>${[110,180,250,320,390,460].map(v=>`<path d="M0 ${v}H800" stroke="#4a301e" stroke-width="3"/>`).join('')}
+<path d="M-10 60L400 -40L810 60Z" fill="#3d2618"/><path d="M-10 62L400 -38L810 62L810 72L400 -24L-10 72Z" fill="#f2f4f8"/>
+<rect x="374" y="134" width="212" height="396" fill="#4a2e1c"/>
+<rect x="386" y="146" width="188" height="384" fill="url(#warm)"/>
+<rect x="386" y="146" width="188" height="384" fill="#5a3620" opacity=".18"/>
+<rect x="400" y="235" width="70" height="8" fill="#6b4428"/>${menorah(435,233,n,.33)}
+<path d="M574 146L636 128L636 548L574 530Z" fill="#5a3a24"/><circle cx="624" cy="340" r="6" fill="${C.honey}"/>
+<rect x="590" y="200" width="9" height="40" rx="2" fill="${C.honey}" transform="rotate(14 594 220)"/>
+<circle class="win" cx="190" cy="280" r="120" fill="url(#glow)" opacity=".7"/><rect x="120" y="220" width="140" height="120" fill="#f6c56b" class="win"/><path d="M190 220v120M120 280h140" stroke="#4a2e1c" stroke-width="7"/><rect x="110" y="214" width="160" height="132" fill="none" stroke="#4a2e1c" stroke-width="10"/><rect x="104" y="340" width="172" height="12" rx="4" fill="#f2f4f8"/>
+<path d="M0 520Q400 500 800 520V600H0Z" fill="#e9eef5"/><path d="M386 530L574 530L720 600L250 600Z" fill="#f5c86a" opacity=".35"/>`;
+return s}
+
+function shadowWall(kind){let s=`<rect width="800" height="600" fill="url(#shad)"/><rect y="520" width="800" height="80" fill="#5a3620"/><path d="M0 520H800" stroke="#3a2416" stroke-width="5"/>`;
+const sh='#3b2414';
+if(kind==='mac'){s+=`<g filter="url(#soft)" fill="${sh}" opacity=".62"><g class="sway"><path d="M160 470L190 220Q235 196 280 220L300 470Z"/><circle cx="236" cy="176" r="38"/><path d="M200 150L210 112L226 140L236 102L248 140L262 112L272 150Z"/><path d="M280 240L372 206L378 222L288 268Z"/></g>
+<g class="sway" style="animation-delay:-1.2s">${[[440,0],[505,10],[570,-4],[635,8]].map(([mx,dy],i)=>`<g transform="translate(${mx} ${dy})"><path d="M-22 470L-18 360Q0 348 18 360L22 470Z"/><circle cx="0" cy="334" r="22"/><circle cx="-24" cy="400" r="${i===1?0:24}"/>${i===1?'<path d="M12 360L40 280" stroke="'+sh+'" stroke-width="8"/><rect x="26" y="262" width="34" height="22" rx="4"/>':''}</g>`).join('')}</g></g>`}
+if(kind==='oil'){s+=`<g filter="url(#soft)" fill="${sh}" opacity=".6" class="sway"><path d="M230 210L400 120L570 210Z"/><rect x="236" y="210" width="328" height="20"/>${[250,320,390,460,530].map(c=>`<rect x="${c}" y="230" width="22" height="200"/>`).join('')}<rect x="220" y="430" width="360" height="22"/></g>
+<path d="M386 410Q380 380 392 368L392 356L408 356L408 368Q420 380 414 410Z" fill="#8a5a34" stroke="#5a3620" stroke-width="2"/>
+<circle class="glw" cx="400" cy="340" r="26" fill="url(#glow)"/><g class="fl"><path d="M400 324C406 334 406 346 400 352C394 346 394 334 400 324Z" fill="#f7b543"/></g>`;
+for(let i=0;i<8;i++){const ang=Math.PI*(1-(i+.5)/8),fx=400+Math.cos(ang)*190,fy=300-Math.sin(ang)*150;s+=`<g class="seq" style="animation-delay:${(i*.7).toFixed(1)}s"><circle cx="${fx.toFixed(0)}" cy="${(fy-6).toFixed(0)}" r="22" fill="url(#glow)"/><path d="M${fx.toFixed(0)} ${(fy-18).toFixed(0)}c6 9 6 18 0 22c-6 -4 -6 -13 0 -22Z" fill="#f7b543"/><text x="${fx.toFixed(0)}" y="${(fy+22).toFixed(0)}" text-anchor="middle" font-family="Fraunces,serif" font-weight="700" font-size="16" fill="#f7eedc">${i+1}</text></g>`}}
+return s}
+
+const bubble=(x,y,icon,d)=>`<g class="pop" style="animation-delay:${d}s"><circle cx="${x}" cy="${y}" r="38" fill="#fff8ea" stroke="#c9a46a" stroke-width="2"/>${icon}</g>`;
+const ICON={cake:(x,y)=>`<rect x="${x-20}" y="${y-2}" width="40" height="18" rx="3" fill="#e2b15a"/><rect x="${x-20}" y="${y-2}" width="40" height="6" fill="#f6ecd8"/><rect x="${x-2}" y="${y-18}" width="4" height="16" fill="#9fb4d6"/><path d="M${x} ${y-26}c3 4 3 7 0 8c-3 -1 -3 -4 0 -8Z" fill="#f7b543"/>`,
+fish:(x,y)=>`<ellipse cx="${x-2}" cy="${y}" rx="18" ry="10" fill="#9fb4d6"/><path d="M${x+14} ${y}l12 -10v20Z" fill="#9fb4d6"/><circle cx="${x-11}" cy="${y-3}" r="2.2" fill="#2a1a10"/>`,
+hat:(x,y)=>`<ellipse cx="${x}" cy="${y+10}" rx="24" ry="6" fill="#2a2838"/><rect x="${x-14}" y="${y-16}" width="28" height="26" rx="5" fill="#2a2838"/><rect x="${x-14}" y="${y+2}" width="28" height="5" fill="${C.burg}"/>`,
+snake:(x,y)=>`<path d="M${x-22} ${y+10}q8 -16 16 0t16 0t14 -12" stroke="#7a9a5a" stroke-width="7" fill="none" stroke-linecap="round"/><circle cx="${x+24}" cy="${y-3}" r="5" fill="#7a9a5a"/>`};
+
+const feivel=(x,y)=>`<g class="peekin"><path d="M${x-30} ${y+60}Q${x} ${y+40} ${x+30} ${y+60}V${y+80}H${x-30}Z" fill="#3a3a4a"/><circle cx="${x}" cy="${y+18}" r="26" fill="${C.skin}"/><path d="M${x-22} ${y+24}Q${x} ${y+70} ${x+22} ${y+24}Q${x} ${y+38} ${x-22} ${y+24}Z" fill="#a8a29a"/><ellipse cx="${x}" cy="${y-6}" rx="30" ry="14" fill="#5a3a28"/><rect x="${x-22}" y="${y-30}" width="44" height="24" rx="10" fill="#4a2e1c"/>${EY.arc(x-10,y+12)}${EY.arc(x+10,y+12)}<path d="M${x-7} ${y+32}Q${x} ${y+40} ${x+7} ${y+32}Z" fill="#7a2b2b"/>${arm(x+24,y+64,x+44,y+20,'#3a3a4a',12)}</g>`;
+
+/* ---------- pages ---------- */
+const P=[];
+const story=(t,svg,nt)=>P.push({k:'story',t,svg,nt});
+P.push({k:'cover',svg:()=>village({door:1,seed:5})+zaidie({x:540,y:568,s:.98,e:'happy',a:'hold',held:plate(4,-214)})+kid({x:330,y:575,s:1.05,e:'wow',a:'up',cap:1,cls:'bob'})+snow(70)});
+P.push({k:'title',svg:()=>{let s=`<rect width="800" height="450" fill="url(#sky)"/><path d="M0 330Q400 300 800 330V450H0Z" fill="#edf1f7"/><rect x="90" y="120" width="12" height="230" fill="#5a3a28"/><rect x="698" y="120" width="12" height="230" fill="#5a3a28"/><path d="M96 140Q400 200 704 140" stroke="#d9c39b" stroke-width="3" fill="none"/>`;
+const gk=(cx,cy,r)=>`<g transform="translate(${cx} ${cy}) rotate(${r})"><g class="sway" style="animation-duration:${(2.6+Math.abs(r)/4).toFixed(1)}s"><rect x="-6" y="-6" width="12" height="10" fill="#d9c39b"/><path d="M-34 0H34L32 40L26 150Q14 156 4 150L0 52L-4 150Q-14 156 -26 150L-32 40Z" fill="url(#gk)" stroke="#d9c39b" stroke-width="2"/><rect x="10" y="88" width="16" height="14" rx="3" fill="${C.blue}" stroke="#2f4466" stroke-dasharray="3 2"/></g></g>`;
+s+=gk(300,170,-3)+gk(500,170,3)+`<g transform="translate(400 188)"><path d="M-14 0h28l-4 46q-10 4 -20 0Z" fill="url(#gk)" stroke="#d9c39b" stroke-width="2"/></g>`+snow(40,0,800,460);return s}});
+P.push({k:'ded'});
+
+story(`In a shtetl of snow where the chimneys puffed grey
+and the cobblestones dozed under blankets all day,
+lived a boy named Yossel, with cheeks apple-red
+and a thousand small questions that buzzed in his head.
+
+“It’s the first night of Hanukkah!” Yossel cried,
+as he skidded through snow and flung Zaidie’s door wide.`,
+()=>village({door:1,seed:9})+[...Array(6)].map((_,i)=>`<ellipse cx="${150+i*30}" cy="${590-i*4}" rx="7" ry="3.5" fill="#c3cad6"/>`).join('')+kid({x:380,y:566,s:1,e:'grin',a:'wide',cap:1,cls:'bob'})+snow(80),
+['Wide establishing shot of the shtetl at dusk, first night of Hanukkah. Yossel dashes up the lane toward Zaidie’s cottage, the last house on the right, its door already glowing.','Yossel mid-run, arms flung wide, pompom bouncing, huge open grin. Small footprints trail behind him.','Deep winter-blue sky, a soft moon, snow-capped roofs, honey-gold light in every window, chimney smoke curling up.','Cobblestones peeking through snow down the middle of the lane. Zaidie’s door is the brightest point: it pulls the eye to where the story goes.','Snow falls all the time (each flake 7–16 s, looping). Windows glow brighter and dimmer (5 s, back and forth). Chimney smoke rises and fades (7 s loop). Yossel bobs as he runs (0.6 s, back and forth). Stars twinkle (4 s).']);
+
+story(`There stood Zaidie, his beard like a cloud dipped in flour,
+in his very best waistcoat — he’d brushed it an hour.
+But under his trousers, from ankle to knee,
+was a woolly, striped something as odd as could be!
+
+“Zaidie! What’s THAT?” Zaidie wiggled with pride.
+“My gatkes, Yossele! Nu? Come inside!”`,
+()=>door({n:1})+zaidie({x:480,y:528,s:.92,e:'happy',a:'wide'})+kid({x:210,y:592,s:1.15,e:'wow',a:'point',cap:1})+snow(60),
+['Seen from the snowy step: Zaidie fills the glowing doorway like a stage. Yossel stands in the foreground, pointing at his ankles.','Zaidie: arms thrown wide in welcome, eyes crinkled shut with delight, chest puffed. Yossel: eyes wide, brows up, mouth a round “O”, one mittened finger pointing.','Cold blue night outside; warm amber kitchen light pours out of the door and onto the snow. A mezuzah on the doorpost.','First proper look at the gatkes: cream wool, thin red stripes, a blue darned patch on the right shin. A tiny menorah with one candle glimmers on a shelf inside.','Zaidie’s trouser cuffs hitch up every 5.5 s, showing more gatkes, then drop back (the running gag, looping). Light from the doorway glows brighter and dimmer (5 s). Snow keeps falling. Yossel’s eye sparkle pulses (3 s).']);
+
+story(`“Gatkes?” said Yossel. “Is gatkes a cake?
+Do you pet it? Or bake it? Is it some kind of snake?”
+Zaidie laughed till his spectacles slid down his nose.
+“They’re long underwear, bubbeleh — down to my toes!
+
+When the winter wind howls and the frost bites your knees,
+nothing keeps a Zaidie so cozy as these!”`,
+()=>kitchen({stove:1})+zaidie({x:520,y:566,s:.95,e:'laugh',a:'hold',peek:2})+kid({x:220,y:572,s:1.05,e:'curious',a:'hold'})+bubble(130,160,ICON.cake(130,160),0)+bubble(230,110,ICON.fish(230,110),1.2)+bubble(340,150,ICON.hat(340,150),2.4)+bubble(300,250,ICON.snake(300,250),3.6),
+['Inside the kitchen. Yossel’s guesses float above him in thought bubbles: a cake, a fish, a hat, a snake. Zaidie proudly hitches one trouser leg to show off the gatkes.','Yossel: one eyebrow up, finger to chin, lips pursed sideways. Zaidie: belly-laughing, spectacles slipping, holding his trousers up with both hands like a curtain.','Warm sand walls, copper pots on a shelf, the iron stove glowing at right, a snowy window at left.','Gatkes fully on show from shin to shoe, stripes and patch clear. Thought-bubble drawings look like a child’s doodles.','The four bubbles pop up one after another (1.2 s apart, each stays about 4 s, 6 s loop). Stove embers glow (2.4 s). Snow falls past the window. No other movement, so the guesses carry the joke.']);
+
+story(`Out came Bubbie, all flour, from the kitchen. “Oy vey!
+Hershel! Your gatkes are peeking — today?”
+And Reb Feivel walked by, and he chuckled, “Nu, nu!
+Hershel’s gatkes are out! Should I show off mine too?”
+
+“Why does everyone fuss?” Yossel whispered. “Who knows?”
+grinned his Zaidie. “We all wear them — I’m just the one who shows!”`,
+()=>kitchen({win:[290,60,190,170],stove:1})+feivel(385,150)+bubbie({x:140,y:566,s:.98,e:'oy',a:'up'})+kid({x:330,y:572,s:1,e:'look',a:'down'})+zaidie({x:590,y:566,s:.95,e:'laugh',a:'wide'}),
+['The fuss: Bubbie throws up floury hands; neighbour Reb Feivel grins in through the window; Zaidie shrugs grandly; Yossel looks from one grown-up to the next.','Bubbie: eyes squeezed, mouth open in “Oy vey!”, hands high. Feivel: crinkly laughing eyes, waving. Zaidie: arms out in a big shrug, laughing. Yossel: puzzled, eyes to the side.','Late afternoon light in the kitchen; the window behind shows the snowy lane and Feivel in his fur cap.','Flour dots on Bubbie’s apron. Zaidie’s gatkes keep peeking. Feivel is a kindly neighbour, never a joke on his own.','Feivel bobs at the window (4 s, back and forth). Zaidie’s cuffs hitch up (5.5 s loop). Stove embers glow. Snow passes the window.']);
+
+story(`Then into the kitchen, all copper and gold,
+where the big stove went crackling away at the cold.
+Bubbie grated potatoes, scritch-scratch, by the bowl;
+Yossel cracked in an egg (and the shell, nearly whole).
+
+Zaidie wept at the onions — or so he would say —
+but his eyes wandered off to a long-ago day.`,
+()=>kitchen({stove:1,win:[60,70,170,150]})+bubbie({x:170,y:520,s:.9,e:'happy',a:'hold'})+kid({x:320,y:520,s:.95,e:'grin',a:'hold'})+`<rect x="70" y="402" width="340" height="18" rx="4" fill="#8a5a34"/><rect x="150" y="395" width="190" height="10" fill="${C.burg}"/><rect x="80" y="420" width="16" height="110" fill="#6b4428"/><rect x="384" y="420" width="16" height="110" fill="#6b4428"/>
+<path d="M180 396Q205 360 240 396Z" fill="#d9c39b"/><ellipse cx="210" cy="388" rx="30" ry="8" fill="#c9b38a"/>${[105,125,355].map(v=>`<ellipse cx="${v}" cy="392" rx="12" ry="9" fill="#b98a5a"/>`).join('')}<path d="M285 394l10 -10l8 10Z" fill="#fff"/><path d="M296 394l8 -8l7 8Z" fill="#fff"/><circle cx="380" cy="386" r="9" fill="#e9d7b0"/>`+zaidie({x:600,y:566,s:.95,e:'soft',a:'hold',extra:'',held:`<rect x="-40" y="-210" width="90" height="14" rx="4" fill="#a47a4c"/><circle cx="-14" cy="-216" r="9" fill="#e9d7b0"/><path class="tear" d="M-20 -304q4 7 0 10q-4 -3 0 -10Z" fill="#9fc3e8"/>`}),
+['A busy, happy kitchen at the long table. Bubbie grates, Yossel cracks an egg, Zaidie chops onions on a board at the right.','Bubbie: calm, practised. Yossel: tongue-out concentration and a proud grin, eggshell in hand. Zaidie: gentle half-closed eyes, a single tear, a faraway smile: the first hint of memory.','Golden late light, copper pots, a burgundy runner on the table, steam from the stove.','Grater, bowl of shredded potato, onions, a nearly whole eggshell. Zaidie’s tear is quiet and tender, not sad.','Zaidie’s tear slides down every 3.4 s, then fades. Stove glow pulses. Snow outside the window. Keep everything else still: this is the first quiet beat.']);
+
+story(`Into oil, with a sizzle, a spit and a pop,
+went the latkes, all lacy and golden on top.
+“Watch a master!” said Zaidie, and gave a great flip —
+and the latke flew up… and it started to slip…`,
+()=>kitchen({stove:1,win:[60,70,170,150]})+`<ellipse cx="690" cy="228" rx="52" ry="12" fill="#1a1412"/><rect x="738" y="222" width="50" height="8" rx="4" fill="#1a1412"/>${latke(675,222)}${latke(705,224)}${steam(690,214)}`+bubbie({x:130,y:566,s:.92,e:'wow',a:'cheeks'})+kid({x:300,y:572,s:1,e:'wow',a:'up'})+zaidie({x:520,y:566,s:.95,e:'happy',a:'up',held:`<path d="M92 -345L100 -410" stroke="#6b4428" stroke-width="6"/><rect x="88" y="-436" width="26" height="30" rx="4" fill="#8a8a8a" transform="rotate(8 100 -420)"/>`})+latke(690,215,'fly'),
+['The big flip. Zaidie raises his spatula like a conductor; the latke sails up across the kitchen toward the ceiling.','Zaidie: triumphant, eyes crinkled, spatula high. Yossel: arms up, mouth open in wonder, eyes on the latke. Bubbie: hands pressed to her cheeks.','Pan sizzling on the stove at right, firelight from the stove door, steam curling up.','The latke is the star: golden, lacy edges. Its path should lead the eye from the pan, across the top of the picture, down toward Zaidie.','The latke flies up in an arc, spins, then drops toward Zaidie and vanishes (4.2 s loop): the page-turn cliffhanger. Steam rises from the pan (3.6 s, staggered). Stove glow pulses.']);
+
+story(`It slid down past his waistcoat! It slipped out of sight!
+Down his trousers! “Oy! HOT!” Zaidie hopped left and right.
+He hopped round the table, he hopped round the chair,
+with a hot little latke stuck somewhere down there!
+
+Then — plop! — at his ankle, the latke dropped free,
+and Yossel shrieked, “<span class="chant">LATKES IN GATKES!</span>” with glee.`,
+()=>kitchen({stove:1,win:[60,70,170,150]})+bubbie({x:140,y:566,s:.92,e:'laugh',a:'belly'})+zaidie({x:440,y:566,s:.95,e:'oy',a:'up',cls:'hop',extra:`<ellipse class="lump" cx="30" cy="-130" rx="14" ry="10" fill="#7a5134"/>${latke(36,-12,'drop')}`})+kid({x:680,y:572,s:1,e:'laugh',a:'cheer'}),
+['The comic peak. Zaidie hops on one foot as a latke-shaped lump travels down his trouser leg; it drops out at his ankle. Yossel shouts the title.','Zaidie: eyes squeezed into “><”, mouth an “Oy!”, arms flapping high. Bubbie: helpless with laughter, holding her middle. Yossel: doubled over laughing, one fist in the air.','Same warm kitchen; give it more energy with a slight tilt and a few motion lines.','The lump in the trousers must read clearly as a latke. The latke that drops out lands just by his striped ankle, by the blue patch.','Zaidie hops (0.8 s loop, up 26 px with a tilt). The lump slides from knee to ankle and the latke drops out (1.6 s loop). Snow outside. The page that makes children ask for “again!”']);
+
+story(`“Meshuggeneh!” Bubbie laughed. Then the sun slipped down,
+and blue evening tucked itself over the town.
+Zaidie lifted the menorah, its silver worn thin.
+“This was my zaidie’s. Come, Yossele — begin.”
+
+They lit the tall shamash, the helper, up high,
+and the first little candle flicked open its eye.`,
+()=>evening(1)+zaidie({x:190,y:575,s:.95,e:'soft',a:'point',held:`<rect x="120" y="-282" width="7" height="30" rx="2" fill="${C.cream}"/><g class="fl"><path d="M123 -300c5 8 5 15 0 18c-5 -3 -5 -10 0 -18Z" fill="#f7b543"/></g>`})+kid({x:620,y:580,s:1,e:'wow',a:'hold'}),
+['Evening by the big window. The old silver menorah sits on the sill; Zaidie reaches toward it with the shamash; Yossel watches the first flame.','Zaidie: soft, reverent eyes, a small private smile. Yossel: wide eyes with tiny candle reflections, hands clasped at his chest.','The room has turned dusky brown and amber; the only bright light is the candle glow. Through the window: blue snow and the glowing windows of neighbours.','Menorah: worn, slightly dented silver-gold, eight branches and a raised shamash in the middle. One candle lit on the far right (the first night).','Candle and shamash flames flicker (1.6 s, each a little out of step). The warm glow brightens and dims (2.4 s). The light in Yossel’s eyes sparkles (3.2 s). Snow drifts past the window.']);
+
+story(`“Long ago,” Zaidie said, as the small flame grew tall
+and his hands made the shadows dance over the wall,
+“a proud king told our people, ‘Your prayers must end!’
+But the brave Maccabees would not bow and not bend.”
+
+“Did they wear gatkes?” “In that desert sun?
+Oy, they’d fry like a latke! Not a single one!”`,
+()=>shadowWall('mac')+menorah(400,560,1,.9)+zaidie({x:120,y:610,s:.78,e:'talk',a:'shadow'})+kid({x:690,y:610,s:.85,e:'wow',a:'hold'}),
+['Story time as shadow play. Zaidie raises his hands by the candle, and big soft shadows on the wall become a crowned king and a small band of Maccabees, one with a raised hammer.','Zaidie (bottom left): storyteller’s face, mouth mid-word, hands up. Yossel (bottom right): spellbound, mouth open.','Wall lit from below by candlelight: honey in the centre, deep brown at the edges.','The king is tall and proud; the Maccabees are small but stand together. No battle, nothing frightening: courage and standing together.','The shadows sway gently as if the flame is breathing (3.2 s, back and forth, two groups out of step). The candle flickers. The gatkes joke is in the words; the picture stays calm.']);
+
+story(`“They won back the Temple, all broken and bare,
+and they swept it and scrubbed it with love and with care.
+Then they searched for pure oil — and found one little jar,
+just enough for one night. And one night isn’t far…
+
+But it burned! Two nights, three nights — it burned on to eight!
+That’s the miracle, Yossele. That’s why we celebrate.”`,
+()=>shadowWall('oil')+zaidie({x:120,y:610,s:.78,e:'happy',a:'wide'})+kid({x:690,y:610,s:.85,e:'grin',a:'up'}),
+['The Temple as a shadow on the wall, with one small clay jar glowing in front of it. Around it, eight little flames appear one by one in an arch, numbered 1 to 8.','Zaidie: arms wide, beaming, the joy of telling the best part. Yossel: arms up, counting along with the flames.','Same candlelit wall; this time the light feels brighter and hopeful.','The real (coloured) jar and flame sit in front of the shadow Temple, so the miracle feels close and real. Numbers in soft cream.','The eight flames light up one after another, 0.7 s apart, stay lit, then all fade together and start again (9 s loop). The jar’s flame flickers. Shadows sway gently.']);
+
+story(`Then the cousins burst in, stamping snow from their feet,
+with their pockets of gelt: “Dreidel! Zaidie, compete!”
+Nun, gimel, hey, shin — every side has a letter,
+and they mean “A great miracle!” (What could be better?)
+
+Zaidie spun it so hard that it whizzed off the floor…
+and it zipped up his trousers — his gatkes! — once more!`,
+()=>kitchen({stove:1,win:[60,70,170,150]})+[[300,560],[322,575],[350,566],[270,580],[600,585],[372,582]].map(c=>coin(...c)).join('')+kid({x:120,y:572,s:.9,e:'laugh',a:'cheer',hair:'#8a4a2a',top:C.burg})+kid({x:235,y:572,s:.85,e:'wow',a:'up',hair:'#2a1a10',top:C.amber,braid:1})+zaidie({x:470,y:566,s:.95,e:'laugh',a:'wide',cls:'wob'})+`<path d="M390 590Q440 560 470 545" stroke="#fff" stroke-opacity=".6" stroke-width="3" stroke-dasharray="6 6" fill="none"/>`+dreidel(498,552,.7,'נ','spin')+kid({x:690,y:572,s:1,f:-1,e:'wow',a:'point'}),
+['The cousins have arrived. Gelt is scattered on the floor. Zaidie’s mighty spin sends the dreidel whizzing off the floor and up his trouser leg.','Cousins: a red-haired boy in burgundy cheering, a girl with a braid in an amber sweater, arms up. Zaidie: laughing, wobbling. Yossel (right): pointing in disbelief.','The kitchen at night, bright and full; snow at the window, the stove glowing.','A dotted swoosh shows the dreidel’s path. The dreidel letters are drawn correctly (נ ג ה ש). The cousins’ outfits stay the same on the next page.','The dreidel spins at his cuff (0.42 s, fast loop). Zaidie wobbles (0.45 s, back and forth). Stove glow pulses. Snow outside.']);
+
+story(`It buzzed round his knee like a bee in a boot!
+Zaidie jiggled and wiggled — oy, what a hoot!
+Out it dropped. It wobbled. It stopped. GIMEL! Hooray!
+“Mazel tov, Zaidie! You’ve won all the gelt today!”`,
+()=>kitchen({stove:1,win:[60,70,170,150]})+kid({x:120,y:572,s:.9,e:'laugh',a:'up',hair:'#8a4a2a',top:C.burg})+kid({x:235,y:572,s:.85,e:'grin',a:'cheer',hair:'#2a1a10',top:C.amber,braid:1})+zaidie({x:470,y:566,s:.95,e:'laugh',a:'belly',cls:'wob',extra:`<g class="buzz"><ellipse cx="30" cy="-120" rx="13" ry="12" fill="#7a5134"/><path d="M52 -134l10 -6M54 -120h12M52 -106l10 6" stroke="#fff" stroke-width="3" stroke-linecap="round"/></g>`})+dreidel(390,575,.8,'ג','settle')+[[560,570],[580,582],[600,568],[575,560],[595,552]].map(c=>coin(...c,10)).join('')+kid({x:700,y:572,s:1,e:'laugh',a:'cheer'}),
+['The dreidel buzzes round inside Zaidie’s gatkes, drops out, wobbles and lands on gimel. Everyone cheers; the pile of gelt goes to Zaidie.','Everyone laughing: Zaidie holding his belly, cousins cheering, Yossel with a fist in the air.','The same kitchen, now very full of joy.','The dreidel lands clearly showing ג (gimel). A small pile of gold coins by Zaidie’s feet. A buzzing lump at his knee with little motion lines.','The knee lump buzzes side to side (0.18 s, fast). Zaidie wobbles. The dreidel tips, rocks and settles on gimel (3 s loop). Coins stay still so the eye lands on them.']);
+
+story(`When the cousins went home and the house became still,
+and the snow drifted soft on the dark windowsill,
+Zaidie’s voice became quiet. “When I was your size,
+I asked my zaidie questions — with these very same eyes.”
+
+“Did HE wear gatkes?” Zaidie laughed, wiped a tear.
+“The longest! The itchiest! Every single year!”`,
+()=>evening(1,{memory:`<g class="mem" filter="url(#sepia)">${zaidie({x:330,y:350,s:.42,e:'happy',a:'shoulder'})}${kid({x:376,y:352,s:.42,e:'wow',a:'down'})}</g>`})+zaidie({x:300,y:578,s:.95,e:'soft',a:'shoulder'})+kid({x:430,y:584,s:.92,e:'soft',a:'down'}),
+['The quiet heart of the book. Zaidie and Yossel stand together by the window; in the glass a faint sepia memory appears: young Zaidie as a boy, beside HIS zaidie.','Zaidie: gentle, faraway, a small smile with damp eyes; his hand on Yossel’s shoulder. Yossel: calm, leaning in, listening.','Late evening; the room is dark brown with a pool of candle glow. One candle and the shamash on the sill.','The memory echoes the pose of the two of them exactly, so children can spot it. Keep it soft and see-through, like a reflection.','The memory fades in, stays and fades out (7 s loop). Candles flicker. Snow falls slowly. Nothing bounces: this page is still.']);
+
+story(`Yossel looked at his Zaidie — the beard, the old hands —
+and he felt something new that he now understands:
+that his Zaidie was once just a boy full of whys,
+with the same little candle aglow in his eyes.
+
+And Zaidie thought, “All year, I’ve explained every rule…
+but he learned it tonight from a latke — and a fool!”`,
+()=>evening(1)+zaidie({x:400,y:572,s:.98,e:'soft',noArms:1,cls:'brth'})+kid({x:400,y:592,s:.98,e:'soft',a:'hug'})+`<g transform="translate(400 572) scale(.98)">${zArms('hug')}</g>`,
+['A full, warm hug in front of the candlelit window. Two generations, one embrace.','Both with eyes closed, soft smiles. Zaidie’s arms wrap around Yossel; Yossel reaches up around Zaidie’s round middle.','Dark, cosy room; the candlelight glows behind them like a halo.','Keep it simple: no props, no gag. The striped gatkes are hidden for once. This is the emotional turn for both of them.','A slow breathing motion in the hug (4.5 s loop, tiny). Candles flicker. Window glow pulses. Let it rest.']);
+
+story(`On the eighth night, when all of the candles shone bright,
+Bubbie brought out a parcel tied up good and tight.
+Inside, knitted small, with red stripes and a patch,
+lay a pair of new gatkes — to Zaidie’s a match!
+
+Under trousers they went, but a stripe peeked below.
+“Now they’ll see!” Yossel giggled. Said Zaidie, “Good. Let them know.”`,
+()=>evening(8)+`<path d="M90 590l40 -16l50 10l-20 14Z" fill="#c9a46a"/><path d="M120 586q30 -20 60 0" stroke="${C.burg}" stroke-width="3" fill="none"/>`+bubbie({x:150,y:578,s:.92,e:'happy',a:'hold'})+kid({x:400,y:590,s:1,e:'grin',a:'cheer',gk:1})+zaidie({x:640,y:578,s:.95,e:'laugh',a:'wide'}),
+['The eighth night: all eight candles and the shamash blaze on the sill. Yossel shows off his brand-new little gatkes, peeking under his trousers just like Zaidie’s.','Yossel: proud, cheeky grin, one arm up. Bubbie: quietly pleased, wrapping paper in hand. Zaidie: laughing, arms wide.','The room is at its brightest: candlelight fills the whole space.','Yossel’s gatkes copy Zaidie’s exactly (cream, red stripes) at a child’s size. Brown paper and burgundy string on the floor.','Nine flames flicker out of step. Zaidie’s cuffs hitch up (5.5 s loop) at the same time as Yossel’s gatkes show, a matching pair. Glow pulses strongly.']);
+
+story(`And the years spun like dreidels; the snows came and went,
+and the menorah passed down, a bit wobbly and bent,
+till one Hanukkah night, by a window aglow,
+stood a Zaidie named Yossel, with a beard white as snow.
+
+“Zaidie! What’s THAT?” asked a small voice. He grinned ear to ear.
+“My gatkes, bubbeleh! Nu? Come in here!”`,
+()=>door({n:8})+zaidie({x:480,y:528,s:.92,e:'happy',a:'wide',vest:C.navy,scarf:1})+kid({x:210,y:592,s:1.1,e:'wow',a:'point',cap:1,top:C.burg,hair:'#a8552d',braid:1})+snow(60),
+['Many years later, the same doorway as page 2. Yossel is now the zaidie, filling the glowing door; his granddaughter stands in the snow and points at his ankles.','Old Yossel: Zaidie’s exact pose and joy, with Yossel’s honey scarf (still his) and a navy waistcoat. Granddaughter: wide-eyed, mouth in an “O”, red-brown braid, burgundy coat.','The same blue night and warm doorway. Inside, the old menorah now has all eight candles lit.','The repeated layout is the key: readers should feel the circle close. His gatkes have the same red stripes and blue patch.','Same movements as page 2 so it feels like an echo: cuffs hitch up (5.5 s), snow falls, doorway glow pulses, flames flicker in the tiny menorah.']);
+
+P.push({k:'end',svg:()=>`<rect width="800" height="450" fill="url(#eve)"/><circle class="glw" cx="400" cy="250" r="320" fill="url(#glow)" opacity=".6"/>`+menorah(400,380,8,1.9)});
+P.push({k:'bible'});
+
+/* ---------- render ---------- */
+const fmt=t=>t.split('\n\n').map(p=>`<p>${p.split('\n').map(l=>`<span class="v">${l}</span>`).join('')}</p>`).join('');
+const NT=['Illustration','Characters','Setting & light','Details','Animation'];
+const notes=()=>'';
+const svg=(f,vb='0 0 800 600')=>`<svg viewBox="${vb}" preserveAspectRatio="xMidYMid slice" role="img">${f()}</svg>`;
+let sn=0;const html=P.map((p,i)=>{
+if(p.k==='cover')return `<section class="pg cover" data-l="Cover"><div class="spread"><figure>${svg(p.svg)}<div class="ctitle"><h1>Latkes in Gatkes</h1><div class="sub">A Hanukkah story in rhyme</div><div class="by">by Robert Simon</div></div></figure></div></section>`;
+if(p.k==='title')return `<section class="pg plain tp" data-l="Title page"><div class="spread"><figure>${svg(p.svg,'0 0 800 450')}</figure><div class="txt"><h2>Latkes in Gatkes</h2><div class="k">An illustrated Hanukkah story in rhyme</div><div class="au"><small>Written by</small>Robert Simon</div>${notes(['Title vignette: two pairs of Zaidie’s gatkes and one tiny child’s pair on a washing line in the snow.','No characters; the gatkes are the characters.','Night sky, snowy yard, wooden posts.','The blue darned patch is visible on each big pair. The small pair at the centre hints at the ending.','The gatkes sway on the line (2.6–3.4 s, back and forth, out of step). Snow falls.'],'Title page notes')}</div></div></section>`;
+if(p.k==='ded')return `<section class="pg plain ded" data-l="Dedication"><div class="spread"><div class="txt"><p>For every Zaidie who kept a light burning,<br>and for every child who ever asked, “But why?”</p><div class="folio">✦</div></div></div></section>`;
+if(p.k==='end')return `<section class="pg plain end" data-l="A Hanukkah message"><div class="spread"><figure>${svg(p.svg,'0 0 800 450')}</figure><div class="txt"><h2>The light of one generation becomes the light of the next.</h2><p>Hanukkah means “dedication”: making something holy and new again. Every year we light one more candle, eight nights in a row, to remember a small jar of oil that was never meant to last, and did.</p><p>Traditions live because we share them: in the kitchen, by the window, in the questions children ask and the stories grandparents tell, and sometimes in a pair of very old, very itchy underwear.</p><div class="big">Latkes in Gatkes!</div><p style="margin-top:.6em"><em>Happy Hanukkah. Chag sameach.</em></p>${notes(['The fully lit menorah, large and centred, glowing on a dark brown ground.','None.','The brightest, warmest light in the book.','All eight candles plus the shamash.','Nine flames flicker out of step; the glow behind them breathes (2.4 s).'],'Closing page notes')}</div></div></section>`;
+if(p.k==='bible')return '%%BIBLE%%';
+sn++;return `<section class="pg" data-l="Page ${sn} of 16"><div class="spread"><figure>${svg(p.svg)}</figure><div class="txt">${fmt(p.t)}<div class="folio">${sn}</div>${notes(p.nt)}</div></div></section>`}).join('');
+
+const sw=[['Warm sand','#e3c592'],['Honey gold','#d9a441'],['Cream','#f6ecd8'],['Muted amber','#c98a3c'],['Rich brown','#6b4428'],['Soft burgundy','#7d2a35'],['Winter blue','#4a6a9a'],['Night blue','#13203a']];
+const BIBLE=`<section class="pg plain bible" data-l="Behind the book"><div class="spread" style="max-width:980px"><div class="txt" style="text-align:left;align-items:stretch">
+<h2 style="font:800 clamp(30px,4vw,46px)/1.05 Fraunces,serif;color:var(--burg);margin:0 0 .3em">Behind the book</h2>
+<p><em>The creative bible for <b>Latkes in Gatkes</b> by Robert Simon: story heart, characters, art direction and animation rules, so every illustrator, painter or animator keeps the same world.</em></p>
+<h3 class="bh">The heart</h3>
+<p>Yossel thinks Hanukkah is latkes, gelt and games. Zaidie knows it is memory, courage and family. Neither is wrong. Over one night, Yossel learns his fun is connected to everyone who came before him, and Zaidie learns that tradition is passed on by sharing it and laughing about it, not by explaining it. The gatkes are the joke and, by the end, the symbol: hidden, a bit old-fashioned, handed down, and they keep you warm.</p>
+<p><b>Arc:</b> curiosity (pp. 1–4) → chaos and comedy (5–7) → wonder (8–10) → joy (11–12) → quiet memory (13–14) → inheritance (15) → the circle closes (16).</p>
+<h3 class="bh">Characters</h3>
+<p><b>Yossel</b>, about 7. Round face, apple-red cheeks, a few freckles, big brown eyes with a bright sparkle, dark brown curly hair. Outdoors: a winter-blue knitted cap with a honey-gold pompom. Always: a winter-blue sweater and a honey-gold scarf with one dangling, fringed end (his signature, he keeps it all his life), dark brown trousers, grey felt boots. Habits: asks “But why?”, points at whatever puzzles him, cheers with one fist up, sticks his tongue out when concentrating.</p>
+<p><b>Zaidie (Hershel)</b>, about 75. Round, sturdy, about 1.7 times Yossel’s height. A big white cloud of beard and moustache, bushy white eyebrows, tufts of white hair over his ears, round brass-rimmed spectacles, a black kippah, rosy cheeks. A burgundy waistcoat with four honey-gold buttons and a gold watch chain, a cream shirt with rolled sleeves, brown trousers, black shoes. <b>His gatkes:</b> cream wool long underwear with thin red pinstripes and a blue darned patch on the right shin, always peeking out between his trouser hem and his shoes. Habits: “Nu?”, throws his arms wide like he is on stage, laughs with his whole belly, gets quietly misty about the past, and is a bit stubborn about the right way to flip a latke.</p>
+<p><b>Bubbie</b>. Burgundy headscarf, grey hair at the front, navy dress, a cream apron always dusted with flour. Says “Oy vey!” and “Meshuggeneh!” with love. <b>Reb Feivel</b>, a neighbour: fur cap, grey beard, kind laugh. <b>Cousins</b>: a red-haired boy in burgundy and a dark-haired girl with a braid in amber. <b>Old Yossel</b> (p. 16): Zaidie’s shape and beard, his own honey scarf, a navy waistcoat, the same striped gatkes. <b>His granddaughter</b>: red-brown braid, burgundy coat, Yossel’s blue cap.</p>
+<h3 class="bh">Palette</h3>
+<div class="sws">${sw.map(([n,c])=>`<div><i style="background:${c}"></i>${n}<small>${c}</small></div>`).join('')}</div>
+<p>Night scenes use winter blues; the inside of the house uses sand, honey and amber; burgundy is for the people we love (Zaidie’s waistcoat, Bubbie’s scarf). Candlelight is always the brightest thing on the page.</p>
+<h3 class="bh">Illustration style</h3>
+<p>Hand-painted picture book: gouache and soft watercolour, visible paper grain, softly rough edges, gentle expressive faces drawn with few lines. Warm light from inside against cold blue snow outside. Rich detail at the edges, calm space around the faces. No glossy 3D, no exaggerated noses or stereotypes, no generic “AI” faces. The shtetl is affectionate and specific (mezuzah on the doorpost, cobblestones, wood-burning stove, copper pots), never a caricature.</p>
+<h3 class="bh">Prompt for painted art</h3>
+<p>To commission or generate fully painted pages, start each page’s prompt with this style line, then describe the scene, the characters’ expressions and the lighting for that page:</p>
+<pre class="pr">Hand-painted children's picture-book illustration, gouache and soft watercolour on textured paper, warm nostalgic storybook style with a subtle cinematic light. Palette: warm sand, honey gold, cream, muted amber, rich brown, soft burgundy, winter blues. A small 19th-century Jewish shtetl in Russia in winter, during Hanukkah. Gentle expressive faces, no caricature, not 3D, not glossy. Characters: Yossel, a 7-year-old boy with dark curly hair, rosy cheeks, big brown eyes, winter-blue sweater, honey-gold scarf; Zaidie, his round grandfather with a big white cloud beard, round brass spectacles, black kippah, burgundy waistcoat with gold buttons, brown trousers, cream long underwear with thin red stripes and a blue darned patch showing at the ankles.</pre>
+<p>For consistency, first make one character sheet (front, three-quarter and side views of Yossel and Zaidie, plus the gatkes on their own), then use it as the reference image for every page.</p>
+<h3 class="bh">Animation rules</h3>
+<p>Slow, small and looping. Only things that would really move: snow, flames, steam, smoke, light, and the gatkes gag. Nothing flashes, nothing bounces for no reason, and the quiet pages (5, 13, 14) barely move. All motion stops for readers whose device asks for reduced motion.</p>
+<div class="scroll"><table class="an"><thead><tr><th>Element</th><th>Movement</th><th>Timing</th></tr></thead><tbody>
+<tr><td>Snow</td><td>Falls and drifts sideways</td><td>7–16 s per flake, endless</td></tr>
+<tr><td>Candle flames</td><td>Flicker and lean, each out of step</td><td>1.6 s loop</td></tr>
+<tr><td>Candle and window glow</td><td>Brighter and dimmer</td><td>2.4–5 s, back and forth</td></tr>
+<tr><td>Steam and smoke</td><td>Rise, curl and fade</td><td>3.6–7 s loop</td></tr>
+<tr><td>Gatkes peek</td><td>Trouser cuffs ride up, then drop</td><td>5.5 s loop</td></tr>
+<tr><td>Eye sparkle</td><td>Highlight pulses</td><td>3.2 s loop</td></tr>
+<tr><td>Dreidel</td><td>Spins; later tips and settles on gimel</td><td>0.42 s / 3 s loop</td></tr>
+<tr><td>Hug</td><td>Slow breath</td><td>4.5 s loop</td></tr>
+</tbody></table></div>
+<h3 class="bh">About this edition</h3>
+<p>The pictures in this edition are drawn in code so the book can move, page by page, in any web browser, including on a phone with no app. They are faithful layouts of every scene, not the final painted art. Painted pages made from the prompts above can replace them one at a time without changing the text or animation plan.</p>
+<p><b>Credit:</b> Story and creative direction by Robert Simon.</p>
+</div></div></section>`;
+
+document.getElementById('track').innerHTML=html.replace('%%BIBLE%%',BIBLE);
+}
+</script>
+<style>
+.bh{font:700 20px Fraunces,serif;color:var(--burg);margin:1.2em 0 .3em}
+.bible .txt p{font-size:17px;line-height:1.6}
+.sws{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px;margin:6px 0 14px;font-size:14px}
+.sws i{display:block;height:44px;border-radius:6px;box-shadow:inset 0 0 0 1px #0002;margin-bottom:4px}
+.sws small{display:block;color:#8a6a4a}
+.pr{white-space:pre-wrap;background:#fffaf0;border:1px solid #d9c39b;border-radius:6px;padding:12px;font:14px/1.5 ui-monospace,Menlo,monospace;color:#3a2416}
+.scroll{overflow-x:auto}
+.an{border-collapse:collapse;width:100%;font-size:15px}.an th,.an td{text-align:left;padding:7px 10px;border-bottom:1px solid #d9c39b}.an th{font-family:Fraunces,serif;color:var(--burg)}
+.an td:last-child{white-space:nowrap}
+</style>
+<script>
+{
+const tr=document.getElementById('track'),pgs=[...tr.children],lab=document.getElementById('lab'),pv=document.getElementById('pv'),nx=document.getElementById('nx'),nb=null;
+let cur=0;
+const go=i=>{i=Math.max(0,Math.min(pgs.length-1,i));pgs[i].scrollIntoView({behavior:'smooth',inline:'start',block:'nearest'})};
+const io=new IntersectionObserver(es=>{es.forEach(e=>{e.target.classList.toggle('on',e.isIntersecting);if(e.intersectionRatio>.55){cur=pgs.indexOf(e.target);lab.textContent=e.target.dataset.l;pv.disabled=cur===0;nx.disabled=cur===pgs.length-1}})},{root:tr,threshold:[0,.6]});
+pgs.forEach(p=>io.observe(p));
+pv.onclick=()=>go(cur-1);nx.onclick=()=>go(cur+1);
+document.addEventListener('keydown',e=>{if(e.key==='ArrowRight')go(cur+1);if(e.key==='ArrowLeft')go(cur-1)});
+
+}
+</script>
+</body>
+</html>

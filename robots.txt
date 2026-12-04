@@ -3,7 +3,7 @@
 # Public content (homepage + blog) is open to search crawlers AND to answer
 # engines — being quotable in AI answers is the point of the blog.
 # Everything under /blog/staging/ is private tooling and must never be indexed.
-# /games/ holds Robert's private games: never crawled or indexed (pages also carry noindex).
+# /games/ holds Robert's private games and /books/ his private books: never crawled or indexed (pages also carry noindex).
 #
 # NOTE: Disallow stops crawling, not indexing. A disallowed URL can still be
 # listed (URL only) if something links to it, and because the crawler never
@@ -16,6 +16,7 @@ Allow: /
 Disallow: /blog/staging/
 Disallow: /docs/
 Disallow: /games/
+Disallow: /books/
 
 # --- Answer engines / AI crawlers -------------------------------------------
 # Allowed on the public content so the blog can be cited, blocked on tooling.
@@ -25,65 +26,76 @@ Allow: /
 Disallow: /blog/staging/
 Disallow: /docs/
 Disallow: /games/
+Disallow: /books/
 
 User-agent: OAI-SearchBot
 Allow: /
 Disallow: /blog/staging/
 Disallow: /docs/
 Disallow: /games/
+Disallow: /books/
 
 User-agent: ChatGPT-User
 Allow: /
 Disallow: /blog/staging/
 Disallow: /docs/
 Disallow: /games/
+Disallow: /books/
 
 User-agent: ClaudeBot
 Allow: /
 Disallow: /blog/staging/
 Disallow: /docs/
 Disallow: /games/
+Disallow: /books/
 
 User-agent: Claude-Web
 Allow: /
 Disallow: /blog/staging/
 Disallow: /docs/
 Disallow: /games/
+Disallow: /books/
 
 User-agent: anthropic-ai
 Allow: /
 Disallow: /blog/staging/
 Disallow: /docs/
 Disallow: /games/
+Disallow: /books/
 
 User-agent: PerplexityBot
 Allow: /
 Disallow: /blog/staging/
 Disallow: /docs/
 Disallow: /games/
+Disallow: /books/
 
 User-agent: Google-Extended
 Allow: /
 Disallow: /blog/staging/
 Disallow: /docs/
 Disallow: /games/
+Disallow: /books/
 
 User-agent: Applebot-Extended
 Allow: /
 Disallow: /blog/staging/
 Disallow: /docs/
 Disallow: /games/
+Disallow: /books/
 
 User-agent: Bingbot
 Allow: /
 Disallow: /blog/staging/
 Disallow: /docs/
 Disallow: /games/
+Disallow: /books/
 
 User-agent: CCBot
 Allow: /
 Disallow: /blog/staging/
 Disallow: /docs/
 Disallow: /games/
+Disallow: /books/
 
 Sitemap: https://www.imetrobert.com/sitemap.xml

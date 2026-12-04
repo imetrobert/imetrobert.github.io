@@ -1,10 +1,10 @@
-name: Keep games out of search
-# Adds the noindex tag to any game in games/ that lacks it (see docs/GAMES.md).
+name: Keep games and books out of search
+# Adds the noindex tag to any game in games/ or book in books/ that lacks it (see docs/GAMES.md and docs/BOOKS.md).
 # Runs on pushes to games/, daily (commits made by other robots do not trigger push workflows), and by hand.
 on:
   push:
     branches: [main]
-    paths: ['games/**']
+    paths: ['games/**', 'books/**']
   schedule:
     - cron: '17 7 * * *'
   workflow_dispatch:
@@ -26,6 +26,6 @@ jobs:
           if git diff --quiet; then echo "Nothing to commit."; exit 0; fi
           git config user.name "github-actions[bot]"
           git config user.email "41898299+github-actions[bot]@users.noreply.github.com"
-          git add games
-          git commit -q -m "Keep games out of search: add noindex"
+          git add games books
+          git commit -q -m "Keep games and books out of search: add noindex"
           for i in 1 2 3; do git pull -q --rebase origin main && git push -q origin HEAD:main && break; sleep 5; done
