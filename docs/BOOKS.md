@@ -7,6 +7,7 @@ text all inside the file; nothing else on the site links to it), served at
 ## Current books
 <!-- One line per book. -->
 - `latkes-in-gatkes` | Latkes in Gatkes | animated Hanukkah picture book in rhyme by Robert Simon (16 story pages, cover, title, dedication, closing message, "Behind the book" page) | https://www.imetrobert.com/books/latkes-in-gatkes.html
+- `latkes-in-gatkes-yiddish` | לאַטקעס אין גאַטקעס (Yiddish edition) | the same book with all text in Yiddish; see "Yiddish edition" below | https://www.imetrobert.com/books/latkes-in-gatkes-yiddish.html
 
 ## Latkes in Gatkes pages
 Cover, title page (with copyright line), dedication, 16 story pages (page 16 ends with "The End"), closing Hanukkah message, then three reader pages with no narration: Words to know (Yiddish glossary with pronunciations), For the family (talk-about questions and Bubbie's latke recipe) and About the book (author, credits, ElevenLabs credit line added automatically when narration exists). Creative notes for artists: docs/books/latkes-in-gatkes-notes.md.
