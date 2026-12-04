@@ -164,22 +164,28 @@ function drawBg(g) {
   const r = rng(86);
   // Memphis wall
   g.fillStyle = '#f4e8ff'; g.fillRect(0, HUD, W, H - HUD);
-  for (let k = 0; k < 70; k++) {
+  const wg = g.createLinearGradient(0, HUD + 30, 0, H); wg.addColorStop(0, '#fbf3ff'); wg.addColorStop(1, '#eadcff');
+  g.fillStyle = wg; g.fillRect(0, HUD + 30, W, H - HUD - 30);
+  for (let k = 0; k < 46; k++) {
     const x = r() * W, y = HUD + 30 + r() * (H - HUD - 30), c = ['#ff8fc8', '#2de1c2', '#ffd23f', '#a58bff'][Math.floor(r() * 4)], t = r();
+    g.save(); g.shadowColor = 'rgba(60,0,80,0.25)'; g.shadowOffsetX = 1.5; g.shadowOffsetY = 1.5;
     g.fillStyle = c; g.strokeStyle = c; g.lineWidth = 2;
     if (t < 0.3) { g.beginPath(); g.moveTo(x, y); for (let i = 1; i < 5; i++) g.lineTo(x + i * 5, y + (i % 2 ? -4 : 0)); g.stroke(); }
     else if (t < 0.55) { g.beginPath(); g.moveTo(x, y); g.lineTo(x + 7, y - 9); g.lineTo(x + 14, y); g.closePath(); g.fill(); }
     else if (t < 0.8) { g.beginPath(); g.arc(x, y, 2, 0, Math.PI * 2); g.fill(); }
     else { g.beginPath(); g.arc(x, y, 6, Math.PI, 0); g.stroke(); }
+    g.restore();
   }
+  g.globalCompositeOperation = 'lighter';
+  for (const [lx, c] of [[70, 'rgba(255,120,200,0.10)'], [180, 'rgba(80,230,210,0.10)'], [290, 'rgba(255,200,80,0.10)']]) {
+    const lg = g.createRadialGradient(lx, HUD + 30, 4, lx, HUD + 30, 180); lg.addColorStop(0, c); lg.addColorStop(1, 'rgba(0,0,0,0)');
+    g.fillStyle = lg; g.fillRect(0, HUD, W, H - HUD);
+  }
+  g.globalCompositeOperation = 'source-over';
   // neon sign band
   g.fillStyle = '#1b1030'; g.fillRect(0, HUD, W, 30);
   g.fillStyle = '#2a1848'; for (let x = 0; x < W; x += 12) g.fillRect(x, HUD + 27, 6, 3);
-  g.save(); g.shadowColor = '#ff4fd8'; g.shadowBlur = 8;
-  g.font = 'italic bold 19px "Brush Script MT", "Segoe Script", cursive'; g.textAlign = 'center'; g.textBaseline = 'middle';
-  g.fillStyle = '#ff9ad5'; g.fillText('Freshens', 112, HUD + 15);
-  g.shadowColor = '#2de1c2'; g.font = '8px ' + FONT; g.fillStyle = '#9ffff0'; g.fillText('FROZEN YOGURT', 246, HUD + 15);
-  g.restore();
+  // (neon sign is drawn live each frame in drawSign)
   // potted mall ferns
   for (const fx of [14, W - 14]) {
     g.fillStyle = '#c0703a'; g.fillRect(fx - 6, HUD + 18, 12, 10);
@@ -407,12 +413,20 @@ function txt(s, x, y, size, color, align = 'center') {
   ctx.font = `${size}px ${FONT}`; ctx.textAlign = align; ctx.textBaseline = 'middle';
   ctx.fillStyle = 'rgba(20,0,30,0.75)'; ctx.fillText(s, x + 1, y + 1); ctx.fillStyle = color; ctx.fillText(s, x, y);
 }
-const R = (x, y, w, h, c) => { ctx.fillStyle = c; ctx.fillRect(Math.round(x), Math.round(y), w, h); };
+let OUTLINE = false;
+const R = (x, y, w, h, c) => {
+  if (OUTLINE) { ctx.fillStyle = '#2a1030'; ctx.fillRect(Math.round(x) - 0.8, Math.round(y) - 0.8, w + 1.6, h + 1.6); return; }
+  ctx.fillStyle = c; ctx.fillRect(Math.round(x), Math.round(y), w, h);
+};
+function outlined(fn) { OUTLINE = true; fn(); OUTLINE = false; fn(); }
 
 function drawCup(x, base, full = true, sc = 1) {
+  if (OUTLINE) return;
   ctx.save(); ctx.translate(Math.round(x), Math.round(base)); ctx.scale(sc, sc);
   ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.moveTo(-5, -9); ctx.lineTo(5, -9); ctx.lineTo(3.5, 0); ctx.lineTo(-3.5, 0); ctx.closePath(); ctx.fill();
   R(-4.6, -6, 9, 2, '#ff5fa2');
+  ctx.fillStyle = 'rgba(0,0,0,0.13)'; ctx.beginPath(); ctx.moveTo(1.5, -9); ctx.lineTo(5, -9); ctx.lineTo(3.5, 0); ctx.lineTo(1, 0); ctx.closePath(); ctx.fill();
+  R(-3.6, -8.5, 1, 7, 'rgba(255,255,255,0.9)');
   if (full) {
     R(-5, -12, 10, 3, '#ffc2e0'); R(-3.5, -15, 7, 3, '#ffffff'); R(-2, -18, 4, 3, '#ffc2e0'); R(-0.5, -20, 1.5, 2, '#ffffff');
     R(-3, -13, 1, 1, '#2de1c2'); R(2, -12, 1, 1, '#ffd23f'); R(0, -16, 1, 1, '#a58bff');
@@ -435,11 +449,15 @@ function drawKaryn() {
   R(x - 7, y - 22, 14, 22, '#ff9ad5');                 // striped polo
   for (let k = 0; k < 4; k++) R(x - 7, y - 20 + k * 5, 14, 2, '#ffffff');
   R(x - 8, y - 23, 5, 3, '#ffffff'); R(x + 2, y - 23, 5, 3, '#ffffff');   // collar
-  R(x - 6, y - 12, 12, 12, '#fdfdfd'); R(x - 3, y - 8, 6, 4, '#ffd1e8');  // apron + pocket
+  R(x - 6, y - 12, 12, 12, '#fdfdfd'); R(x - 3, y - 6, 6, 4, '#ffd1e8');  // apron + pocket
+  R(x - 6, y - 12, 12, 1, '#e3d9f0'); R(x - 5, y - 11, 5, 3, '#ffd23f'); R(x - 4, y - 10, 3, 1, '#b35c00'); // name tag
+  R(x + 3, y - 22, 4, 22, 'rgba(0,0,0,0.12)');
   R(x - 2, y - 26, 4, 4, '#f1c27d');                   // neck
   R(x - 6, y - 37, 11, 12, '#f5cba7');                 // head
   R(x - 6, y - 39, 13, 3, '#5a3420'); R(x + 3, y - 37, 3, 12, '#5a3420'); // hair framing face
   R(x - 7, y - 40, 13, 3, '#7ff0e1'); R(x - 11, y - 38, 6, 2, '#7ff0e1'); // pastel visor + brim facing customers
+  R(x - 11, y - 37, 6, 1, '#3fbfb0'); R(x - 6, y - 40, 4, 1, '#d9fffa');
+  R(x + 6, y - 36, 1, 30, '#7a4a2e');                  // shine in her hair
   R(x - 4, y - 33, 2, 2, scared ? '#ffffff' : '#2b1a10');
   if (scared) R(x - 4, y - 33, 1, 1, '#000');
   R(x - 5, y - 30, 2, 1, '#ff8fa3');
@@ -456,17 +474,22 @@ function drawTeen(t) {
   const X = x + sx;
   if (k.cap) R(X - 11, y - 28, 3, 20, '#e67e22');      // skateboard on his back
   R(X - 7, y - 20, 14, 20, k.jacket);
+  R(X + 3, y - 20, 4, 20, 'rgba(0,0,0,0.16)'); R(X - 7, y - 20, 2, 20, 'rgba(255,255,255,0.22)');
+  R(X - 1, y - 20, 2, 7, 'rgba(0,0,0,0.12)');
   if (k.acid) for (let i = 0; i < 9; i++) R(X - 6 + (i * 5) % 12, y - 19 + (i * 7) % 18, 2, 1, '#e3f1ff');
   if (k.stripe) { R(X - 7, y - 13, 14, 3, k.stripe); R(X - 7, y - 8, 14, 2, '#ffffff'); }
   if (k.letter) { R(X - 9, y - 19, 3, 14, '#f5f5f5'); R(X + 6, y - 19, 3, 14, '#f5f5f5'); R(X - 3, y - 16, 6, 7, '#ffd23f'); }
   if (k.phones) R(X - 7, y - 12, 6, 5, '#333');        // walkman clipped on
   const face = t.state !== 'pushed' && t.x > GRAB_X - 50 && Math.floor(time * 6) % 2 ? '#ff7b7b' : t.skin;
   R(X - 6, y - 32, 12, 12, face);
-  R(X + 2, y - 28, 2, 2, '#1a1a1a');
+  R(X - 6, y - 22, 12, 2, 'rgba(0,0,0,0.1)');
+  R(X + 1, y - 30, 4, 1, 'rgba(40,20,10,0.8)');
+  R(X + 2, y - 28, 2, 2, '#1a1a1a'); R(X + 2, y - 28, 1, 1, '#ffffff');
+  R(X + 5, y - 26, 2, 2, 'rgba(0,0,0,0.15)');
   if (t.state === 'eat' || t.state === 'pushed') { R(X + 6, y - 24, 3, 8, t.skin); drawCup(X + 10, y - 20, t.state === 'pushed', 0.8); R(X + 2, y - 24, 3, 2, '#b5485d'); }
   else R(X + 2, y - 23, t.state === 'complain' ? 3 : 4, t.state === 'complain' ? 2 : 1, '#7a2e22');
   if (k.pony) { R(X - 8, y - 38, 16, 7, k.hair); R(X - 13, y - 35, 5, 12, k.hair); R(X - 12, y - 35, 4, 2, '#ff2d95'); R(X + 4, y - 24, 2, 3, '#ffd23f'); }
-  else if (t.kind === 'bighair') { R(X - 10, y - 43, 20, 12, k.hair); R(X - 10, y - 33, 4, 9, k.hair); R(X - 6, y - 42, 6, 2, '#fff3b0'); }
+  else if (t.kind === 'bighair') { R(X - 10, y - 43, 20, 12, k.hair); R(X - 10, y - 33, 4, 9, k.hair); R(X - 6, y - 42, 6, 2, '#fff3b0'); R(X + 4, y - 40, 5, 8, 'rgba(0,0,0,0.12)'); }
   else if (t.kind === 'acid') { R(X - 7, y - 35, 14, 5, k.hair); R(X - 8, y - 32, 3, 12, k.hair); }
   else if (t.kind === 'wind') { R(X - 7, y - 35, 14, 4, k.hair); for (let i = 0; i < 4; i++) R(X - 6 + i * 4, y - 39, 2, 4, k.hair); }
   else if (k.phones) { R(X - 7, y - 35, 14, 4, k.hair); R(X - 7, y - 37, 14, 2, '#ff8c1a'); R(X - 3, y - 31, 4, 5, '#ff8c1a'); }
@@ -477,7 +500,12 @@ function drawMachine(lane) {
   const y = LANES[lane], x = 320;
   const g = ctx.createLinearGradient(x, 0, x + 34, 0); g.addColorStop(0, '#e9eef3'); g.addColorStop(0.5, '#ffffff'); g.addColorStop(1, '#9aa6b2');
   ctx.fillStyle = g; ctx.fillRect(x, y - 40, 34, 58);
-  R(x, y - 44, 34, 5, '#ff5fa2'); R(x + 4, y - 34, 26, 8, '#2a1848');
+  ctx.fillStyle = '#ff5fa2'; ctx.beginPath(); ctx.moveTo(x, y - 39); ctx.quadraticCurveTo(x + 17, y - 52, x + 34, y - 39); ctx.closePath(); ctx.fill();
+  R(x + 6, y - 46, 10, 2, '#ffc2e0');
+  R(x + 2, y - 40, 1, 58, 'rgba(255,255,255,0.9)'); R(x + 31, y - 40, 2, 58, 'rgba(0,0,0,0.15)');
+  R(x + 4, y - 34, 26, 8, '#2a1848');
+  R(x - 3, y + 2, 16, 3, '#9aa6b2'); R(x - 3, y + 2, 16, 1, '#ffffff');
+  for (let i = 0; i < 3; i++) { ctx.fillStyle = '#e0a458'; ctx.beginPath(); ctx.moveTo(x + 22, y - 8 + i * 3); ctx.lineTo(x + 30, y - 8 + i * 3); ctx.lineTo(x + 26, y + 2 + i * 3); ctx.closePath(); ctx.fill(); }
   ctx.font = '4px ' + FONT; ctx.textAlign = 'center'; ctx.fillStyle = '#9ffff0'; ctx.fillText('SWIRL', x + 17, y - 30);
   const pulling = karyn.lane === lane && karyn.fillT > 0;
   R(x - 2, y - 20, 6, 6, '#c9d3dc');                    // nozzle
@@ -488,14 +516,21 @@ function drawMachine(lane) {
 }
 function drawCounter(lane) {
   const y = LANES[lane];
-  R(COUNTER_L - 8, y - 2, COUNTER_R - COUNTER_L + 26, 5, '#ff8fc8');
-  R(COUNTER_L - 8, y - 2, COUNTER_R - COUNTER_L + 26, 1, '#ffd1e8');
-  R(COUNTER_L - 8, y + 3, COUNTER_R - COUNTER_L + 26, 15, '#2de1c2');
+  const cl = COUNTER_L - 8, cw = COUNTER_R - COUNTER_L + 26;
+  const tg = ctx.createLinearGradient(0, y - 2, 0, y + 3); tg.addColorStop(0, '#ffc2e0'); tg.addColorStop(1, '#ff6fb4');
+  ctx.fillStyle = tg; ctx.fillRect(cl, y - 2, cw, 5);
+  R(cl, y - 2, cw, 1, '#ffe6f3');
+  const sx = cl + ((time * 40 + lane * 70) % (cw + 60)) - 30;
+  ctx.fillStyle = 'rgba(255,255,255,0.55)'; ctx.beginPath(); ctx.moveTo(sx, y - 1); ctx.lineTo(sx + 14, y - 1); ctx.lineTo(sx + 10, y + 3); ctx.lineTo(sx - 4, y + 3); ctx.closePath(); ctx.fill();
+  const fg = ctx.createLinearGradient(0, y + 3, 0, y + 18); fg.addColorStop(0, '#5ff0dc'); fg.addColorStop(1, '#1fb8a6');
+  ctx.fillStyle = fg; ctx.fillRect(cl, y + 3, cw, 15);
+  R(cl, y + 3, cw, 1.5, '#e9fffc');
   for (let xx = COUNTER_L - 4; xx < COUNTER_R + 14; xx += 18) {
     ctx.fillStyle = '#ffd23f'; ctx.beginPath(); ctx.moveTo(xx, y + 15); ctx.lineTo(xx + 5, y + 6); ctx.lineTo(xx + 10, y + 15); ctx.closePath(); ctx.fill();
     R(xx + 12, y + 9, 3, 3, '#ff4fd8');
   }
-  R(COUNTER_L - 8, y + 17, COUNTER_R - COUNTER_L + 26, 1, '#139c8b');
+  R(cl, y + 17, cw, 1, '#0f7f72');
+  R(cl, y + 18, cw, 3, 'rgba(40,0,60,0.15)');
 }
 function wrapText(s, size, maxW) {
   ctx.font = `${size}px ${FONT}`; const words = s.split(' '), lines = []; let l = '';
@@ -537,16 +572,27 @@ function drawHUD() {
 function panel(y, h) { ctx.fillStyle = 'rgba(27,16,48,0.94)'; rr(ctx, 20, y, W - 40, h, 8); ctx.fill(); ctx.strokeStyle = '#ff5fa2'; ctx.lineWidth = 2; ctx.stroke(); }
 const blink = () => Math.floor(time * 2.5) % 2 === 0;
 
+function drawSign() {
+  const flick = Math.sin(time * 37) > 0.97 || (time % 6 > 5.6 && time % 6 < 5.7);
+  ctx.save(); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.shadowColor = '#ff4fd8'; ctx.shadowBlur = flick ? 2 : 10;
+  ctx.font = 'italic bold 19px "Brush Script MT", "Segoe Script", cursive';
+  ctx.fillStyle = flick ? '#b0608e' : '#ffb3df'; ctx.fillText('Freshens', 112, HUD + 15);
+  ctx.shadowColor = '#2de1c2'; ctx.shadowBlur = 6 + Math.sin(time * 3) * 2;
+  ctx.font = '8px ' + FONT; ctx.fillStyle = '#b8fff5'; ctx.fillText('FROZEN YOGURT', 246, HUD + 15);
+  ctx.restore();
+}
 function drawScene() {
   ctx.drawImage(bg, 0, 0, W, H);
+  drawSign();
   if (breakT > 0 && state === 'play') drawBoombox();
   for (let lane = 0; lane < 4; lane++) {
-    for (const t of teens) if (t.lane === lane) drawTeen(t);
-    if (karyn.lane === lane && state !== 'title' && state !== 'bonus') drawKaryn();
+    for (const t of teens) if (t.lane === lane) outlined(() => drawTeen(t));
+    if (karyn.lane === lane && state !== 'title' && state !== 'bonus') outlined(drawKaryn);
     drawMachine(lane);
     drawCounter(lane);
     for (const p of tips) if (p.lane === lane) drawTip(p);
-    for (const c of cups) if (c.lane === lane) drawCup(c.x, LANES[lane] - 1);
+    for (const c of cups) if (c.lane === lane) { ctx.fillStyle = 'rgba(120,0,70,0.25)'; ctx.beginPath(); ctx.ellipse(c.x + 2, LANES[lane], 7, 1.6, 0, 0, Math.PI * 2); ctx.fill(); drawCup(c.x, LANES[lane] - 1); }
     for (const e of empties) if (e.lane === lane) { ctx.save(); ctx.translate(e.x, LANES[lane] - 3); ctx.rotate(1.2); drawCup(0, 4, false, 0.9); ctx.restore(); }
   }
   for (const b of bubbles) drawBubble(b);
@@ -554,7 +600,7 @@ function drawScene() {
 function drawBigTeen(x, y, s, shakeIt) {
   ctx.save(); ctx.translate(x + (shakeIt ? Math.sin(time * 40) * 2 : 0), y); ctx.scale(s, s);
   const fake = { lane: 0, x: 0, kind: 'wind', skin: '#f5cba7', state: 'walk' };
-  const save = LANES[0]; ctx.translate(0, -save); drawTeen(fake); ctx.restore();
+  const save = LANES[0]; ctx.translate(0, -save); outlined(() => drawTeen(fake)); ctx.restore();
 }
 function drawBonus() {
   const b = bonus;
