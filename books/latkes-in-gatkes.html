@@ -71,9 +71,13 @@ body.notes .nt{display:block}
 .bar button:focus-visible{outline:3px solid #f6c45e;outline-offset:2px}
 .bar button:disabled{opacity:.35}
 .bar #rd[aria-pressed=true]{background:#7d2a35}
+.start{position:absolute;z-index:4;white-space:nowrap;left:50%;bottom:clamp(56px,11vh,96px);transform:translateX(-50%);min-height:52px;padding:0 26px;border-radius:26px;border:2px solid #f6c45e;background:#7d2a35;color:#fff7e6;font:700 clamp(17px,2vw,21px) Fraunces,serif;box-shadow:0 8px 24px #0008;cursor:pointer;animation:glw 1.6s ease-in-out infinite alternate}
+.start:focus-visible{outline:3px solid #f6c45e;outline-offset:3px}
 .bar .lab{color:#f7eedc;font:italic 16px Alegreya,serif;min-width:8.5em;text-align:center}
 
 @media (max-width:420px){.bar #rd[aria-pressed=true]{background:#7d2a35}
+.start{position:absolute;z-index:4;white-space:nowrap;left:50%;bottom:clamp(56px,11vh,96px);transform:translateX(-50%);min-height:52px;padding:0 26px;border-radius:26px;border:2px solid #f6c45e;background:#7d2a35;color:#fff7e6;font:700 clamp(17px,2vw,21px) Fraunces,serif;box-shadow:0 8px 24px #0008;cursor:pointer;animation:glw 1.6s ease-in-out infinite alternate}
+.start:focus-visible{outline:3px solid #f6c45e;outline-offset:3px}
 .bar .lab{min-width:5.5em;font-size:14px}.bar button{padding:0 12px}}
 </style>
 <style>
@@ -575,20 +579,27 @@ const io=new IntersectionObserver(es=>{es.forEach(e=>{e.target.classList.toggle(
 pgs.forEach(p=>io.observe(p));
 pv.onclick=()=>go(cur-1);nx.onclick=()=>go(cur+1);
 document.addEventListener('keydown',e=>{if(e.key==='ArrowRight')go(cur+1);if(e.key==='ArrowLeft')go(cur-1)});
-/* Listen: plays recorded narration from audio/latkes-in-gatkes/<cover|title|dedication|p01..p16|end>.mp3.
-   The button stays hidden unless cover.mp3 exists, so the book works the same with no recordings. */
+/* Narration: plays recorded MP3s from audio/latkes-in-gatkes/<cover|title|dedication|p01..p16|end>.mp3.
+   Hidden unless cover.mp3 exists. Sound is ON by default: browsers need one tap before sound can play, so the
+   cover shows "Tap to begin the story" and the first tap anywhere starts it. "Sound off" is remembered on that device. */
 const rd=document.getElementById('rd'),au=new Audio(),DIR='audio/latkes-in-gatkes/';
-let reading=false,run=0;
-fetch(DIR+'cover.mp3',{method:'HEAD'}).then(r=>{if(!r.ok)return;rd.hidden=false;
- const c=document.querySelector('.bible .txt');if(c){const p=document.createElement('p');p.textContent='Narration voice made with ElevenLabs.';c.appendChild(p)}}).catch(()=>{});
-const setBtn=()=>{rd.textContent=reading?'Stop':'Listen';rd.setAttribute('aria-pressed',reading)};
-function stop(){reading=false;run++;au.pause();setBtn()}
-function play(){const k=pgs[cur].dataset.a,id=++run;au.pause();if(!k)return stop();
- au.onended=()=>{if(id!==run)return;const n=pgs[cur+1];if(n&&n.dataset.a)setTimeout(()=>{if(id===run&&reading)go(cur+1)},1200);else stop()};
- au.onerror=()=>{if(id===run)stop()};au.src=DIR+k+'.mp3';au.play().catch(()=>{if(id===run)stop()})}
-function onPage(){if(reading)setTimeout(()=>{if(reading)play()},450)}
-rd.onclick=()=>{if(reading)return stop();reading=true;setBtn();play()};
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&reading)stop()});
+let has=false,reading=false,started=false,run=0,startBtn=null;
+const store=v=>{try{if(v===undefined)return localStorage.getItem('lig_sound');localStorage.setItem('lig_sound',v)}catch(_){}};
+const setBtn=()=>{rd.textContent=reading?'Sound off':'Sound on';rd.setAttribute('aria-pressed',reading);if(startBtn)startBtn.hidden=!(reading&&!started)};
+function stopAudio(){run++;au.pause()}
+function play(){const k=pgs[cur].dataset.a,id=++run;au.pause();if(!k){return}
+ au.onended=()=>{if(id!==run)return;const n=pgs[cur+1];if(n&&n.dataset.a)setTimeout(()=>{if(id===run&&reading)go(cur+1)},1200)};
+ au.onerror=()=>{};au.src=DIR+k+'.mp3';au.play().catch(()=>{if(id===run){started=false;setBtn()}})}
+function begin(){if(!has||!reading||started)return;started=true;setBtn();play()}
+function onPage(){if(reading&&started)setTimeout(()=>{if(reading&&started)play()},450)}
+rd.onclick=e=>{e.stopPropagation();if(reading){reading=false;started=false;store('off');stopAudio()}else{reading=true;store('on');started=true;play()}setBtn()};
+fetch(DIR+'cover.mp3',{method:'HEAD'}).then(r=>{if(!r.ok)return;has=true;reading=store()!=='off';rd.hidden=false;
+ const fig=document.querySelector('.cover figure');if(fig){startBtn=document.createElement('button');startBtn.className='start';startBtn.type='button';startBtn.textContent='Tap to begin the story';fig.appendChild(startBtn)}
+ const c=document.querySelector('.bible .txt');if(c){const q=document.createElement('p');q.textContent='Narration voice made with ElevenLabs.';c.appendChild(q)}
+ setBtn()}).catch(()=>{});
+document.addEventListener('click',begin,true);document.addEventListener('touchend',begin,true);document.addEventListener('keydown',begin,true);
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&started){stopAudio();started=false;setBtn()}});
+
 
 
 
