@@ -98,4 +98,23 @@ Disallow: /docs/
 Disallow: /games/
 Disallow: /books/
 
+# --- Link-preview bots (not search engines) ----------------------------------
+# Allowed into /books/ so a shared book link shows its cover and name in
+# iMessage, Facebook, LinkedIn, X, WhatsApp, Slack, Telegram and Discord.
+# They do not index anything; search engines above stay blocked from /books/.
+
+User-agent: facebookexternalhit
+User-agent: Facebot
+User-agent: Twitterbot
+User-agent: LinkedInBot
+User-agent: Slackbot
+User-agent: Slackbot-LinkExpanding
+User-agent: WhatsApp
+User-agent: TelegramBot
+User-agent: Discordbot
+Allow: /
+Disallow: /blog/staging/
+Disallow: /docs/
+Disallow: /games/
+
 Sitemap: https://www.imetrobert.com/sitemap.xml
