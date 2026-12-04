@@ -7,7 +7,7 @@ Small browser games Robert asked for. Each is ONE self-contained file in `games/
 ## Current games
 <!-- One line per game. The "Delete a game" workflow removes the matching line automatically. -->
 - `fruit-mania` | Fruit Mania | shoot waves of fruit, Atari Megamania style | https://www.imetrobert.com/games/fruit-mania.html
-- `cheesy-melon` | Cheesy Melon | catch watermelon slices in blue cheese dressing, Atari Kaboom! style | https://www.imetrobert.com/games/cheesy-melon.html
+- `cheesy-melon` | Cheesy Melon | catch watermelon slices in blue cheese dressing, Atari Kaboom! style, with music and prize scenes between waves | https://www.imetrobert.com/games/cheesy-melon.html
 
 ## Delete a game (no code, about 1 minute)
 1. In the GitHub app or github.com, open the repo `imetrobert/imetrobert.github.io`.
