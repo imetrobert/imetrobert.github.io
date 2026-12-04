@@ -70,9 +70,11 @@ body.notes .nt{display:block}
 .bar button{min-width:48px;height:44px;border-radius:22px;border:1px solid #d9a44166;background:#1d3052;color:#f7eedc;font:600 16px Alegreya,serif;padding:0 16px;cursor:pointer}
 .bar button:focus-visible{outline:3px solid #f6c45e;outline-offset:2px}
 .bar button:disabled{opacity:.35}
+.bar #rd[aria-pressed=true]{background:#7d2a35}
 .bar .lab{color:#f7eedc;font:italic 16px Alegreya,serif;min-width:8.5em;text-align:center}
 
-@media (max-width:420px){.bar .lab{min-width:5.5em;font-size:14px}.bar button{padding:0 12px}}
+@media (max-width:420px){.bar #rd[aria-pressed=true]{background:#7d2a35}
+.bar .lab{min-width:5.5em;font-size:14px}.bar button{padding:0 12px}}
 </style>
 <style>
 /* animation system */
@@ -128,6 +130,7 @@ body.notes .nt{display:block}
 <button id="pv" aria-label="Previous page">‹</button>
 <span class="lab" id="lab" aria-live="polite">Cover</span>
 <button id="nx" aria-label="Next page">›</button>
+<button id="rd" aria-pressed="false" hidden>Listen</button>
 </nav>
 
 <script>
@@ -568,10 +571,25 @@ document.getElementById('track').innerHTML=html.replace('%%BIBLE%%',BIBLE);
 const tr=document.getElementById('track'),pgs=[...tr.children],lab=document.getElementById('lab'),pv=document.getElementById('pv'),nx=document.getElementById('nx'),nb=null;
 let cur=0;
 const go=i=>{i=Math.max(0,Math.min(pgs.length-1,i));pgs[i].scrollIntoView({behavior:'smooth',inline:'start',block:'nearest'})};
-const io=new IntersectionObserver(es=>{es.forEach(e=>{e.target.classList.toggle('on',e.isIntersecting);if(e.intersectionRatio>.55){cur=pgs.indexOf(e.target);lab.textContent=e.target.dataset.l;pv.disabled=cur===0;nx.disabled=cur===pgs.length-1}})},{root:tr,threshold:[0,.6]});
+const io=new IntersectionObserver(es=>{es.forEach(e=>{e.target.classList.toggle('on',e.isIntersecting);if(e.intersectionRatio>.55){const was=cur;cur=pgs.indexOf(e.target);if(was!==cur)onPage();lab.textContent=e.target.dataset.l;pv.disabled=cur===0;nx.disabled=cur===pgs.length-1}})},{root:tr,threshold:[0,.6]});
 pgs.forEach(p=>io.observe(p));
 pv.onclick=()=>go(cur-1);nx.onclick=()=>go(cur+1);
 document.addEventListener('keydown',e=>{if(e.key==='ArrowRight')go(cur+1);if(e.key==='ArrowLeft')go(cur-1)});
+/* Listen: plays recorded narration from audio/latkes-in-gatkes/<cover|title|dedication|p01..p16|end>.mp3.
+   The button stays hidden unless cover.mp3 exists, so the book works the same with no recordings. */
+const rd=document.getElementById('rd'),au=new Audio(),DIR='audio/latkes-in-gatkes/';
+let reading=false,run=0;
+fetch(DIR+'cover.mp3',{method:'HEAD'}).then(r=>{if(!r.ok)return;rd.hidden=false;
+ const c=document.querySelector('.bible .txt');if(c){const p=document.createElement('p');p.textContent='Narration voice made with ElevenLabs.';c.appendChild(p)}}).catch(()=>{});
+const setBtn=()=>{rd.textContent=reading?'Stop':'Listen';rd.setAttribute('aria-pressed',reading)};
+function stop(){reading=false;run++;au.pause();setBtn()}
+function play(){const k=pgs[cur].dataset.a,id=++run;au.pause();if(!k)return stop();
+ au.onended=()=>{if(id!==run)return;const n=pgs[cur+1];if(n&&n.dataset.a)setTimeout(()=>{if(id===run&&reading)go(cur+1)},1200);else stop()};
+ au.onerror=()=>{if(id===run)stop()};au.src=DIR+k+'.mp3';au.play().catch(()=>{if(id===run)stop()})}
+function onPage(){if(reading)setTimeout(()=>{if(reading)play()},450)}
+rd.onclick=()=>{if(reading)return stop();reading=true;setBtn();play()};
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&reading)stop()});
+
 
 
 }
