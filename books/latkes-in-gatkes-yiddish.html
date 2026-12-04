@@ -51,6 +51,9 @@ body{background:radial-gradient(ellipse at 50% 0%,var(--night2),var(--night) 70%
 .txt p{line-height:1.7;font-size:clamp(16px,1.35vw,19px)}
 .txt ol,.txt ul{direction:rtl;padding-left:0;padding-right:1.5em}
 .txt p .v{padding-left:0;padding-right:1.1em}
+/* pages turn right to left like a Yiddish book: page 1 on the right, swipe to the right for the next page */
+.track{direction:rtl}.track>*{direction:ltr}.bar{direction:rtl}.bar #pv,.bar #nx{display:inline-flex;align-items:center;justify-content:center}
+.ctitle .nv{position:absolute;bottom:calc(clamp(14px,3vh,30px) + 2.4em);left:50%;transform:translateX(-50%);white-space:nowrap;font:italic 15px Alegreya,Georgia,serif!important;color:#f7eedc;background:#0e1830b3;padding:4px 12px;border-radius:999px;direction:ltr}
 .gl,.gl *{direction:ltr;text-align:left;font-family:Alegreya,Georgia,serif!important}
 .gl b{font-family:Fraunces,serif!important}
 </style>
@@ -168,9 +171,9 @@ body.notes .nt{display:block}
 
 <main class="track" id="track" aria-label="לאַטקעס אין גאַטקעס"></main>
 <nav class="bar" aria-label="Page controls">
-<button id="pv" aria-label="פֿריִערדיקע זײַט">‹</button>
+<button id="pv" aria-label="פֿריִערדיקע זײַט"><svg width="14" height="22" viewBox="0 0 14 22" aria-hidden="true"><path d="M3 2l8 9-8 9" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
 <span class="lab" id="lab" aria-live="polite">הילע</span>
-<button id="nx" aria-label="ווײַטערדיקע זײַט">›</button>
+<button id="nx" aria-label="ווײַטערדיקע זײַט"><svg width="14" height="22" viewBox="0 0 14 22" aria-hidden="true"><path d="M11 2L3 11l8 9" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
 <button id="rd" aria-pressed="false" hidden>הערן</button>
 </nav>
 
@@ -579,7 +582,7 @@ const NT=['Illustration','Characters','Setting & light','Details','Animation'];
 const notes=()=>'';
 const svg=(f,vb='0 0 800 600')=>`<svg viewBox="${vb}" preserveAspectRatio="xMidYMid slice" role="img">${f()}</svg>`;
 let sn=0;const html=P.map((p,i)=>{
-if(p.k==='cover')return `<section class="pg cover" data-l="הילע" data-a="cover"><div class="spread"><figure>${svg(p.svg)}<div class="ctitle"><h1>${HL.stacked('hlc')}</h1><div class="sub">אַ חנוכּה־מעשׂה אין גראַמען</div><div class="by">פֿון ראָבערט סײַמאָן</div></div></figure></div></section>`;
+if(p.k==='cover')return `<section class="pg cover" data-l="הילע" data-a="cover"><div class="spread"><figure>${svg(p.svg)}<div class="ctitle"><h1>${HL.stacked('hlc')}</h1><div class="sub">אַ חנוכּה־מעשׂה אין גראַמען</div><div class="by">פֿון ראָבערט סײַמאָן</div><div class="nv" dir="ltr" lang="en">Yiddish edition · no voiceover, read it aloud together</div></div></figure></div></section>`;
 if(p.k==='title')return `<section class="pg plain tp" data-l="שער־בלאַט" data-a="title"><div class="spread"><figure>${svg(p.svg,'0 0 800 450')}</figure><div class="txt"><h2>${HL.stacked('hlt')}</h2><div class="k">אַן אילוסטרירטע חנוכּה־מעשׂה אין גראַמען</div><div class="au"><small>געשריבן פֿון </small>ראָבערט סײַמאָן</div><p class="cr">© 2026 Robert Simon. אַלע רעכט רעזערווירט.</p>${notes(['Title vignette: two pairs of Zaidie’s gatkes and one tiny child’s pair on a washing line in the snow.','No characters; the gatkes are the characters.','Night sky, snowy yard, wooden posts.','The blue darned patch is visible on each big pair. The small pair at the centre hints at the ending.','The gatkes sway on the line (2.6–3.4 s, back and forth, out of step). Snow falls.'],'Title page notes')}</div></div></section>`;
 if(p.k==='ded')return `<section class="pg plain ded" data-l="דעדיקאַציע" data-a="dedication"><div class="spread"><div class="txt"><p>פֿאַר יעדן זיידע, וואָס האָט געהיט אַ ליכט, <br>און פֿאַר יעדן קינד, וואָס האָט אַמאָל געפֿרעגט: „נאָר פֿאַר וואָס?“</p><div class="folio">✦</div></div></div></section>`;
 if(p.k==='end')return `<section class="pg plain end" data-l="אַ חנוכּה־גרוס" data-a="end"><div class="spread"><figure>${svg(p.svg,'0 0 800 450')}</figure><div class="txt"><h2>די ליכט פֿון איין דור ווערט די ליכט פֿונעם קומענדיקן.</h2><p>„חנוכּה“ מיינט „אײַנווײַונג“: עפּעס ווידער מאַכן הייליק און נײַ. יעדעס יאָר צינדן מיר נאָך איין ליכט, אַכט נעכט נאָך אַנאַנד, צו געדענקען אַ קליין קריגעלע בוימל, וואָס האָט ניט געדאַרפֿט אויסהאַלטן — און האָט יאָ אויסגעהאַלטן.</p><p>מנהגים לעבן, ווײַל מיר טיילן זיי: אין דער קיך, בײַם פֿענצטער, אין די קשיות וואָס קינדער פֿרעגן און די מעשׂיות וואָס זיידעס און באָבעס דערציילן — און אַ מאָל אין אַ פּאָר זייער אַלטע, זייער קראַצעדיקע אונטערהויזן.</p><div class="big">${HL.line('לאַטקעס אין גאַטקעס!','hle')}</div><p style="margin-top:.6em"><em>אַ פֿריילעכן חנוכּה! חג־שׂמח.</em></p>${notes(['The fully lit menorah, large and centred, glowing on a dark brown ground.','None.','The brightest, warmest light in the book.','All eight candles plus the shamash.','Nine flames flicker out of step; the glow behind them breathes (2.4 s).'],'Closing page notes')}</div></div></section>`;
@@ -632,7 +635,7 @@ const go=i=>{i=Math.max(0,Math.min(pgs.length-1,i));pgs[i].scrollIntoView({behav
 const io=new IntersectionObserver(es=>{es.forEach(e=>{e.target.classList.toggle('on',e.isIntersecting);if(e.intersectionRatio>.55){const was=cur;cur=pgs.indexOf(e.target);if(was!==cur)onPage();lab.textContent=e.target.dataset.l;pv.disabled=cur===0;nx.disabled=cur===pgs.length-1}})},{root:tr,threshold:[0,.6]});
 pgs.forEach(p=>io.observe(p));
 pv.onclick=()=>go(cur-1);nx.onclick=()=>go(cur+1);
-document.addEventListener('keydown',e=>{if(e.key==='ArrowRight')go(cur+1);if(e.key==='ArrowLeft')go(cur-1)});
+document.addEventListener('keydown',e=>{if(e.key==='ArrowLeft')go(cur+1);if(e.key==='ArrowRight')go(cur-1)});
 /* Narration: plays recorded MP3s from audio/latkes-in-gatkes/<cover|title|dedication|p01..p16|end>.mp3.
    Hidden unless cover.mp3 exists. Sound is ON by default: browsers need one tap before sound can play, so the
    cover shows "Tap to begin the story" and the first tap anywhere starts it. "Sound off" is remembered on that device. */
