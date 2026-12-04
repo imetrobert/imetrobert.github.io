@@ -1,0 +1,27 @@
+name: Turn off book counter
+# Revert step: removes the GoatCounter snippet from the book pages (see docs/BOOKS.md "Visitor counter").
+# Type OFF to confirm. To turn the counter back on, revert the commit this makes.
+on:
+  workflow_dispatch:
+    inputs:
+      confirm:
+        description: 'Type OFF to remove the visitor counter from the book page'
+        required: true
+permissions:
+  contents: write
+jobs:
+  off:
+    runs-on: ubuntu-latest
+    if: ${{ github.event.inputs.confirm == 'OFF' }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 scripts/book_counter_revert.py
+      - name: Commit
+        run: |
+          set -e
+          if git diff --quiet; then echo "Nothing to remove."; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898299+github-actions[bot]@users.noreply.github.com"
+          git add books
+          git commit -q -m "Turn off book visitor counter"
+          for i in 1 2 3; do git pull -q --rebase origin main && git push -q origin HEAD:main && break; sleep 5; done

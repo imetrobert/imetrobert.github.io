@@ -1,0 +1,31 @@
+name: Book visitor counter (refresh stats page)
+# Reads Latkes in Gatkes visit counts from GoatCounter (secret GOATCOUNTER_KEY) and updates
+# stats/latkes-hanukkah.json for the private page stats/latkes-hanukkah.html. Hourly, and by hand.
+# Docs: docs/BOOKS.md "Visitor counter".
+on:
+  schedule:
+    - cron: '41 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: book-counter
+  cancel-in-progress: false
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch counts
+        env:
+          GOATCOUNTER_KEY: ${{ secrets.GOATCOUNTER_KEY }}
+        run: python3 scripts/book_counter_fetch.py
+      - name: Commit if counts changed
+        run: |
+          set -e
+          if git diff --quiet; then echo "Nothing to commit."; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898299+github-actions[bot]@users.noreply.github.com"
+          git add stats
+          git commit -q -m "Book visitor counts"
+          for i in 1 2 3; do git pull -q --rebase origin main && git push -q origin HEAD:main && break; sleep 5; done

@@ -4,6 +4,7 @@
 # engines — being quotable in AI answers is the point of the blog.
 # Everything under /blog/staging/ is private tooling and must never be indexed.
 # /games/ holds Robert's private games: never crawled or indexed (pages also carry noindex).
+# /stats/ holds private visitor-count pages (also noindex).
 # /books/ holds Robert's picture books: public and crawlable since 2026-12-04 (his choice), listed in sitemap.xml.
 #
 # NOTE: Disallow stops crawling, not indexing. A disallowed URL can still be
@@ -17,6 +18,7 @@ Allow: /
 Disallow: /blog/staging/
 Disallow: /docs/
 Disallow: /games/
+Disallow: /stats/
 
 # --- Answer engines / AI crawlers -------------------------------------------
 # Allowed on the public content so the blog can be cited, blocked on tooling.
@@ -26,66 +28,77 @@ Allow: /
 Disallow: /blog/staging/
 Disallow: /docs/
 Disallow: /games/
+Disallow: /stats/
 
 User-agent: OAI-SearchBot
 Allow: /
 Disallow: /blog/staging/
 Disallow: /docs/
 Disallow: /games/
+Disallow: /stats/
 
 User-agent: ChatGPT-User
 Allow: /
 Disallow: /blog/staging/
 Disallow: /docs/
 Disallow: /games/
+Disallow: /stats/
 
 User-agent: ClaudeBot
 Allow: /
 Disallow: /blog/staging/
 Disallow: /docs/
 Disallow: /games/
+Disallow: /stats/
 
 User-agent: Claude-Web
 Allow: /
 Disallow: /blog/staging/
 Disallow: /docs/
 Disallow: /games/
+Disallow: /stats/
 
 User-agent: anthropic-ai
 Allow: /
 Disallow: /blog/staging/
 Disallow: /docs/
 Disallow: /games/
+Disallow: /stats/
 
 User-agent: PerplexityBot
 Allow: /
 Disallow: /blog/staging/
 Disallow: /docs/
 Disallow: /games/
+Disallow: /stats/
 
 User-agent: Google-Extended
 Allow: /
 Disallow: /blog/staging/
 Disallow: /docs/
 Disallow: /games/
+Disallow: /stats/
 
 User-agent: Applebot-Extended
 Allow: /
 Disallow: /blog/staging/
 Disallow: /docs/
 Disallow: /games/
+Disallow: /stats/
 
 User-agent: Bingbot
 Allow: /
 Disallow: /blog/staging/
 Disallow: /docs/
 Disallow: /games/
+Disallow: /stats/
 
 User-agent: CCBot
 Allow: /
 Disallow: /blog/staging/
 Disallow: /docs/
 Disallow: /games/
+Disallow: /stats/
 
 # --- Link-preview bots (not search engines) ----------------------------------
 # So a shared link (books, blog) shows its picture and name in iMessage,
@@ -104,5 +117,6 @@ Allow: /
 Disallow: /blog/staging/
 Disallow: /docs/
 Disallow: /games/
+Disallow: /stats/
 
 Sitemap: https://www.imetrobert.com/sitemap.xml

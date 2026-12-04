@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Latkes in Gatkes visits</title>
+<!-- Private page: not linked anywhere, robots.txt disallows /stats/. Data: stats/latkes-hanukkah.json,
+     refreshed hourly by the "Book visitor counter" workflow. Docs: docs/BOOKS.md "Visitor counter". -->
+<style>
+body{margin:0;font:20px/1.45 -apple-system,system-ui,sans-serif;background:#f7f3ea;color:#1c2333}
+main{max-width:640px;margin:0 auto;padding:22px 16px 48px}
+h1{font-size:26px;margin:0 0 4px}
+.sub{color:#5a6070;font-size:16px;margin:0 0 20px}
+.big{background:#11304c;color:#fff;border-radius:16px;padding:18px 20px;margin:0 0 22px}
+.big b{display:block;font-size:56px;line-height:1.1}
+.row{display:flex;gap:12px;margin:0 0 22px}
+.row div{flex:1;background:#fff;border-radius:14px;padding:12px 14px;font-size:16px}
+.row b{display:block;font-size:30px}
+h2{font-size:21px;margin:26px 0 8px}
+table{width:100%;border-collapse:collapse;background:#fff;border-radius:14px;overflow:hidden}
+td,th{padding:12px 14px;text-align:left;border-bottom:1px solid #eee5d3}
+th{font-size:15px;color:#5a6070;font-weight:600}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;font-weight:700}
+.note{font-size:15px;color:#5a6070;margin-top:22px}
+.warn{background:#fff3cd;border-radius:12px;padding:12px 14px;font-size:17px}
+</style>
+</head>
+<body>
+<main>
+<h1>Latkes in Gatkes: visits</h1>
+<p class="sub">Links tagged <b>utm_campaign=latkes-hanukkah</b></p>
+<div id="out">Loading…</div>
+<p class="note">Counts come from GoatCounter (no cookies, nothing personal). The numbers refresh every hour.
+A visit is one opening of the book page; someone who opens it twice may count twice.</p>
+</main>
+<script>
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fmtDay=d=>{try{return new Date(d+'T12:00:00').toLocaleDateString('en-CA',{weekday:'short',month:'short',day:'numeric'})}catch(e){return d}};
+fetch('latkes-hanukkah.json?t='+Date.now()).then(r=>r.json()).then(d=>{
+  const o=document.getElementById('out');
+  if(d.status!=='ok'){o.innerHTML=`<p class="warn">Not counting yet: ${esc(d.status||'no data')}.<br><small>Checked ${esc(d.updated||'')}</small></p>`;return}
+  const rows=(d.sources||[]).map(([s,n])=>`<tr><td>${esc(s)}</td><td class="n">${n}</td></tr>`).join('')||'<tr><td colspan="2">No tagged visits yet</td></tr>';
+  const days=(d.days||[]).map(([s,n])=>`<tr><td>${esc(fmtDay(s))}</td><td class="n">${n}</td></tr>`).join('')||'<tr><td colspan="2">No visits yet</td></tr>';
+  o.innerHTML=`<div class="big">Total visits from your tagged links<b>${d.total||0}</b></div>
+  <div class="row"><div>Started the story<b>${d.story_start||0}</b></div><div>Reached the end<b>${d.story_finished||0}</b></div></div>
+  <h2>Visits by source</h2><table><tr><th>Source</th><th class="n">Visits</th></tr>${rows}</table>
+  <h2>Visits per day</h2><table><tr><th>Day</th><th class="n">Visits</th></tr>${days}</table>
+  <p class="note">Plus <b>${d.untagged||0}</b> visits from the plain link (no tag), not counted above. Started/end counts include everyone.<br>Numbers last changed ${esc(d.updated||'')}.</p>`;
+}).catch(()=>{document.getElementById('out').innerHTML='<p class="warn">Could not load the numbers. Try again in a minute.</p>'});
+</script>
+</body>
+</html>

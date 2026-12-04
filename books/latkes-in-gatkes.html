@@ -6,9 +6,10 @@
 <link rel="icon" type="image/png" sizes="32x32" href="/books/favicon-32.png">
 <link rel="apple-touch-icon" href="/books/apple-touch-icon.png">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<!-- Google tag (gtag.js): visits, where they came from (utm_source), and how far readers get -->
-<script async src="https://www.googletagmanager.com/gtag/js?id=G-Y0FZTVVLBS"></script>
-<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','G-Y0FZTVVLBS');</script>
+<!-- book-counter:start (GoatCounter: no cookies, no personal data; remove this whole block to turn it off, see docs/BOOKS.md "Visitor counter") -->
+<script>(function(){try{var q=new URLSearchParams(location.search),c=(q.get('utm_campaign')||'').toLowerCase(),s=(q.get('utm_source')||q.get('ref')||'').toLowerCase().replace(/[^a-z0-9-]/g,'').slice(0,40);window.__bookSrc=c==='latkes-hanukkah'?'latkes-src-'+(s||'unknown'):'latkes-src-untagged'}catch(e){}})();</script>
+<script data-goatcounter="https://imetrobert.goatcounter.com/count" async src="https://gc.zgo.at/count.js" onload="try{if(window.__bookSrc)goatcounter.count({path:window.__bookSrc,title:'Latkes in Gatkes visit by source',event:true})}catch(e){}"></script>
+<!-- book-counter:end -->
 <link rel="canonical" href="https://www.imetrobert.com/books/latkes-in-gatkes.html">
 <title>Latkes in Gatkes</title>
 <meta name="description" content="An illustrated Hanukkah picture book in rhyme by Robert Simon.">
@@ -627,8 +628,8 @@ function play(){const k=pgs[cur].dataset.a,id=++run;au.pause();if(!k){return}
  au.onended=()=>{if(id!==run)return;const n=pgs[cur+1];if(n&&n.dataset.a)setTimeout(()=>{if(id===run&&reading)go(cur+1)},1200)};
  au.onerror=()=>{};au.src=DIR+k+'.mp3';au.play().catch(()=>{if(id===run){started=false;setBtn()}})}
 function begin(){if(!has||!reading||started)return;started=true;track('story_start');setBtn();play()}
-const seen={};function track(n,o){try{if(window.gtag)gtag('event',n,Object.assign({book:'latkes-in-gatkes'},o||{}))}catch(e){}}
-function onPage(){const l=pgs[cur]&&pgs[cur].dataset.l;if(l&&!seen[l]){seen[l]=1;track('book_page',{page:l});if(l==='Page 16 of 16')track('story_finished')}if(reading&&started)setTimeout(()=>{if(reading&&started)play()},450)}
+const seen={};function track(n){try{if((n==='story_start'||n==='story_finished')&&window.goatcounter&&goatcounter.count)goatcounter.count({path:'latkes-'+n.replace('_','-'),title:'Latkes in Gatkes '+n.replace('_',' '),event:true})}catch(e){}}
+function onPage(){const l=pgs[cur]&&pgs[cur].dataset.l;if(l&&!seen[l]){seen[l]=1;if(l==='Page 16 of 16')track('story_finished')}if(reading&&started)setTimeout(()=>{if(reading&&started)play()},450)}
 rd.onclick=e=>{e.stopPropagation();if(reading){reading=false;started=false;store('off');stopAudio()}else{reading=true;store('on');started=true;play()}setBtn()};
 fetch(DIR+'cover.mp3',{method:'HEAD'}).then(r=>{if(!r.ok)return;has=true;reading=store()!=='off';rd.hidden=false;
  const fig=document.querySelector('.cover figure');if(fig){startBtn=document.createElement('button');startBtn.className='start';startBtn.type='button';startBtn.textContent='Tap to begin the story';fig.appendChild(startBtn)}
