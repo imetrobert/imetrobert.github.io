@@ -157,36 +157,38 @@ const XP={happy:['arc','smile'],laugh:['arc','laugh'],oy:['oy','oy'],soft:['soft
 const eyes=(t,x,y,r)=>t==='oy'?EY.oy(-x,y,1)+EY.oy(x,y,-1):EY[t](-x,y,r)+EY[t](x,y,r);
 
 const ZA={down:[[-72,-165],[72,-165]],wide:[[-132,-262],[132,-262]],up:[[-92,-345],[92,-345]],hold:[[-26,-205],[34,-208]],point:[[-72,-165],[124,-250]],shadow:[[-40,-330],[48,-340]],shoulder:[[-72,-165],[100,-140]],hug:[[-24,-108],[26,-104]],cheeks:[[-34,-280],[34,-280]],belly:[[-40,-170],[42,-175]]};
-function zArms(a,vest){const[L,Rr]=ZA[a];return arm(-58,-255,L[0],L[1],C.cream,22)+arm(58,-255,Rr[0],Rr[1],C.cream,22)}
-function zaidie(o={}){const{x=0,y=0,s=1,f=1,e='happy',a='down',peek=1,cls='',vest=C.burg,scarf=0,kip='#2a2838',held='',noArms=0,extra=''}=o;const[et,mt]=XP[e];
+function zArms(a,c='#2e2a2c'){const[L,Rr]=ZA[a];return arm(-58,-255,L[0],L[1],c,22)+arm(58,-255,Rr[0],Rr[1],c,22)}
+function zaidie(o={}){const{x=0,y=0,s=1,f=1,e='happy',a='down',peek=1,cls='',vest='#2e2a2c',scarf=0,kip='#1c1a1d',held='',noArms=0,extra='',hat=0}=o;const[et,mt]=XP[e];
 const mouth={smile:'<path d="M-11 -277Q0 -268 11 -277" stroke="#6b2a2a" stroke-width="3" fill="none" stroke-linecap="round"/>',laugh:'<path d="M-13 -279Q0 -256 13 -279Z" fill="#7a2b2b"/>',oy:'<ellipse cx="0" cy="-272" rx="8" ry="10" fill="#7a2b2b"/>',o:'<ellipse cx="0" cy="-274" rx="5.5" ry="7" fill="#7a2b2b"/>',talk:'<ellipse cx="0" cy="-275" rx="8" ry="4.5" fill="#7a2b2b"/>',grin:'<path d="M-13 -279Q0 -262 13 -279Z" fill="#7a2b2b"/>',hmm:'<path d="M-9 -275L9 -278" stroke="#6b2a2a" stroke-width="3"/>'}[mt];
 return `<g transform="translate(${x} ${y}) scale(${s*f} ${s})"><g class="${cls}">
 <ellipse cx="0" cy="2" rx="80" ry="11" fill="#1a0f08" opacity=".22"/>
 <rect x="-46" y="-112" width="34" height="110" rx="10" fill="url(#gk)"/><rect x="12" y="-112" width="34" height="110" rx="10" fill="url(#gk)"/>
 <rect x="17" y="-62" width="16" height="14" rx="3" fill="${C.blue}" stroke="#2f4466" stroke-width="1.5" stroke-dasharray="3 2" transform="rotate(-8 25 -55)"/>
-<g class="${peek===2?'lift':peek?'trs':''}"><path d="M-55 -178L-50 -44Q-29 -38 -8 -44L0 -128L8 -44Q29 -38 50 -44L55 -178Z" fill="${C.brown}"/><path d="M-50 -48Q-29 -42 -8 -48M8 -48Q29 -42 50 -48" stroke="${C.dbrown}" stroke-width="5" fill="none"/></g>
+<g class="${peek===2?'lift':peek?'trs':''}"><path d="M-55 -178L-50 -44Q-29 -38 -8 -44L0 -128L8 -44Q29 -38 50 -44L55 -178Z" fill="#3b3430"/><path d="M-50 -48Q-29 -42 -8 -48M8 -48Q29 -42 50 -48" stroke="#241f1c" stroke-width="5" fill="none"/></g>
 ${extra}
 <ellipse cx="-30" cy="-5" rx="27" ry="11" fill="#24160d"/><ellipse cx="30" cy="-5" rx="27" ry="11" fill="#24160d"/>
-<path d="M-64 -152C-82 -205 -68 -262 -34 -275L34 -275C68 -262 82 -205 64 -152Q0 -136 -64 -152Z" fill="${vest}"/>
-<path d="M-20 -275L0 -236L20 -275Z" fill="${C.cream}"/>
-${[-238,-214,-190,-166].map(b=>`<circle cx="0" cy="${b}" r="4" fill="${C.honey}"/>`).join('')}
-<path d="M3 -205Q26 -193 46 -212" stroke="${C.honey}" stroke-width="2" fill="none"/>
+<path d="M-62 -104C-72 -200 -64 -262 -34 -275L34 -275C64 -262 72 -200 62 -104Q0 -94 -62 -104Z" fill="${vest}"/>
+<path d="M-20 -275L0 -232L20 -275Z" fill="#f4f1ea"/><path d="M0 -232V-100" stroke="#00000055" stroke-width="3"/>
+<path d="M-20 -275L-4 -228L-10 -205M20 -275L4 -228L10 -205" stroke="#ffffff22" stroke-width="3" fill="none"/>
+${[-218,-190,-162].map(b=>`<circle cx="-6" cy="${b}" r="3" fill="#121012"/>`).join('')}
+<g stroke="#f4f1ea" stroke-width="2.2" stroke-linecap="round" fill="none"><path d="M-50 -108l-3 40M-46 -107l-1 44M-42 -106l1 38M50 -108l3 40M46 -107l1 44M42 -106l-1 38"/></g>
 ${noArms?'':zArms(a,vest)}
 <rect x="-14" y="-292" width="28" height="22" fill="${C.skinS}"/>
 ${scarf?`<path d="M-38 -284Q0 -262 38 -284L38 -268Q0 -246 -38 -268Z" fill="${C.honey}"/><path d="M16 -268l16 54l-20 2Z" fill="#c8912f"/>`:''}
 <circle cx="-44" cy="-306" r="10" fill="${C.skin}"/><circle cx="44" cy="-306" r="10" fill="${C.skin}"/>
 <circle cx="0" cy="-308" r="44" fill="${C.skin}"/>
-<path d="M-46 -324q-12 10 -3 28M46 -324q12 10 3 28" stroke="#ece7dc" stroke-width="11" stroke-linecap="round" fill="none"/>
-<path d="M-31 -343Q0 -367 31 -343Q0 -351 -31 -343Z" fill="${kip}"/>
-<path d="M-43 -304C-62 -268 -50 -228 -22 -217C-8 -205 8 -205 22 -217C50 -228 62 -268 43 -304C30 -284 -30 -284 -43 -304Z" fill="${C.beard}" stroke="#dcd5c6" stroke-width="2"/>
-${[[-30,-232,14],[0,-221,16],[30,-232,14],[-44,-262,12],[44,-262,12]].map(c=>`<circle cx="${c[0]}" cy="${c[1]}" r="${c[2]}" fill="${C.beard}"/>`).join('')}
+<path d="M-46 -326q-10 8 -4 22M46 -326q10 8 4 22" stroke="#cfcac1" stroke-width="9" stroke-linecap="round" fill="none"/>
+${hat?`<ellipse cx="0" cy="-340" rx="66" ry="11" fill="#141214"/><path d="M-38 -342C-40 -380 -30 -394 0 -394C30 -394 40 -380 38 -342Z" fill="#1c1a1d"/><rect x="-38" y="-356" width="76" height="9" fill="#2c2a2e"/>`:`<path d="M-37 -340Q0 -374 37 -340Q0 -349 -37 -340Z" fill="${kip}"/>`}
+<path d="M-43 -304C-58 -268 -52 -226 -36 -196C-24 -172 -10 -160 0 -154C10 -160 24 -172 36 -196C52 -226 58 -268 43 -304C30 -285 -30 -285 -43 -304Z" fill="#dcd8d0" stroke="#bdb7ad" stroke-width="2"/>
+<g stroke="#a9a399" stroke-width="2" fill="none" stroke-linecap="round" opacity=".8"><path d="M-28 -262q-6 22 2 44q4 14 -4 28M-12 -262q-4 30 4 56q3 14 -2 30M8 -262q6 28 -2 56q-3 16 4 30M26 -262q6 22 -2 44q-4 14 4 26"/></g>
+<path d="M-45 -318q-12 18 -2 30q10 12 -2 24q-9 9 0 16" stroke="#cfcac1" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M45 -318q12 18 2 30q-10 12 2 24q9 9 0 16" stroke="#cfcac1" stroke-width="6" fill="none" stroke-linecap="round"/>
 ${mouth}
-<path d="M-2 -289C-14 -298 -31 -294 -33 -282C-21 -285 -10 -283 -2 -285ZM2 -289C14 -298 31 -294 33 -282C21 -285 10 -283 2 -285Z" fill="#fbf9f3" stroke="#dcd5c6" stroke-width="1.5"/>
+<path d="M-2 -289C-14 -298 -31 -294 -33 -282C-21 -285 -10 -283 -2 -285ZM2 -289C14 -298 31 -294 33 -282C21 -285 10 -283 2 -285Z" fill="#e6e2da" stroke="#bdb7ad" stroke-width="1.5"/>
 <ellipse cx="0" cy="-298" rx="9" ry="8" fill="${C.skinS}"/>
-<circle cx="-27" cy="-296" r="8" fill="#d9706a" opacity=".3"/><circle cx="27" cy="-296" r="8" fill="#d9706a" opacity=".3"/>
+<circle cx="-27" cy="-298" r="7" fill="#d9706a" opacity=".14"/><circle cx="27" cy="-298" r="7" fill="#d9706a" opacity=".14"/>
 ${eyes(et,16,-314,3.6)}
 <circle cx="-16" cy="-314" r="13" fill="#fff" fill-opacity=".12" stroke="#9a7a46" stroke-width="2.2"/><circle cx="16" cy="-314" r="13" fill="#fff" fill-opacity=".12" stroke="#9a7a46" stroke-width="2.2"/><path d="M-3 -315Q0 -318 3 -315" stroke="#9a7a46" stroke-width="2.2" fill="none"/>
-<path d="M-31 -331Q-18 ${e==='wow'?-348:-342} -5 -333M31 -331Q18 ${e==='wow'?-348:-342} 5 -333" stroke="#f1ede4" stroke-width="7" stroke-linecap="round" fill="none"/>
+<path d="M-31 -331Q-18 ${e==='wow'?-348:-342} -5 -333M31 -331Q18 ${e==='wow'?-348:-342} 5 -333" stroke="#cdc8bf" stroke-width="7" stroke-linecap="round" fill="none"/>
 ${held}
 </g></g>`}
 
@@ -335,7 +337,7 @@ const feivel=(x,y)=>`<g class="peekin"><path d="M${x-30} ${y+60}Q${x} ${y+40} ${
 /* ---------- pages ---------- */
 const P=[];
 const story=(t,svg,nt)=>P.push({k:'story',t,svg,nt});
-P.push({k:'cover',svg:()=>village({door:1,seed:5})+zaidie({x:540,y:568,s:.98,e:'happy',a:'hold',held:plate(4,-214)})+kid({x:330,y:575,s:1.05,e:'wow',a:'up',cap:1,cls:'bob'})+snow(70)});
+P.push({k:'cover',svg:()=>village({door:1,seed:5})+zaidie({x:540,y:568,s:.98,e:'happy',a:'hold',hat:1,held:plate(4,-214)})+kid({x:330,y:575,s:1.05,e:'wow',a:'up',cap:1,cls:'bob'})+snow(70)});
 P.push({k:'title',svg:()=>{let s=`<rect width="800" height="450" fill="url(#sky)"/><path d="M0 330Q400 300 800 330V450H0Z" fill="#edf1f7"/><rect x="90" y="120" width="12" height="230" fill="#5a3a28"/><rect x="698" y="120" width="12" height="230" fill="#5a3a28"/><path d="M96 140Q400 200 704 140" stroke="#d9c39b" stroke-width="3" fill="none"/>`;
 const gk=(cx,cy,r)=>`<g transform="translate(${cx} ${cy}) rotate(${r})"><g class="sway" style="animation-duration:${(2.6+Math.abs(r)/4).toFixed(1)}s"><rect x="-6" y="-6" width="12" height="10" fill="#d9c39b"/><path d="M-34 0H34L32 40L26 150Q14 156 4 150L0 52L-4 150Q-14 156 -26 150L-32 40Z" fill="url(#gk)" stroke="#d9c39b" stroke-width="2"/><rect x="10" y="88" width="16" height="14" rx="3" fill="${C.blue}" stroke="#2f4466" stroke-dasharray="3 2"/></g></g>`;
 s+=gk(300,170,-3)+gk(500,170,3)+`<g transform="translate(400 188)"><path d="M-14 0h28l-4 46q-10 4 -20 0Z" fill="url(#gk)" stroke="#d9c39b" stroke-width="2"/></g>`+snow(40,0,800,460);return s}});
@@ -352,7 +354,7 @@ as he skidded through snow and flung Zaidie’s door wide.`,
 ['Wide establishing shot of the shtetl at dusk, first night of Hanukkah. Yossel dashes up the lane toward Zaidie’s cottage, the last house on the right, its door already glowing.','Yossel mid-run, arms flung wide, pompom bouncing, huge open grin. Small footprints trail behind him.','Deep winter-blue sky, a soft moon, snow-capped roofs, honey-gold light in every window, chimney smoke curling up.','Cobblestones peeking through snow down the middle of the lane. Zaidie’s door is the brightest point: it pulls the eye to where the story goes.','Snow falls all the time (each flake 7–16 s, looping). Windows glow brighter and dimmer (5 s, back and forth). Chimney smoke rises and fades (7 s loop). Yossel bobs as he runs (0.6 s, back and forth). Stars twinkle (4 s).']);
 
 story(`There stood Zaidie, his beard like a cloud dipped in flour,
-in his very best waistcoat — he’d brushed it an hour.
+in his very best coat — he had brushed it an hour.
 But under his trousers, from ankle to knee,
 was a woolly, striped something as odd as could be!
 
@@ -399,7 +401,7 @@ and the latke flew up… and it started to slip…`,
 ()=>kitchen({stove:1,win:[60,70,170,150]})+`<ellipse cx="690" cy="228" rx="52" ry="12" fill="#1a1412"/><rect x="738" y="222" width="50" height="8" rx="4" fill="#1a1412"/>${latke(675,222)}${latke(705,224)}${steam(690,214)}`+bubbie({x:130,y:566,s:.92,e:'wow',a:'cheeks'})+kid({x:300,y:572,s:1,e:'wow',a:'up'})+zaidie({x:520,y:566,s:.95,e:'happy',a:'up',held:`<path d="M92 -345L100 -410" stroke="#6b4428" stroke-width="6"/><rect x="88" y="-436" width="26" height="30" rx="4" fill="#8a8a8a" transform="rotate(8 100 -420)"/>`})+latke(690,215,'fly'),
 ['The big flip. Zaidie raises his spatula like a conductor; the latke sails up across the kitchen toward the ceiling.','Zaidie: triumphant, eyes crinkled, spatula high. Yossel: arms up, mouth open in wonder, eyes on the latke. Bubbie: hands pressed to her cheeks.','Pan sizzling on the stove at right, firelight from the stove door, steam curling up.','The latke is the star: golden, lacy edges. Its path should lead the eye from the pan, across the top of the picture, down toward Zaidie.','The latke flies up in an arc, spins, then drops toward Zaidie and vanishes (4.2 s loop): the page-turn cliffhanger. Steam rises from the pan (3.6 s, staggered). Stove glow pulses.']);
 
-story(`It slid down past his waistcoat! It slipped out of sight!
+story(`It slid down his long coat! It slipped out of sight!
 Down his trousers! “Oy! HOT!” Zaidie hopped left and right.
 He hopped round the table, he hopped round the chair,
 with a hot little latke stuck somewhere down there!
@@ -521,11 +523,11 @@ const BIBLE=`<section class="pg plain bible" data-l="Behind the book"><div class
 <p><b>Arc:</b> curiosity (pp. 1–4) → chaos and comedy (5–7) → wonder (8–10) → joy (11–12) → quiet memory (13–14) → inheritance (15) → the circle closes (16).</p>
 <h3 class="bh">Characters</h3>
 <p><b>Yossel</b>, about 7. Round face, apple-red cheeks, a few freckles, big brown eyes with a bright sparkle, dark brown curly hair. Outdoors: a winter-blue knitted cap with a honey-gold pompom. Always: a winter-blue sweater and a honey-gold scarf with one dangling, fringed end (his signature, he keeps it all his life), dark brown trousers, grey felt boots. Habits: asks “But why?”, points at whatever puzzles him, cheers with one fist up, sticks his tongue out when concentrating.</p>
-<p><b>Zaidie (Hershel)</b>, about 75. Round, sturdy, about 1.7 times Yossel’s height. A big white cloud of beard and moustache, bushy white eyebrows, tufts of white hair over his ears, round brass-rimmed spectacles, a black kippah, rosy cheeks. A burgundy waistcoat with four honey-gold buttons and a gold watch chain, a cream shirt with rolled sleeves, brown trousers, black shoes. <b>His gatkes:</b> cream wool long underwear with thin red pinstripes and a blue darned patch on the right shin, always peeking out between his trouser hem and his shoes. Habits: “Nu?”, throws his arms wide like he is on stage, laughs with his whole belly, gets quietly misty about the past, and is a bit stubborn about the right way to flip a latke.</p>
+<p><b>Zaidie (Hershel)</b>, about 75. Sturdy, about 1.7 times Yossel’s height. A long grey-white beard with darker grey strands, tapering to a point at his chest, curled grey side locks (peyos), grey eyebrows, round brass-rimmed spectacles, a black yarmulke indoors and a black brimmed hat outdoors. A dark charcoal long coat (kapote) over a white shirt, white tzitzit fringes hanging below the coat, dark trousers, black shoes. <b>His gatkes:</b> cream wool long underwear with thin red pinstripes and a blue darned patch on the right shin, always peeking out between his trouser hem and his shoes. Habits: “Nu?”, throws his arms wide like he is on stage, laughs with his whole belly, gets quietly misty about the past, and is a bit stubborn about the right way to flip a latke.</p>
 <p><b>Bubbie</b>. Burgundy headscarf, grey hair at the front, navy dress, a cream apron always dusted with flour. Says “Oy vey!” and “Meshuggeneh!” with love. <b>Reb Feivel</b>, a neighbour: fur cap, grey beard, kind laugh. <b>Cousins</b>: a red-haired boy in burgundy and a dark-haired girl with a braid in amber. <b>Old Yossel</b> (p. 16): Zaidie’s shape and beard, his own honey scarf, a navy waistcoat, the same striped gatkes. <b>His granddaughter</b>: red-brown braid, burgundy coat, Yossel’s blue cap.</p>
 <h3 class="bh">Palette</h3>
 <div class="sws">${sw.map(([n,c])=>`<div><i style="background:${c}"></i>${n}<small>${c}</small></div>`).join('')}</div>
-<p>Night scenes use winter blues; the inside of the house uses sand, honey and amber; burgundy is for the people we love (Zaidie’s waistcoat, Bubbie’s scarf). Candlelight is always the brightest thing on the page.</p>
+<p>Night scenes use winter blues; the inside of the house uses sand, honey and amber; burgundy is for the people we love (Bubbie’s scarf, the family’s warm touches), and Zaidie’s dark coat keeps him rooted in the old country. Candlelight is always the brightest thing on the page.</p>
 <h3 class="bh">Illustration style</h3>
 <p>Hand-painted picture book: gouache and soft watercolour, visible paper grain, softly rough edges, gentle expressive faces drawn with few lines. Warm light from inside against cold blue snow outside. Rich detail at the edges, calm space around the faces. No glossy 3D, no exaggerated noses or stereotypes, no generic “AI” faces. The shtetl is affectionate and specific (mezuzah on the doorpost, cobblestones, wood-burning stove, copper pots), never a caricature.</p>
 <h3 class="bh">Prompt for painted art</h3>
