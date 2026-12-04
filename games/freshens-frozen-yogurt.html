@@ -50,8 +50,9 @@ canvas{display:block;border-radius:8px;box-shadow:0 0 0 3px #ff5fa2,0 0 24px rgb
 'use strict';
 {
 /* ====================== constants ====================== */
-const W = 360, H = 310, HUD = 22;
-const LANES = [96, 158, 220, 282];           // y of each counter top
+const W = 360, H = 330, HUD = 22;
+const SPRITE = 1.5;                          // characters are drawn 1.5x bigger
+const LANES = [128, 214, 300];               // y of each counter top (3 counters)
 const COUNTER_L = 40, COUNTER_R = 300, TAP_X = 312, GRAB_X = 286, DOOR_EXIT = 20, MID_X = 170;
 const FONT = '"Press Start 2P", "Courier New", monospace';
 const STAGE_NAMES = ['SATURDAY RUSH', 'AFTER-SCHOOL CRUSH', 'FRIDAY NIGHT FEVER', 'BACK-TO-SCHOOL SALE', 'ARCADE TOURNEY', 'MIDNIGHT MADNESS', 'HOLIDAY STAMPEDE', 'SUMMER BLOWOUT'];
@@ -70,10 +71,10 @@ const KINDS = {
 const SKINS = ['#f5cba7', '#e0a982', '#c68642', '#8d5524', '#ffdbac'];
 // Difficulty: chosen on the start screen; changes speed, crowd size, cup speed, lives and points
 const DIFFS = [
-  { name: 'EASY',   color: '#7CFC00', speed: 0.7,  interval: 1.35, empty: 0.8, pause: 1.4,  count: 0.8,  lives: 5, pts: 1 },
-  { name: 'NORMAL', color: '#9ffff0', speed: 1,    interval: 1,    empty: 1,   pause: 1,    count: 1,    lives: 3, pts: 1 },
-  { name: 'HARD',   color: '#ffb347', speed: 1.25, interval: 0.8,  empty: 1.2, pause: 0.7,  count: 1.15, lives: 3, pts: 1.5 },
-  { name: 'INSANE', color: '#ff4f6d', speed: 1.55, interval: 0.6,  empty: 1.4, pause: 0.45, count: 1.3,  lives: 2, pts: 2 }
+  { name: 'NORMAL', label: 'NORMAL', tag: 'N', color: '#9ffff0', speed: 1,    interval: 1,    empty: 1,   pause: 1,    count: 1,    lives: 3, pts: 1 },
+  { name: 'HARD', label: 'HARD', tag: 'H', color: '#ffb347', speed: 1.25, interval: 0.8,  empty: 1.2, pause: 0.7,  count: 1.15, lives: 3, pts: 1.5 },
+  { name: 'INSANE', label: 'INSANE', tag: 'I', color: '#ff4f6d', speed: 1.55, interval: 0.6,  empty: 1.4, pause: 0.45, count: 1.3,  lives: 2, pts: 2 },
+  { name: 'NIGHTMARE', label: 'CONVINCE DAD TO BUY A SOFT DRINK AT DINNER', tag: 'D', color: '#c77dff', speed: 1.9,  interval: 0.45, empty: 1.65, pause: 0.25, count: 1.5, lives: 1, pts: 3 }
 ];
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const rand = (a, b) => a + Math.random() * (b - a);
@@ -107,12 +108,12 @@ class Sfx {
     g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.005); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
     o.connect(g).connect(this.master); o.start(t); o.stop(t + dur + 0.05);
   }
-  burst(dur, vol, type, freq, f2 = 0, when = 0) {
+  burst(dur, vol, type, freq, f2 = 0, when = 0, dest = null) {
     if (!this.ctx) return;
     const t = this.ctx.currentTime + when, s = this.ctx.createBufferSource(), fl = this.ctx.createBiquadFilter(), g = this.ctx.createGain();
     s.buffer = this.noise; fl.type = type; fl.frequency.setValueAtTime(freq, t); if (f2) fl.frequency.exponentialRampToValueAtTime(f2, t + dur);
     g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-    s.connect(fl).connect(g).connect(this.master); s.start(t, Math.random() * 0.5); s.stop(t + dur + 0.05);
+    s.connect(fl).connect(g).connect(dest || this.master); s.start(t, Math.random() * 0.5); s.stop(t + dur + 0.05);
   }
   hum() { this.tone(98, 0.3, 'sawtooth', 0.06, 0, 110); this.tone(196, 0.3, 'square', 0.02); this.burst(0.3, 0.06, 'lowpass', 500); }
   slide() { this.burst(0.35, 0.12, 'bandpass', 2600, 500); }
@@ -137,6 +138,46 @@ class Sfx {
   lose() { [440, 370, 311, 262].forEach((f, i) => this.tone(f, 0.22, 'triangle', 0.12, i * 0.18)); }
   start() { [392, 523, 659, 784].forEach((f, i) => this.tone(f, 0.1, 'square', 0.06, i * 0.07)); }
   tick() { this.tone(1200, 0.025, 'square', 0.03); }
+  /* Background music: original 80s synthwave loop (Am F C G), drum machine, arps, pads */
+  startMusic() {
+    if (!this.ctx || this.musicOn) return;
+    if (!this.mBus) { this.mBus = this.ctx.createGain(); this.mBus.gain.value = 0.55; this.mBus.connect(this.master); }
+    this.musicOn = true; this.mStep = 0; this.mNext = this.ctx.currentTime + 0.1; this.holdUntil = 0;
+    this.mTimer = setInterval(() => this.schedMusic(), 40);
+  }
+  stopMusic() { this.musicOn = false; clearInterval(this.mTimer); }
+  holdMusic(sec) { if (this.ctx) this.holdUntil = this.ctx.currentTime + sec; }
+  voice(f, t, dur, type, vol, cutoff, detune = 0) {
+    const c = this.ctx, o = c.createOscillator(), fl = c.createBiquadFilter(), g = c.createGain();
+    o.type = type; o.frequency.setValueAtTime(f, t); o.detune.value = detune;
+    fl.type = 'lowpass'; fl.frequency.setValueAtTime(cutoff, t); fl.Q.value = 4;
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(fl).connect(g).connect(this.mBus); o.start(t); o.stop(t + dur + 0.05);
+  }
+  schedMusic() {
+    if (!this.ctx || !this.musicOn) return;
+    const c = this.ctx;
+    if (c.currentTime < this.holdUntil) { this.mNext = Math.max(this.mNext, this.holdUntil); return; }
+    const s16 = 60 / (this.tempo || 116) / 4, mf = n => 440 * Math.pow(2, (n - 69) / 12);
+    const CH = [[57, 60, 64], [53, 57, 60], [48, 52, 55], [55, 59, 62]];   // Am F C G
+    const LEAD = [76, 0, 0, 74, 0, 72, 0, 0, 69, 0, 0, 0, 72, 0, 74, 0];
+    while (this.mNext < c.currentTime + 0.2) {
+      const t = this.mNext, st = this.mStep, bar = Math.floor(st / 16) % 4, s = st % 16, ch = CH[bar];
+      // pulsing octave bass (8ths)
+      if (s % 2 === 0) this.voice(mf(ch[0] - 24 + (s % 4 === 2 ? 12 : 0)), t, s16 * 1.8, 'sawtooth', 0.09, 600 + 400 * Math.sin(st / 10));
+      // sparkly 16th arpeggio
+      this.voice(mf(ch[s % 3] + 12 + (s % 6 > 2 ? 12 : 0)), t, s16 * 0.9, 'square', 0.018, 2600);
+      // warm detuned pad on each bar
+      if (s === 0) for (const n of ch) { this.voice(mf(n), t, s16 * 16, 'sawtooth', 0.014, 1100, -8); this.voice(mf(n), t, s16 * 16, 'sawtooth', 0.014, 1100, 8); }
+      // lead hook every other bar pair
+      if (Math.floor(st / 32) % 2 === 1 && LEAD[s]) this.voice(mf(LEAD[s] + (bar === 3 ? -2 : 0)), t, s16 * 2.5, 'square', 0.022, 3200);
+      // drum machine: kick, gated snare, hats
+      if (s === 0 || s === 8 || s === 10) { const o = c.createOscillator(), g = c.createGain(); o.frequency.setValueAtTime(150, t); o.frequency.exponentialRampToValueAtTime(45, t + 0.12); g.gain.setValueAtTime(0.35, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.18); o.connect(g).connect(this.mBus); o.start(t); o.stop(t + 0.2); }
+      if (s === 4 || s === 12) this.burst(0.16, 0.14, 'bandpass', 1800, 0, t - c.currentTime, this.mBus);
+      if (s % 2 === 1) this.burst(0.03, 0.05, 'highpass', 8000, 0, t - c.currentTime, this.mBus);
+      this.mNext += s16; this.mStep = (st + 1) % 128;
+    }
+  }
   sour() { this.tone(140, 0.7, 'sawtooth', 0.12); this.tone(147, 0.7, 'sawtooth', 0.12); this.tone(300, 0.4, 'square', 0.05, 0.1, 120); }
   win() { [784, 988, 1175, 1568, 1976, 2349].forEach((f, i) => this.tone(f, 0.12, 'triangle', 0.08, i * 0.07)); }
 }
@@ -194,14 +235,15 @@ function drawBg(g) {
   }
   // shiny tiled floor strips and mall doors per lane
   LANES.forEach((ly, i) => {
-    const fy = ly + 18, fh = (i < 3 ? LANES[i + 1] - 44 : H) - fy;
+    const fy = ly + 18, fh = (i < LANES.length - 1 ? LANES[i + 1] - 72 : H) - fy;
     for (let x = 0; x < W; x += 12) for (let y = fy; y < fy + fh; y += 6) { g.fillStyle = ((x / 12 + (y - fy) / 6) % 2) ? '#ffe3f1' : '#c7f6ef'; g.fillRect(x, y, 12, 6); }
     g.fillStyle = 'rgba(255,255,255,0.45)'; g.fillRect(0, fy, W, 1.5);
     // glass doors
-    g.fillStyle = '#b9c2cc'; g.fillRect(0, ly - 44, 26, 62);
-    g.fillStyle = '#7de3ff'; g.fillRect(3, ly - 41, 9, 44); g.fillRect(14, ly - 41, 9, 44);
-    g.fillStyle = 'rgba(255,255,255,0.6)'; g.fillRect(4, ly - 40, 2, 40); g.fillRect(15, ly - 40, 2, 40);
-    g.fillStyle = '#ff2d6f'; g.font = '5px ' + FONT; g.textAlign = 'center'; g.fillText('EXIT', 13, ly - 47);
+    g.fillStyle = '#b9c2cc'; g.fillRect(0, ly - 72, 28, 90);
+    g.fillStyle = '#7de3ff'; g.fillRect(3, ly - 69, 10, 72); g.fillRect(15, ly - 69, 10, 72);
+    g.fillStyle = 'rgba(255,255,255,0.6)'; g.fillRect(4, ly - 68, 2, 66); g.fillRect(16, ly - 68, 2, 66);
+    g.fillStyle = '#8a95a1'; g.fillRect(3, ly - 34, 22, 2);
+    g.fillStyle = '#ff2d6f'; g.font = '5px ' + FONT; g.textAlign = 'center'; g.fillText('EXIT', 14, ly - 75);
   });
 }
 function drawCrt(g) {
@@ -218,30 +260,30 @@ let teens = [], cups = [], empties = [], tips = [], parts = [], pops = [], bubbl
 let spawnLeft = 0, spawnT = 0, breakT = 0, shake = 0, oopsMsg = '', newHigh = false, startHi = 0;
 const karyn = { lane: 0, x: TAP_X, fillT: 0, run: 0 };
 const held = { left: false, right: false };
-let bonus = null, diff = 1;
-const his = [0, 0, 0, 0];
+let bonus = null, diff = 0;
+const his = DIFFS.map(() => 0);
 try {
-  for (let i = 0; i < 4; i++) his[i] = parseInt(localStorage.getItem('freshens_hi_' + DIFFS[i].name), 10) || 0;
-  his[1] = Math.max(his[1], parseInt(localStorage.getItem('freshens_hi'), 10) || 0);
-  const d = parseInt(localStorage.getItem('freshens_diff'), 10); if (d >= 0 && d < 4) diff = d;
+  DIFFS.forEach((d, i) => { his[i] = parseInt(localStorage.getItem('freshens_hi_' + d.name), 10) || 0; });
+  his[0] = Math.max(his[0], parseInt(localStorage.getItem('freshens_hi'), 10) || 0);
+  const d = DIFFS.findIndex(x => x.name === localStorage.getItem('freshens_diff_name')); if (d >= 0) diff = d;
 } catch (e) {}
 hi = his[diff];
-const saveHi = () => { his[diff] = hi; try { localStorage.setItem('freshens_hi_' + DIFFS[diff].name, String(hi)); localStorage.setItem('freshens_diff', String(diff)); } catch (e) {} };
-function setDiff(d) { diff = (d + 4) % 4; hi = his[diff]; sfx.tick(); try { localStorage.setItem('freshens_diff', String(diff)); } catch (e) {} }
+const saveHi = () => { his[diff] = hi; try { localStorage.setItem('freshens_hi_' + DIFFS[diff].name, String(hi)); localStorage.setItem('freshens_diff_name', DIFFS[diff].name); } catch (e) {} };
+function setDiff(d) { diff = (d + DIFFS.length) % DIFFS.length; hi = his[diff]; sfx.tick(); try { localStorage.setItem('freshens_diff_name', DIFFS[diff].name); } catch (e) {} }
 
 function stageCfg(n) {
   const d = DIFFS[diff];
-  return { total: Math.round((6 + n * 3) * d.count), interval: Math.max(0.55, (3.4 - n * 0.28) * d.interval), speed: (13 + n * 3.2) * d.speed, pause: Math.max(0.08, (0.65 - n * 0.06) * d.pause), empty: (60 + n * 6) * d.empty };
+  return { total: Math.round((5 + n * 3) * d.count), interval: Math.max(0.55, (3.4 - n * 0.28) * d.interval), speed: (13 + n * 3.2) * d.speed, pause: Math.max(0.08, (0.65 - n * 0.06) * d.pause), empty: (60 + n * 6) * d.empty };
 }
 const addPop = (x, y, text, color = '#fff') => pops.push({ x, y, text, color, life: 1 });
 function addScore(n, x, y) { n = Math.round(n * DIFFS[diff].pts); score += n; if (score > hi) hi = score; if (x !== undefined) addPop(x, y, '+' + n, n >= 500 ? '#ffe066' : '#ffffff'); }
 function burst(x, y, colors, n, sp = 120) { for (let i = 0; i < n; i++) parts.push({ x, y, vx: rand(-sp, sp), vy: rand(-sp * 1.5, -sp * 0.3), c: pick(colors), life: rand(0.4, 0.9), s: rand(1.5, 3) }); }
 
 function startGame() {
-  hi = his[diff]; score = 0; lives = DIFFS[diff].lives; stage = 1; startHi = hi; newHigh = false; sfx.start(); beginStage();
+  hi = his[diff]; score = 0; lives = DIFFS[diff].lives; stage = 1; startHi = hi; newHigh = false; sfx.start(); sfx.startMusic(); beginStage();
 }
 function beginStage() {
-  cfg = stageCfg(stage); spawnLeft = cfg.total; spawnT = 1.2;
+  cfg = stageCfg(stage); spawnLeft = cfg.total; spawnT = 1.2; sfx.tempo = Math.min(116 + (stage - 1) * 3, 140);
   teens = []; cups = []; empties = []; tips = []; bubbles = []; breakT = 0;
   karyn.lane = 0; karyn.x = TAP_X; karyn.fillT = 0;
   state = 'intro'; st = 0;
@@ -250,8 +292,8 @@ function spawnTeen() {
   const pool = ['bighair', 'acid', 'wind', 'walkman', 'skater'];
   if (stage >= 2) pool.push('valley', 'valley');
   if (stage >= 3) pool.push('jock', 'jock');
-  const counts = [0, 1, 2, 3].map(l => teens.filter(t => t.lane === l).length);
-  const open = [0, 1, 2, 3].filter(l => counts[l] < 4);
+  const counts = LANES.map((_, l) => teens.filter(t => t.lane === l).length);
+  const open = LANES.map((_, l) => l).filter(l => counts[l] < 4);
   if (!open.length) return false;
   const min = Math.min(...open.map(l => counts[l]));
   const lane = pick(open.filter(l => counts[l] <= min + 1));
@@ -310,7 +352,7 @@ function update(dt) {
 
   if (state === 'intro' && st > 2.2) { state = 'play'; st = 0; }
   if (state === 'ready' && st > 1.3) { state = 'play'; st = 0; }
-  if (state === 'oops' && st > 2.0) { if (lives <= 0) { state = 'over'; st = 0; newHigh = score > startHi; saveHi(); } else resetRound(); }
+  if (state === 'oops' && st > 2.0) { if (lives <= 0) { state = 'over'; st = 0; newHigh = score > startHi; saveHi(); sfx.stopMusic(); } else resetRound(); }
   if (state === 'clear' && st > 2.6) { stage++; if ((stage - 1) % 3 === 0) startBonus(); else beginStage(); }
   if (state === 'bonus') updateBonus(dt);
   if (state !== 'play') return;
@@ -364,7 +406,7 @@ function update(dt) {
   for (let i = cups.length - 1; i >= 0; i--) {
     const c = cups[i]; c.x -= 210 * dt;
     let best = null;
-    for (const t of teens) if (t.lane === c.lane && (t.state === 'walk' || t.state === 'complain') && c.x <= t.x + 10 && c.x >= t.x - 14 && (!best || t.x > best.x)) best = t;
+    for (const t of teens) if (t.lane === c.lane && (t.state === 'walk' || t.state === 'complain') && c.x <= t.x + 14 && c.x >= t.x - 18 && (!best || t.x > best.x)) best = t;
     if (best) {
       cups.splice(i, 1); best.state = 'pushed'; best.pushTo = best.x - (KINDS[best.kind].jock ? 55 : 115);
       addScore(50); sfx.serve(); continue;
@@ -374,15 +416,15 @@ function update(dt) {
   // empties sliding right
   for (let i = empties.length - 1; i >= 0; i--) {
     const e = empties[i]; e.x += cfg.empty * dt;
-    if (e.lane === karyn.lane && Math.abs(e.x - karyn.x) < 13) { empties.splice(i, 1); addScore(100, e.x, LANES[e.lane] - 20); sfx.catchCup(); continue; }
+    if (e.lane === karyn.lane && Math.abs(e.x - karyn.x) < 16) { empties.splice(i, 1); addScore(100, e.x, LANES[e.lane] - 20); sfx.catchCup(); continue; }
     if (e.x >= COUNTER_R + 4) { loseLife('shatter', e.lane, COUNTER_R + 4); return; }
   }
   // tips
   for (let i = tips.length - 1; i >= 0; i--) {
     const p = tips[i]; p.life -= dt;
-    if (p.lane === karyn.lane && Math.abs(p.x - karyn.x) < 14) {
+    if (p.lane === karyn.lane && Math.abs(p.x - karyn.x) < 17) {
       tips.splice(i, 1); const v = p.kind === 'token' ? 1500 : 500; addScore(v, p.x, LANES[p.lane] - 24);
-      sfx.coin(); setTimeout(() => sfx.boombox(), 250); breakT = 3.2; addPop(MID_X, 70, 'MALL BREAK!', '#2de1c2');
+      sfx.coin(); sfx.holdMusic(3.6); setTimeout(() => sfx.boombox(), 250); breakT = 3.2; addPop(MID_X, 70, 'MALL BREAK!', '#2de1c2');
       burst(p.x, LANES[p.lane] - 6, ['#ffe066', '#fff'], 14); continue;
     }
     if (p.life <= 0) tips.splice(i, 1);
@@ -443,6 +485,7 @@ function drawTip(p) {
 }
 function drawKaryn() {
   const x = Math.round(karyn.x), b = LANES[karyn.lane];
+  ctx.save(); ctx.translate(x, b); ctx.scale(SPRITE, SPRITE); ctx.translate(-x, -b);
   const bob = (held.left || held.right) && state === 'play' && !karyn.fillT ? (Math.floor(time * 10) % 2) : 0;
   const y = b - bob, scared = state === 'oops';
   R(x - 3, y - 44, 13, 44, '#5a3420');                 // long straight brunette hair down her back
@@ -463,10 +506,13 @@ function drawKaryn() {
   R(x - 5, y - 30, 2, 1, '#ff8fa3');
   R(x - 4, y - 28, scared ? 2 : 3, scared ? 2 : 1, '#b5485d');
   if (karyn.fillT > 0) { R(x + 6, y - 30, 3, 10, '#f5cba7'); }  // arm up on the lever
-  else R(x - 9, y - 18, 3, 9, '#f5cba7');
+  else { R(x - 9, y - 21, 3, 5, '#ff9ad5'); R(x - 9, y - 16, 3, 7, '#f5cba7'); }
+  R(x - 5.5, y - 34.5, 3, 0.6, '#2b1a10');            // lashes
+  ctx.restore();
 }
 function drawTeen(t) {
   const k = KINDS[t.kind], x = Math.round(t.x), b = LANES[t.lane];
+  ctx.save(); ctx.translate(x, b); ctx.scale(SPRITE, SPRITE); ctx.translate(-x, -b);
   const walking = t.state === 'walk' && breakT <= 0;
   const dance = breakT > 0 && (t.state === 'walk' || t.state === 'complain');
   const bob = walking ? Math.floor(time * 8) % 2 : dance ? Math.floor(time * 6) % 2 * 2 : 0;
@@ -495,9 +541,14 @@ function drawTeen(t) {
   else if (k.phones) { R(X - 7, y - 35, 14, 4, k.hair); R(X - 7, y - 37, 14, 2, '#ff8c1a'); R(X - 3, y - 31, 4, 5, '#ff8c1a'); }
   else if (k.cap) { R(X - 7, y - 36, 14, 5, '#e74c3c'); R(X - 11, y - 33, 5, 2, '#e74c3c'); }
   else if (k.jock) { R(X - 6, y - 34, 12, 2, k.hair); }
+  R(X - 4, y - 20, 8, 1.5, 'rgba(255,255,255,0.35)');    // collar
+  if (t.state === 'walk' || t.state === 'complain') { R(X - 3, y - 17, 3, 9, k.jacket); R(X - 3, y - 17, 3, 9, 'rgba(0,0,0,0.18)'); R(X - 3, y - 8, 3, 3, t.skin); }
+  if (k.pony) R(X + 1, y - 30.5, 3, 0.6, '#1a1a1a');     // lashes
+  ctx.restore();
 }
 function drawMachine(lane) {
   const y = LANES[lane], x = 320;
+  ctx.save(); ctx.translate(x, y + 18); ctx.scale(1.15, 1.45); ctx.translate(-x, -(y + 18));
   const g = ctx.createLinearGradient(x, 0, x + 34, 0); g.addColorStop(0, '#e9eef3'); g.addColorStop(0.5, '#ffffff'); g.addColorStop(1, '#9aa6b2');
   ctx.fillStyle = g; ctx.fillRect(x, y - 40, 34, 58);
   ctx.fillStyle = '#ff5fa2'; ctx.beginPath(); ctx.moveTo(x, y - 39); ctx.quadraticCurveTo(x + 17, y - 52, x + 34, y - 39); ctx.closePath(); ctx.fill();
@@ -513,6 +564,7 @@ function drawMachine(lane) {
   R(x + 6, pulling ? y - 24 : y - 32, 7, 3, '#ff2d6f');
   R(x + 26, y - 22, 4, 4, Math.floor(time * 3 + lane) % 2 ? '#7CFC00' : '#2e7d32');
   if (pulling) { R(x - 1, y - 14, 3, 10 * (1 - karyn.fillT / 0.26), '#ffc2e0'); }
+  ctx.restore();
 }
 function drawCounter(lane) {
   const y = LANES[lane];
@@ -539,7 +591,7 @@ function wrapText(s, size, maxW) {
 }
 function drawBubble(bb) {
   const t = bb.t, lines = wrapText(bb.text, 6, 120), w = Math.max(...lines.map(l => ctx.measureText(l).width)) + 10, h = lines.length * 9 + 6;
-  const ty = LANES[t.lane] - 44, bx = clamp(t.x - w / 2 + 6, 2, W - w - 2), by = ty - h - 4;
+  const ty = LANES[t.lane] - 72, bx = clamp(t.x - w / 2 + 6, 2, W - w - 2), by = ty - h - 4;
   ctx.globalAlpha = Math.min(1, bb.life * 4);
   ctx.fillStyle = '#ffffff'; ctx.strokeStyle = '#1b1030'; ctx.lineWidth = 1.5;
   rr(ctx, bx, by, w, h, 4); ctx.fill(); ctx.stroke();
@@ -560,7 +612,7 @@ function drawHUD() {
   R(0, 0, W, HUD, '#1b1030'); R(0, HUD - 2, W, 2, '#ff5fa2');
   txt('SCORE', 6, 7, 5, '#ff9ad5', 'left'); txt(String(score).padStart(6, '0'), 6, 16, 7, '#ffffff', 'left');
   txt('HI', 92, 7, 5, '#ff9ad5', 'left'); txt(String(hi).padStart(6, '0'), 92, 16, 7, '#ffe066', 'left');
-  txt('STAGE', 178, 7, 5, '#ff9ad5', 'left'); txt(String(stage), 178, 16, 7, '#9ffff0', 'left'); txt(DIFFS[diff].name[0], 196, 16, 7, DIFFS[diff].color, 'left');
+  txt('STAGE', 178, 7, 5, '#ff9ad5', 'left'); txt(String(stage), 178, 16, 7, '#9ffff0', 'left'); txt(DIFFS[diff].tag, 196, 16, 7, DIFFS[diff].color, 'left');
   for (let i = 0; i < Math.max(0, lives); i++) drawCup(226 + i * 11, 19, true, 0.7);
   // speaker icon (also a tap target)
   const mx = 340, my = 11, c = sfx.muted ? '#ff6b6b' : '#ffffff';
@@ -586,14 +638,14 @@ function drawScene() {
   ctx.drawImage(bg, 0, 0, W, H);
   drawSign();
   if (breakT > 0 && state === 'play') drawBoombox();
-  for (let lane = 0; lane < 4; lane++) {
+  for (let lane = 0; lane < LANES.length; lane++) {
     for (const t of teens) if (t.lane === lane) outlined(() => drawTeen(t));
     if (karyn.lane === lane && state !== 'title' && state !== 'bonus') outlined(drawKaryn);
     drawMachine(lane);
     drawCounter(lane);
     for (const p of tips) if (p.lane === lane) drawTip(p);
-    for (const c of cups) if (c.lane === lane) { ctx.fillStyle = 'rgba(120,0,70,0.25)'; ctx.beginPath(); ctx.ellipse(c.x + 2, LANES[lane], 7, 1.6, 0, 0, Math.PI * 2); ctx.fill(); drawCup(c.x, LANES[lane] - 1); }
-    for (const e of empties) if (e.lane === lane) { ctx.save(); ctx.translate(e.x, LANES[lane] - 3); ctx.rotate(1.2); drawCup(0, 4, false, 0.9); ctx.restore(); }
+    for (const c of cups) if (c.lane === lane) { ctx.fillStyle = 'rgba(120,0,70,0.25)'; ctx.beginPath(); ctx.ellipse(c.x + 2, LANES[lane], 9, 2, 0, 0, Math.PI * 2); ctx.fill(); drawCup(c.x, LANES[lane] - 1, true, 1.4); }
+    for (const e of empties) if (e.lane === lane) { ctx.save(); ctx.translate(e.x, LANES[lane] - 3); ctx.rotate(1.2); drawCup(0, 5, false, 1.25); ctx.restore(); }
   }
   for (const b of bubbles) drawBubble(b);
 }
@@ -607,7 +659,7 @@ function drawBonus() {
   ctx.fillStyle = 'rgba(27,16,48,0.88)'; ctx.fillRect(0, HUD, W, H - HUD);
   txt('BONUS ROUND', W / 2, 38, 10, '#ffe066');
   txt('MYSTERY FLAVOR SHELL GAME', W / 2, 52, 6, '#9ffff0');
-  drawBigTeen(W / 2 - 46, 150, 1.7, b.phase === 'shuffle');
+  drawBigTeen(W / 2 - 46, 150, 1.1, b.phase === 'shuffle');
   ctx.fillStyle = '#fff'; ctx.strokeStyle = '#1b1030'; rr(ctx, W / 2 - 4, 64, 150, 30, 6); ctx.fill(); ctx.stroke();
   ctx.font = '6px ' + FONT; ctx.textAlign = 'center'; ctx.fillStyle = '#c2185b';
   ctx.fillText('KARYN! One is SOUR', W / 2 + 71, 74); ctx.fillText('PICKLE. Find a good one!', W / 2 + 71, 85);
@@ -648,14 +700,17 @@ function drawOverlay() {
     const lines = ['Serve the rowdy mall teens!', 'UP/DOWN: change counter', 'LEFT/RIGHT: run for cups + tips', 'SERVE / SPACE: pour + slide', 'Catch every empty cup.', "Don't let teens reach Karyn!"];
     lines.forEach((l, i) => txt(l, W / 2, 126 + i * 14, 6, '#ffffff'));
     txt('DIFFICULTY', W / 2, 218, 6, '#c9b8ff');
-    txt('<  ' + DIFFS[diff].name + '  >', W / 2, 232, 10, DIFFS[diff].color);
-    txt('HIGH SCORE ' + String(hi).padStart(6, '0'), W / 2, 252, 6, '#ffe066');
-    if (blink()) txt('PRESS SERVE TO START', W / 2, 274, 8, '#ff9ad5');
+    const dl = wrapText(DIFFS[diff].label, DIFFS[diff].label.length > 12 ? 7 : 10, 250);
+    const dsz = DIFFS[diff].label.length > 12 ? 7 : 10;
+    dl.forEach((l, i) => txt(l, W / 2, 232 - (dl.length - 1) * 6 + i * 12, dsz, DIFFS[diff].color));
+    txt('<', 40, 232, 10, DIFFS[diff].color); txt('>', W - 40, 232, 10, DIFFS[diff].color);
+    txt('HIGH SCORE ' + String(hi).padStart(6, '0'), W / 2, 256, 6, '#ffe066');
+    if (blink()) txt('PRESS SERVE TO START', W / 2, 276, 8, '#ff9ad5');
   } else if (state === 'intro') {
     panel(118, 64);
     txt('STAGE ' + stage + ':', W / 2, 138, 9, '#9ffff0');
     txt(STAGE_NAMES[(stage - 1) % STAGE_NAMES.length], W / 2, 160, 10, '#ff9ad5');
-    txt(DIFFS[diff].name, W / 2, 175, 5, DIFFS[diff].color);
+    txt(DIFFS[diff].label, W / 2, 175, 5, DIFFS[diff].color);
   } else if (state === 'ready') {
     panel(130, 40); txt('READY!', W / 2, 150, 12, '#ffe066');
   } else if (state === 'oops') {
@@ -667,8 +722,9 @@ function drawOverlay() {
     panel(80, 160);
     txt('GAME OVER', W / 2, 108, 16, '#ff5fa2');
     txt('SCORE ' + String(score).padStart(6, '0'), W / 2, 140, 9, '#ffffff');
-    txt('REACHED STAGE ' + stage + ' ON ' + DIFFS[diff].name, W / 2, 160, 6, '#9ffff0');
-    if (newHigh && score > 0) txt('NEW HIGH SCORE!', W / 2, 180, 8, blink() ? '#ffe066' : '#ffffff');
+    txt('REACHED STAGE ' + stage, W / 2, 158, 6, '#9ffff0');
+    wrapText(DIFFS[diff].label, 5, 290).forEach((l, i) => txt(l, W / 2, 168 + i * 8, 5, DIFFS[diff].color));
+    if (newHigh && score > 0) txt('NEW HIGH SCORE!', W / 2, 188, 8, blink() ? '#ffe066' : '#ffffff');
     if (st > 1 && blink()) txt('PRESS SERVE TO PLAY AGAIN', W / 2, 214, 6, '#ff9ad5');
   } else if (state === 'paused') {
     panel(118, 64); txt('PAUSED', W / 2, 140, 12, '#ffffff'); txt('PRESS SERVE', W / 2, 162, 7, '#9ffff0');
@@ -702,7 +758,7 @@ function press(btn) {
   }
   if (state !== 'play') return;
   if (btn === 'up' || btn === 'down') {
-    karyn.lane = (karyn.lane + (btn === 'up' ? 3 : 1)) % 4; karyn.x = TAP_X; karyn.fillT = 0; sfx.tick();
+    karyn.lane = (karyn.lane + (btn === 'up' ? LANES.length - 1 : 1)) % LANES.length; karyn.x = TAP_X; karyn.fillT = 0; sfx.tick();
   } else if (btn === 'serve') serve();
 }
 function togglePause() {
@@ -739,7 +795,7 @@ cv.addEventListener('pointerdown', e => {
     for (let i = 0; i < 5; i++) if (Math.abs(x - slotX(i)) < 26 && y > 170 && y < 250) { bonus.sel = i; bonusPick(i); }
     return;
   }
-  if (state === 'title' && y > 222 && y < 242) { setDiff(diff + (x < W / 2 ? -1 : 1)); return; }
+  if (state === 'title' && y > 218 && y < 246) { setDiff(diff + (x < W / 2 ? -1 : 1)); return; }
   if (state === 'title' || state === 'over' || state === 'paused') press('serve');
 });
 document.addEventListener('visibilitychange', () => { if (document.hidden && state !== 'paused') togglePause(); });
