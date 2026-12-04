@@ -258,6 +258,7 @@ let state = 'title', prev = 'play', st = 0, time = 0;
 let score = 0, hi = 0, lives = 3, stage = 1, cfg = null;
 let teens = [], cups = [], empties = [], tips = [], parts = [], pops = [], bubbles = [];
 let spawnLeft = 0, spawnT = 0, breakT = 0, shake = 0, oopsMsg = '', newHigh = false, startHi = 0;
+let fallCup = null;   // a missed empty cup tumbling off the end of the counter
 const karyn = { lane: 0, x: TAP_X, fillT: 0, run: 0 };
 const held = { left: false, right: false };
 let bonus = null, diff = 0;
@@ -315,7 +316,12 @@ function loseLife(kind, lane, x) {
   const y = LANES[lane];
   if (kind === 'grab') { oopsMsg = 'A TEEN GRABBED KARYN!'; sfx.grab(); }
   else if (kind === 'crash') { oopsMsg = 'YOGURT FLEW OFF THE END!'; sfx.crash(); burst(x, y - 4, ['#ff9ad5', '#fff', '#ffd23f'], 24); }
-  else { oopsMsg = 'A CUP SHATTERED!'; sfx.shatter(); burst(x, y - 2, ['#ffffff', '#cfe8ff', '#ff9ad5'], 22, 150); }
+  else {
+    // the empty cup sails off the end of the counter, tumbles and smashes on the floor
+    oopsMsg = 'YOU MISSED THE EMPTY CUP!'; shake = 0;
+    fallCup = { lane, x, y: y - 4, vx: 26, vy: -70, rot: 1.2, vr: 9, floor: y + 36, broken: false };
+    sfx.slide();
+  }
   setTimeout(() => sfx.lose(), 450);
 }
 function resetRound() {
@@ -352,7 +358,17 @@ function update(dt) {
 
   if (state === 'intro' && st > 2.2) { state = 'play'; st = 0; }
   if (state === 'ready' && st > 1.3) { state = 'play'; st = 0; }
-  if (state === 'oops' && st > 2.0) { if (lives <= 0) { state = 'over'; st = 0; newHigh = score > startHi; saveHi(); sfx.stopMusic(); } else resetRound(); }
+  if (fallCup) {
+    if (!fallCup.broken) {
+      fallCup.vy += 520 * dt; fallCup.x += fallCup.vx * dt; fallCup.y += fallCup.vy * dt; fallCup.rot += fallCup.vr * dt;
+      if (fallCup.y >= fallCup.floor) {
+        fallCup.broken = true; fallCup.y = fallCup.floor; shake = 9; oopsMsg = 'CRASH! THE CUP BROKE!';
+        sfx.shatter(); burst(fallCup.x, fallCup.y, ['#ffffff', '#cfe8ff', '#ff9ad5', '#ffd1e8'], 30, 170);
+      }
+    }
+  }
+  if (state === 'oops' && st > (fallCup ? 2.6 : 2.0)) {
+    fallCup = null; if (lives <= 0) { state = 'over'; st = 0; newHigh = score > startHi; saveHi(); sfx.stopMusic(); } else resetRound(); }
   if (state === 'clear' && st > 2.6) { stage++; if ((stage - 1) % 3 === 0) startBonus(); else beginStage(); }
   if (state === 'bonus') updateBonus(dt);
   if (state !== 'play') return;
@@ -648,6 +664,14 @@ function drawScene() {
     for (const e of empties) if (e.lane === lane) { ctx.save(); ctx.translate(e.x, LANES[lane] - 3); ctx.rotate(1.2); drawCup(0, 5, false, 1.25); ctx.restore(); }
   }
   for (const b of bubbles) drawBubble(b);
+  if (fallCup) {
+    if (!fallCup.broken) { ctx.save(); ctx.translate(fallCup.x, fallCup.y); ctx.rotate(fallCup.rot); drawCup(0, 5, false, 1.4); ctx.restore(); }
+    else {
+      ctx.fillStyle = '#ffffff';
+      for (let i = 0; i < 6; i++) { const a = i * 1.1; ctx.save(); ctx.translate(fallCup.x + Math.cos(a) * (6 + i * 2), fallCup.y + 2); ctx.rotate(a); ctx.fillRect(-2.5, -1, 5, 2); ctx.restore(); }
+      ctx.fillStyle = '#ff5fa2'; ctx.fillRect(fallCup.x - 3, fallCup.y, 5, 1.5);
+    }
+  }
 }
 function drawBigTeen(x, y, s, shakeIt) {
   ctx.save(); ctx.translate(x + (shakeIt ? Math.sin(time * 40) * 2 : 0), y); ctx.scale(s, s);
@@ -714,8 +738,12 @@ function drawOverlay() {
   } else if (state === 'ready') {
     panel(130, 40); txt('READY!', W / 2, 150, 12, '#ffe066');
   } else if (state === 'oops') {
-    panel(118, 64); txt(oopsMsg, W / 2, 140, 7, '#ff6b6b');
-    txt(lives > 0 ? lives + (lives === 1 ? ' LIFE LEFT' : ' LIVES LEFT') : 'NO LIVES LEFT', W / 2, 162, 7, '#ffffff');
+    if (fallCup && (!fallCup.broken || st < 1.2)) { /* let the player watch the cup fall and smash first */ }
+    else {
+      const py = fallCup && fallCup.lane === 0 ? 236 : 118;
+      panel(py, 64); txt(oopsMsg, W / 2, py + 22, 7, '#ff6b6b');
+      txt(lives > 0 ? lives + (lives === 1 ? ' LIFE LEFT' : ' LIVES LEFT') : 'NO LIVES LEFT', W / 2, py + 44, 7, '#ffffff');
+    }
   } else if (state === 'clear') {
     panel(118, 64); txt('STAGE ' + stage + ' CLEAR!', W / 2, 138, 10, '#ffe066'); txt('BONUS +' + 1000 * stage, W / 2, 162, 7, '#ffffff');
   } else if (state === 'over') {
