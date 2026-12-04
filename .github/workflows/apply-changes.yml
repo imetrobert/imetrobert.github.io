@@ -16,6 +16,6 @@ jobs:
   apply:
     uses: imetrobert/aiwithrobert-root/.github/workflows/apply-changes-reusable.yml@main
     with:
-      setup: ""
-      check: "python3 -W ignore scripts/test_pipeline.py"
+      setup: "python3 -m pip install -q --user --break-system-packages -r scripts/requirements.txt beautifulsoup4 lxml"
+      check: "python3 -W ignore scripts/test_pipeline.py && python3 -W ignore scripts/test_model_scout.py && python3 -W ignore scripts/test_prompt_rules.py && python3 -W ignore scripts/test_quota_guard.py && python3 -W ignore scripts/test_headline_recovery.py && python3 -W ignore scripts/test_audit.py && python3 -W ignore scripts/test_replay.py && python3 -W ignore scripts/test_rollback.py && python3 -W ignore scripts/test_linkedin.py && python3 -W ignore scripts/test_promo.py && python3 -W ignore scripts/test_share_tags.py && python3 -W ignore scripts/test_ai_answer_check.py && python3 -W ignore scripts/test_content_gap_report.py"
       dispatch: "blog-tests.yml code-map.yml"
