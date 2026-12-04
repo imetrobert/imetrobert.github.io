@@ -9,7 +9,7 @@ Small browser games Robert asked for. Each is ONE self-contained file in `games/
 - `fruit-mania` | Fruit Mania | shoot waves of fruit, Atari Megamania style | https://www.imetrobert.com/games/fruit-mania.html
 - `cheesy-melon` | Cheesy Melon | catch watermelon slices in blue cheese dressing, Atari Kaboom! style, with music and prize scenes between waves | https://www.imetrobert.com/games/cheesy-melon.html
 - `freshens-frozen-yogurt` | Freshens Frozen Yogurt | serve rowdy 80s mall teens on 4 yogurt counters, with a shell-game bonus round and 4 difficulty levels | https://www.imetrobert.com/games/freshens-frozen-yogurt.html
-- `lauderdale-oaks-adventure` | Lauderdale Oaks Adventure | Atari Adventure-style hunt for 5 Hand Marks around a condo complex, starring Robbie | https://www.imetrobert.com/games/lauderdale-oaks-adventure.html
+- `lauderdale-oaks-adventure` | Lauderdale Oaks Adventure | Atari Adventure-style hunt for 5 Hand Marks around a condo complex, starring Robbie (a boy in glasses) | https://www.imetrobert.com/games/lauderdale-oaks-adventure.html
 
 ## Delete a game (no code, about 1 minute)
 1. In the GitHub app or github.com, open the repo `imetrobert/imetrobert.github.io`.

@@ -53,7 +53,7 @@ canvas{display:block;image-rendering:pixelated;image-rendering:crisp-edges;touch
 'use strict';
 /* =====================================================================
    LAUDERDALE OAKS ADVENTURE: The Hunt for the Hand Marks
-   Hero: Robbie, a hound in glasses.
+   Hero: Robbie, a boy in glasses.
    Code map (search for the banner lines):
    1 CONSTANTS + PALETTE      5 ENEMIES (AI)        9 SOUND + MUSIC
    2 SPRITES                  6 GAME STATE          10 INPUT
@@ -86,11 +86,11 @@ function sprite(name, rows, pal) {
   };
   SP[name] = { r: make(false), l: make(true) };
 }
-const HOUND_PAL = { b: '#c8873e', d: '#6b3a1a', k: '#000', w: '#fff', r: '#d82800', y: '#3c78d8', s: '#a86a2a', g: '#000', e: '#9ce8ff' };
-// Robbie: a hound in a blue shirt, always wearing his glasses
-const HB = ["...bbb..", ".ddbgggb", "dddgegeb", "dd.bbbbk", "d..bbww.", "....rr..", "...yyyy.", "..yyyyyy", "...yyyy."];
-sprite('hound0', HB.concat(["...b..b.", "..bb.bb."]), HOUND_PAL);
-sprite('hound1', HB.concat(["....bb..", "...b.bb."]), HOUND_PAL);
+const ROBBIE_PAL = { h: '#5a3418', s: C.skin, g: '#000', e: '#9ce8ff', m: '#b4483c', y: '#3c78d8', p: C.navy, k: '#000' };
+// Robbie: a boy with brown hair, glasses, blue shirt and navy shorts
+const RB = ["..hhhh..", ".hhhhhh.", ".hssssss", ".hgeggeg", "..ssssss", "..sssms.", "...ss...", "..yyyy..", ".yyyyyy.", ".syyyys.", "..pppp.."];
+sprite('robbie0', RB.concat(["..s..s..", "..k..k.."]), ROBBIE_PAL);
+sprite('robbie1', RB.concat(["...ss...", "..k.k..."]), ROBBIE_PAL);
 function person(name, head, body, pal) {
   sprite(name + '0', head.concat(body, ["..s..s..", ".ww..ww."]), pal);
   sprite(name + '1', head.concat(body, ["...s.s..", "..ww.ww."]), pal);
@@ -160,7 +160,7 @@ const ROOMS = {
   lotS: { name: 'SOUTH PARKING LOT', pos: [2, 2], bg: '#5c5c5c', wall: C.dgrey, exits: { w: '.', n: '.', e: 'K' },
     obs: [[2, 2, 2, 1, 'C'], [6, 2, 2, 1, 'C'], [12, 2, 2, 1, 'C'], [4, 5, 2, 1, 'C'], [9, 6, 2, 1, 'C'], [14, 5, 2, 1, 'C'],
           [2, 9, 2, 1, 'C'], [7, 9, 2, 1, 'C'], [11, 9, 2, 1, 'C'], [16, 9, 2, 1, 'C']],
-    quip: 'South Lot. "You can\'t park there!" (You are a dog.)' },
+    quip: 'South Lot. "You can\'t park there!" (You are on foot.)' },
   cart: { name: 'GOLF CART PATH', pos: [3, 2], bg: '#7cac4c', wall: C.palmD, exits: { w: 'K', s: 'S' },
     obs: [[1, 3, 15, 1, 'X'], [4, 8, 15, 1, 'X'], [17, 1, 1, 1, 'T'], [2, 10, 1, 1, 'T'], [17, 10, 1, 1, 'T']],
     quip: 'Restricted Walkway. Golf carts only. And committee members.' },
@@ -211,7 +211,7 @@ const ITEM_START = [
 
 /* ===================== 5 ENEMIES (AI) ===================== */
 const QUOTES = ['Excuse me! Where is your POOL TAG?', "You can't park there!", 'I know the president of the board!', "That's a restricted walkway!",
-  "Young man, I've lived here 27 years!", 'You need committee approval!', 'Is that dog registered with the board?', "I'm writing this down!",
+  "Young man, I've lived here 27 years!", 'You need committee approval!', 'Is that boy registered with the board?', "I'm writing this down!",
   'Rule 14-B, subsection C!', 'Quiet hours start at 7 PM!', 'Who let you in?', 'No running on the walkway!', 'We had a MEETING about you!'];
 const ENEMY_START = {
   court: [['goss', 230, 60], ['goss', 250, 72], ['goss', 270, 60]],
@@ -305,7 +305,7 @@ function update(dt) {
       room = nr; visited[nr] = true;
       if (d === 'w') hero.x = W - 2; if (d === 'e') hero.x = 2; if (d === 'n') hero.y = RH - 2; if (d === 's') hero.y = 2;
       clipLie = null; sfx.enter(); message(ROOMS[nr].name + ': ' + ROOMS[nr].quip, 3.5);
-      if (nr === 'pool') message('THE POOL. "Halt! Not one paw in my pool without proof of residence!"', 4);
+      if (nr === 'pool') message('THE POOL. "Halt! Not one toe in my pool without proof of residence!"', 4);
     } else { hero.x = clamp(hero.x, 6, W - 6); hero.y = clamp(hero.y, 7, RH - 7); }
   }
   // carried item follows the hero
@@ -539,7 +539,7 @@ function drawHero() {
   if (hero.inv > 0 && Math.floor(time * 10) % 2) return;
   const f = hero.moving && hero.frame ? 1 : 0;
   if (hero.carry === 'cart') { R(hero.x - 12, TOP + hero.y + 4, 24, 6, C.white); R(hero.x - 12, TOP + hero.y - 10, 2, 14, C.grey); R(hero.x + 10, TOP + hero.y - 10, 2, 14, C.grey); R(hero.x - 12, TOP + hero.y - 12, 24, 2, C.green); R(hero.x - 9, TOP + hero.y + 10, 4, 3, '#000'); R(hero.x + 5, TOP + hero.y + 10, 4, 3, '#000'); }
-  spr('hound' + f, hero.x, TOP + hero.y, hero.face);
+  spr('robbie' + f, hero.x, TOP + hero.y, hero.face);
 }
 function drawHUD() {
   R(0, 0, W, TOP, '#1a1a1a'); R(0, TOP - 2, W, 2, C.brick);
@@ -566,7 +566,7 @@ function drawTitle() {
   txt('LAUDERDALE OAKS', 160, 22, 12, C.yellow); txt('ADVENTURE', 160, 40, 10, C.white);
   txt('THE HUNT FOR THE HAND MARKS', 160, 56, 6, C.brickD);
   txt('STARRING ROBBIE', 160, 70, 5, C.white);
-  spr('hound' + (Math.floor(time * 4) % 2), 110 + ((time * 30) % 100), 184, 'r');
+  spr('robbie' + (Math.floor(time * 4) % 2), 110 + ((time * 30) % 100), 184, 'r');
   spr('man' + (Math.floor(time * 4) % 2), 70 + ((time * 30) % 100), 182, 'r');
   if (Math.floor(time * 4) % 4 === 0) bubble(70 + ((time * 30) % 100), 172, 'POOL TAG!');
   if (Math.floor(time * 2) % 2) txt(audioReady ? 'PRESS GRAB OR SPACE TO START' : 'TAP OR PRESS ANY KEY', 160, 222, 6, C.white);
@@ -597,14 +597,14 @@ function drawEnd() {
   R(0, 0, W, H, '#000');
   if (endPage < END_PAGES.length) {
     txt('MEANWHILE, AT THE POOL...', W / 2, 30, 6, C.grey);
-    spr('pres0', 120, 110, 'r'); spr('hound0', 200, 112, 'l'); spr('i_dir', 186, 112, 'r');
+    spr('pres0', 120, 110, 'r'); spr('robbie0', 200, 112, 'l'); spr('i_dir', 186, 112, 'r');
     wrap(END_PAGES[endPage], 6, 270).forEach((l, i) => txt(l, W / 2, 150 + i * 12, 6, C.white));
     txt('GRAB to continue', W / 2, 220, 5, C.dgrey);
   } else {
     R(0, 0, W, H, '#5c9cdc'); R(0, 120, W, 112, '#e0d0a8'); R(40, 140, 240, 70, C.pool);
     for (let i = 0; i < 8; i++) { const a = time * 2 + i; R(160 + Math.cos(a) * (40 + (time * 30 % 60)), 60 + Math.sin(a) * 30, 3, 3, pick([C.red, C.yellow, C.white, C.pink])); }
     const jump = ((time * 1.2) % 2) - 1, hy = 150 - 70 * (1 - jump * jump);
-    spr('hound' + (Math.floor(time * 6) % 2), 160, hy, 'r');
+    spr('robbie' + (Math.floor(time * 6) % 2), 160, hy, 'r');
     if (jump > 0.8) for (let i = 0; i < 10; i++) R(140 + i * 4, 140 - (i % 3) * 6, 3, 3, C.poolL);
     ['man', 'lady', 'goss', 'clip', 'pres'].forEach((p, i) => spr(p + (Math.floor(time * 4 + i) % 2), 30 + i * 64, 128, 'r'));
     txt('YOU WIN!', W / 2, 24, 14, C.yellow);
