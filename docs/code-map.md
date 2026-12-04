@@ -38,6 +38,13 @@ To change code, quote the exact old text from the snippet and the new text; Robe
 ## `scripts/blog_index.py` (37 KB) — Reads blog post metadata and writes the blog/index.html listing page.
 Functions and snippets: https://raw.githubusercontent.com/imetrobert/imetrobert.github.io/main/docs/code/blog_index/INDEX.md
 
+## `scripts/book_counter_fetch.py` (4 KB) — Fetch Latkes in Gatkes visit counts from GoatCounter and write stats/latkes-hanukkah.json
+- `write` 21-34
+- `parse` 36-61
+- `main` 63-92
+
+## `scripts/book_counter_revert.py` (0 KB) — Turn the book visitor counter off: removes the <!-- book-counter:start --> ... <!-- book-counter:end -->
+
 ## `scripts/code_map.py` (4 KB) — Write docs/code-map.md and docs/code/<script>/<function>.py: a token-cheap map of the blog code.
 - `first_line` 20-25
 - `main` 28-84
