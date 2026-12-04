@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#1b1030">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Freshens Frozen Yogurt</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+<style>
+/* VOICE: loud, neon, 1986 food court
+   IDEA: a mall arcade cabinet: screen on top, chunky buttons below
+   PICTURE: the game canvas with Memphis wall, 4 yogurt counters, Karyn and rowdy teens
+   COLOUR and TYPE: pastel pink, teal, lavender, neon on deep purple; Press Start 2P
+   LAYOUT: canvas centred, arcade D-pad + SERVE under it, sized to fit phones (iPhone and Android) */
+html,body{margin:0;height:100%;background:#1b1030;overflow:hidden;overscroll-behavior:none;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+body{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);box-sizing:border-box;font-family:"Press Start 2P","Courier New",monospace;background:radial-gradient(ellipse at top,#3a1d5c 0%,#1b1030 70%)}
+canvas{display:block;border-radius:8px;box-shadow:0 0 0 3px #ff5fa2,0 0 24px rgba(255,95,162,.5);touch-action:none;image-rendering:pixelated}
+#pad{display:flex;align-items:center;justify-content:space-between;gap:16px;touch-action:none}
+.dpad{display:grid;grid-template-columns:repeat(3,52px);grid-template-rows:repeat(3,44px);gap:4px}
+.btn{appearance:none;border:0;border-radius:10px;background:linear-gradient(#5be7d4,#1fa596);color:#13202a;font:inherit;font-size:12px;box-shadow:0 4px 0 #0d6b61;touch-action:none;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}
+.btn:active,.btn.on{transform:translateY(3px);box-shadow:0 1px 0 #0d6b61}
+.btn:focus-visible{outline:3px solid #ffe066;outline-offset:2px}
+#up{grid-column:2;grid-row:1}#left{grid-column:1;grid-row:2}#right{grid-column:3;grid-row:2}#down{grid-column:2;grid-row:3}
+.side{display:flex;flex-direction:column;align-items:center;gap:10px}
+#serve{width:96px;height:96px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ff9ccc,#ff3d8b 60%,#c2185b);color:#fff;font-size:11px;box-shadow:0 6px 0 #880e4f,0 0 18px rgba(255,61,139,.6);text-shadow:0 2px 0 #880e4f}
+#serve:active,#serve.on{transform:translateY(4px);box-shadow:0 2px 0 #880e4f}
+#mute{width:96px;height:30px;font-size:8px;background:linear-gradient(#e0d4ff,#a58bff);box-shadow:0 3px 0 #5b43b5}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="game" aria-label="Freshens Frozen Yogurt arcade game"></canvas>
+<div id="pad">
+  <div class="dpad">
+    <button class="btn" id="up" aria-label="Up">▲</button>
+    <button class="btn" id="left" aria-label="Left">◀</button>
+    <button class="btn" id="right" aria-label="Right">▶</button>
+    <button class="btn" id="down" aria-label="Down">▼</button>
+  </div>
+  <div class="side">
+    <button class="btn" id="serve" aria-label="Serve">SERVE</button>
+    <button class="btn" id="mute" aria-label="Mute">SOUND ON</button>
+  </div>
+</div>
+<script>
+'use strict';
+{
+/* ====================== constants ====================== */
+const W = 360, H = 310, HUD = 22;
+const LANES = [96, 158, 220, 282];           // y of each counter top
+const COUNTER_L = 40, COUNTER_R = 300, TAP_X = 312, GRAB_X = 286, DOOR_EXIT = 20, MID_X = 170;
+const FONT = '"Press Start 2P", "Courier New", monospace';
+const STAGE_NAMES = ['SATURDAY RUSH', 'AFTER-SCHOOL CRUSH', 'FRIDAY NIGHT FEVER', 'BACK-TO-SCHOOL SALE', 'ARCADE TOURNEY', 'MIDNIGHT MADNESS', 'HOLIDAY STAMPEDE', 'SUMMER BLOWOUT'];
+const SHOUTS = ['KARYN! Make it fast!', 'Hey Karyn, NO sprinkles!', 'Karyn! Is this fat-free?!', 'KARYN! Extra gummy bears!', 'Uggh, Karyn, hurry up!', 'Karyn! More swirl!'];
+const VALLEY = ['Like, ew! Karyn, the toppings?!', 'Gag me, Karyn! Where\'s the carob?!', 'Karyn, these sprinkles are SO grody!'];
+const JOCK = ['KARYN! Two cups, bro!', 'Karyn! I\'m bulking!'];
+const KINDS = {
+  bighair: { hair: '#f6d365', jacket: '#ff5fa2', spd: 1 },
+  acid:    { hair: '#3b2a1a', jacket: '#9ec9ff', acid: true, spd: 1 },
+  wind:    { hair: '#c0392b', jacket: '#2de1c2', stripe: '#ff4fd8', spd: 1 },
+  walkman: { hair: '#1a1a1a', jacket: '#ffd23f', phones: true, spd: 1 },
+  skater:  { hair: '#7b4a2a', jacket: '#8e44ad', cap: true, spd: 1.45 },
+  valley:  { hair: '#ffe08a', jacket: '#ff9ad5', pony: true, spd: 1, valley: true },
+  jock:    { hair: '#4a2c1a', jacket: '#c0392b', letter: true, spd: 0.9, jock: true }
+};
+const SKINS = ['#f5cba7', '#e0a982', '#c68642', '#8d5524', '#ffdbac'];
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const rand = (a, b) => a + Math.random() * (b - a);
+const pick = a => a[Math.floor(Math.random() * a.length)];
+function rng(seed) { return () => { seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+function rr(g, x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
+
+/* ====================== sound (Web Audio, works on iOS and Android after first tap) ====================== */
+class Sfx {
+  constructor() { this.ctx = null; this.muted = false; }
+  unlock() {
+    if (!this.ctx) {
+      const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+      try {
+        this.ctx = new AC(); this.master = this.ctx.createGain(); this.master.gain.value = this.muted ? 0 : 0.8; this.master.connect(this.ctx.destination);
+        this.noise = this.ctx.createBuffer(1, this.ctx.sampleRate, this.ctx.sampleRate);
+        const d = this.noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+        // a silent blip fully unlocks audio on older Android and iOS
+        const b = this.ctx.createBufferSource(); b.buffer = this.ctx.createBuffer(1, 1, 22050); b.connect(this.ctx.destination); b.start(0);
+      } catch (e) { this.ctx = null; return; }
+    }
+    if (this.ctx.state === 'suspended') this.ctx.resume();
+  }
+  setMuted(m) { this.muted = m; if (this.master) this.master.gain.setTargetAtTime(m ? 0 : 0.8, this.ctx.currentTime, 0.02); }
+  suspend() { if (this.ctx && this.ctx.state === 'running') this.ctx.suspend(); }
+  resume() { if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume(); }
+  tone(f, dur, type = 'square', vol = 0.08, when = 0, f2 = 0) {
+    if (!this.ctx) return;
+    const t = this.ctx.currentTime + when, o = this.ctx.createOscillator(), g = this.ctx.createGain();
+    o.type = type; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + dur);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.005); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g).connect(this.master); o.start(t); o.stop(t + dur + 0.05);
+  }
+  burst(dur, vol, type, freq, f2 = 0, when = 0) {
+    if (!this.ctx) return;
+    const t = this.ctx.currentTime + when, s = this.ctx.createBufferSource(), fl = this.ctx.createBiquadFilter(), g = this.ctx.createGain();
+    s.buffer = this.noise; fl.type = type; fl.frequency.setValueAtTime(freq, t); if (f2) fl.frequency.exponentialRampToValueAtTime(f2, t + dur);
+    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    s.connect(fl).connect(g).connect(this.master); s.start(t, Math.random() * 0.5); s.stop(t + dur + 0.05);
+  }
+  hum() { this.tone(98, 0.3, 'sawtooth', 0.06, 0, 110); this.tone(196, 0.3, 'square', 0.02); this.burst(0.3, 0.06, 'lowpass', 500); }
+  slide() { this.burst(0.35, 0.12, 'bandpass', 2600, 500); }
+  serve() { this.tone(520, 0.1, 'sine', 0.12, 0, 780); }
+  catchCup() { this.tone(880, 0.05, 'square', 0.05); this.tone(1320, 0.06, 'square', 0.05, 0.05); }
+  shatter() { this.burst(0.45, 0.35, 'highpass', 3000); this.burst(0.25, 0.3, 'bandpass', 1500); this.tone(1800, 0.25, 'square', 0.04, 0, 300); }
+  crash() { this.burst(0.5, 0.4, 'lowpass', 900, 100); this.tone(120, 0.5, 'triangle', 0.3, 0, 40); }
+  grab() { this.tone(320, 0.5, 'sawtooth', 0.15, 0, 80); this.burst(0.3, 0.2, 'bandpass', 900); }
+  shout() { this.tone(600, 0.04, 'square', 0.035); this.tone(760, 0.05, 'square', 0.035, 0.05); }
+  exit() { this.tone(1046, 0.1, 'triangle', 0.08); this.tone(1318, 0.14, 'triangle', 0.08, 0.08); }
+  coin() { [988, 1319, 1760, 2093].forEach((f, i) => this.tone(f, 0.08, 'square', 0.05, i * 0.06)); }
+  boombox() {
+    const mf = n => 440 * Math.pow(2, (n - 69) / 12), e = 0.2;
+    [57, 64, 69, 72, 69, 64, 60, 67, 57, 64, 69, 72, 74, 72, 69, 64].forEach((n, i) => {
+      this.tone(mf(n), e * 0.9, 'sawtooth', 0.05, i * e); this.tone(mf(n + 12), e * 0.5, 'square', 0.015, i * e);
+      if (i % 2 === 0) this.tone(mf(45), e, 'triangle', 0.15, i * e);
+      if (i % 4 === 2) this.burst(0.08, 0.15, 'highpass', 2000, 0, i * e);
+      if (i % 4 === 0) this.tone(150, 0.12, 'sine', 0.3, i * e, 50);
+    });
+  }
+  clear() { [523, 659, 784, 1047, 784, 1047, 1319].forEach((f, i) => { this.tone(f, 0.1, 'square', 0.07, i * 0.09); if (i % 2 === 0) this.tone(f / 2, 0.16, 'triangle', 0.08, i * 0.09); }); }
+  lose() { [440, 370, 311, 262].forEach((f, i) => this.tone(f, 0.22, 'triangle', 0.12, i * 0.18)); }
+  start() { [392, 523, 659, 784].forEach((f, i) => this.tone(f, 0.1, 'square', 0.06, i * 0.07)); }
+  tick() { this.tone(1200, 0.025, 'square', 0.03); }
+  sour() { this.tone(140, 0.7, 'sawtooth', 0.12); this.tone(147, 0.7, 'sawtooth', 0.12); this.tone(300, 0.4, 'square', 0.05, 0.1, 120); }
+  win() { [784, 988, 1175, 1568, 1976, 2349].forEach((f, i) => this.tone(f, 0.12, 'triangle', 0.08, i * 0.07)); }
+}
+const sfx = new Sfx();
+
+/* ====================== canvas + layout ====================== */
+const cv = document.getElementById('game'), ctx = cv.getContext('2d');
+const bg = document.createElement('canvas'), crt = document.createElement('canvas');
+let scale = 1;
+function resize() {
+  const pad = document.getElementById('pad');
+  const padH = pad.offsetHeight + 24;
+  const s = Math.min((window.innerWidth - 12) / W, (window.innerHeight - padH - 12) / H, 3);
+  const cw = Math.floor(W * s), ch = Math.floor(H * s), dpr = window.devicePixelRatio || 1;
+  cv.style.width = cw + 'px'; cv.style.height = ch + 'px';
+  cv.width = Math.round(cw * dpr); cv.height = Math.round(ch * dpr);
+  scale = cv.width / W;
+  for (const L of [bg, crt]) { L.width = cv.width; L.height = cv.height; }
+  drawBg(bg.getContext('2d')); drawCrt(crt.getContext('2d'));
+  ctx.imageSmoothingEnabled = false;
+}
+
+function drawBg(g) {
+  g.setTransform(scale, 0, 0, scale, 0, 0); g.clearRect(0, 0, W, H);
+  const r = rng(86);
+  // Memphis wall
+  g.fillStyle = '#f4e8ff'; g.fillRect(0, HUD, W, H - HUD);
+  for (let k = 0; k < 70; k++) {
+    const x = r() * W, y = HUD + 30 + r() * (H - HUD - 30), c = ['#ff8fc8', '#2de1c2', '#ffd23f', '#a58bff'][Math.floor(r() * 4)], t = r();
+    g.fillStyle = c; g.strokeStyle = c; g.lineWidth = 2;
+    if (t < 0.3) { g.beginPath(); g.moveTo(x, y); for (let i = 1; i < 5; i++) g.lineTo(x + i * 5, y + (i % 2 ? -4 : 0)); g.stroke(); }
+    else if (t < 0.55) { g.beginPath(); g.moveTo(x, y); g.lineTo(x + 7, y - 9); g.lineTo(x + 14, y); g.closePath(); g.fill(); }
+    else if (t < 0.8) { g.beginPath(); g.arc(x, y, 2, 0, Math.PI * 2); g.fill(); }
+    else { g.beginPath(); g.arc(x, y, 6, Math.PI, 0); g.stroke(); }
+  }
+  // neon sign band
+  g.fillStyle = '#1b1030'; g.fillRect(0, HUD, W, 30);
+  g.fillStyle = '#2a1848'; for (let x = 0; x < W; x += 12) g.fillRect(x, HUD + 27, 6, 3);
+  g.save(); g.shadowColor = '#ff4fd8'; g.shadowBlur = 8;
+  g.font = 'italic bold 19px "Brush Script MT", "Segoe Script", cursive'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.fillStyle = '#ff9ad5'; g.fillText('Freshens', 112, HUD + 15);
+  g.shadowColor = '#2de1c2'; g.font = '8px ' + FONT; g.fillStyle = '#9ffff0'; g.fillText('FROZEN YOGURT', 246, HUD + 15);
+  g.restore();
+  // potted mall ferns
+  for (const fx of [14, W - 14]) {
+    g.fillStyle = '#c0703a'; g.fillRect(fx - 6, HUD + 18, 12, 10);
+    g.strokeStyle = '#2e9d4a'; g.lineWidth = 2;
+    for (let i = -3; i <= 3; i++) { g.beginPath(); g.moveTo(fx, HUD + 18); g.quadraticCurveTo(fx + i * 4, HUD + 4, fx + i * 6, HUD + 10); g.stroke(); }
+  }
+  // shiny tiled floor strips and mall doors per lane
+  LANES.forEach((ly, i) => {
+    const fy = ly + 18, fh = (i < 3 ? LANES[i + 1] - 44 : H) - fy;
+    for (let x = 0; x < W; x += 12) for (let y = fy; y < fy + fh; y += 6) { g.fillStyle = ((x / 12 + (y - fy) / 6) % 2) ? '#ffe3f1' : '#c7f6ef'; g.fillRect(x, y, 12, 6); }
+    g.fillStyle = 'rgba(255,255,255,0.45)'; g.fillRect(0, fy, W, 1.5);
+    // glass doors
+    g.fillStyle = '#b9c2cc'; g.fillRect(0, ly - 44, 26, 62);
+    g.fillStyle = '#7de3ff'; g.fillRect(3, ly - 41, 9, 44); g.fillRect(14, ly - 41, 9, 44);
+    g.fillStyle = 'rgba(255,255,255,0.6)'; g.fillRect(4, ly - 40, 2, 40); g.fillRect(15, ly - 40, 2, 40);
+    g.fillStyle = '#ff2d6f'; g.font = '5px ' + FONT; g.textAlign = 'center'; g.fillText('EXIT', 13, ly - 47);
+  });
+}
+function drawCrt(g) {
+  g.setTransform(scale, 0, 0, scale, 0, 0); g.clearRect(0, 0, W, H);
+  g.fillStyle = 'rgba(0,0,0,0.12)'; for (let y = 0; y < H; y += 2) g.fillRect(0, y, W, 0.6);
+  const v = g.createRadialGradient(W / 2, H / 2, H * 0.4, W / 2, H / 2, H * 0.85);
+  v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(20,0,30,0.45)'); g.fillStyle = v; g.fillRect(0, 0, W, H);
+}
+
+/* ====================== state ====================== */
+let state = 'title', prev = 'play', st = 0, time = 0;
+let score = 0, hi = 0, lives = 3, stage = 1, cfg = null;
+let teens = [], cups = [], empties = [], tips = [], parts = [], pops = [], bubbles = [];
+let spawnLeft = 0, spawnT = 0, breakT = 0, shake = 0, oopsMsg = '', newHigh = false, startHi = 0;
+const karyn = { lane: 0, x: TAP_X, fillT: 0, run: 0 };
+const held = { left: false, right: false };
+let bonus = null;
+try { hi = parseInt(localStorage.getItem('freshens_hi'), 10) || 0; } catch (e) {}
+const saveHi = () => { try { localStorage.setItem('freshens_hi', String(hi)); } catch (e) {} };
+
+function stageCfg(n) {
+  return { total: 6 + n * 3, interval: Math.max(1.0, 3.4 - n * 0.28), speed: 13 + n * 3.2, pause: Math.max(0.12, 0.65 - n * 0.06), empty: 60 + n * 6 };
+}
+const addPop = (x, y, text, color = '#fff') => pops.push({ x, y, text, color, life: 1 });
+function addScore(n, x, y) { score += n; if (score > hi) hi = score; if (x !== undefined) addPop(x, y, '+' + n, n >= 500 ? '#ffe066' : '#ffffff'); }
+function burst(x, y, colors, n, sp = 120) { for (let i = 0; i < n; i++) parts.push({ x, y, vx: rand(-sp, sp), vy: rand(-sp * 1.5, -sp * 0.3), c: pick(colors), life: rand(0.4, 0.9), s: rand(1.5, 3) }); }
+
+function startGame() {
+  score = 0; lives = 3; stage = 1; startHi = hi; newHigh = false; sfx.start(); beginStage();
+}
+function beginStage() {
+  cfg = stageCfg(stage); spawnLeft = cfg.total; spawnT = 1.2;
+  teens = []; cups = []; empties = []; tips = []; bubbles = []; breakT = 0;
+  karyn.lane = 0; karyn.x = TAP_X; karyn.fillT = 0;
+  state = 'intro'; st = 0;
+}
+function spawnTeen() {
+  const pool = ['bighair', 'acid', 'wind', 'walkman', 'skater'];
+  if (stage >= 2) pool.push('valley', 'valley');
+  if (stage >= 3) pool.push('jock', 'jock');
+  const counts = [0, 1, 2, 3].map(l => teens.filter(t => t.lane === l).length);
+  const open = [0, 1, 2, 3].filter(l => counts[l] < 4);
+  if (!open.length) return false;
+  const min = Math.min(...open.map(l => counts[l]));
+  const lane = pick(open.filter(l => counts[l] <= min + 1));
+  const kind = pick(pool);
+  const t = { lane, x: DOOR_EXIT + 4, kind, skin: pick(SKINS), state: 'walk', phase: rand(0, 1), timer: 0, shoutT: rand(0.3, 2.5), complained: false };
+  teens.push(t); spawnLeft--; return true;
+}
+function say(t, text, life = 1.8) {
+  bubbles = bubbles.filter(b => b.t !== t);
+  if (bubbles.length >= 3) bubbles.shift();
+  bubbles.push({ t, text, life, max: life }); sfx.shout();
+}
+function serve() {
+  if (karyn.fillT > 0) return;
+  karyn.x = TAP_X; karyn.fillT = 0.26; sfx.hum();
+}
+function loseLife(kind, lane, x) {
+  lives--; shake = 10; state = 'oops'; st = 0;
+  const y = LANES[lane];
+  if (kind === 'grab') { oopsMsg = 'A TEEN GRABBED KARYN!'; sfx.grab(); }
+  else if (kind === 'crash') { oopsMsg = 'YOGURT FLEW OFF THE END!'; sfx.crash(); burst(x, y - 4, ['#ff9ad5', '#fff', '#ffd23f'], 24); }
+  else { oopsMsg = 'A CUP SHATTERED!'; sfx.shatter(); burst(x, y - 2, ['#ffffff', '#cfe8ff', '#ff9ad5'], 22, 150); }
+  setTimeout(() => sfx.lose(), 450);
+}
+function resetRound() {
+  spawnLeft += teens.length; teens = []; cups = []; empties = []; tips = []; bubbles = []; breakT = 0;
+  karyn.x = TAP_X; karyn.fillT = 0; spawnT = 1.4; state = 'ready'; st = 0;
+}
+
+/* ---------- bonus round: mystery flavor shell game ---------- */
+const slotX = i => 60 + i * 60;
+function startBonus() {
+  const swaps = []; for (let k = 0; k < 14; k++) { const a = Math.floor(Math.random() * 5); let b = Math.floor(Math.random() * 4); if (b >= a) b++; swaps.push([a, b]); }
+  bonus = { phase: 'show', t: 0, pickle: Math.floor(Math.random() * 5), slot: [0, 1, 2, 3, 4], swaps, k: 0, sel: 2, chosen: -1, win: false };
+  state = 'bonus'; st = 0;
+}
+function bonusPick(i) {
+  if (!bonus || bonus.phase !== 'pick') return;
+  bonus.chosen = i; bonus.phase = 'reveal'; bonus.t = 0;
+  const cupAt = bonus.slot.indexOf(i);
+  bonus.win = cupAt !== bonus.pickle;
+  if (bonus.win) { addScore(3000, slotX(i), 190); sfx.win(); burst(slotX(i), 215, ['#ffe066', '#ff9ad5', '#2de1c2'], 30, 160); }
+  else sfx.sour();
+}
+
+/* ====================== update ====================== */
+function update(dt) {
+  time += dt;
+  if (state === 'paused') return;
+  st += dt;
+  for (const p of parts) { p.vy += 400 * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.life -= dt; }
+  parts = parts.filter(p => p.life > 0);
+  for (const p of pops) { p.y -= 26 * dt; p.life -= dt; }
+  pops = pops.filter(p => p.life > 0);
+  shake = Math.max(0, shake - dt * 25);
+
+  if (state === 'intro' && st > 2.2) { state = 'play'; st = 0; }
+  if (state === 'ready' && st > 1.3) { state = 'play'; st = 0; }
+  if (state === 'oops' && st > 2.0) { if (lives <= 0) { state = 'over'; st = 0; newHigh = score > startHi; saveHi(); } else resetRound(); }
+  if (state === 'clear' && st > 2.6) { stage++; if ((stage - 1) % 3 === 0) startBonus(); else beginStage(); }
+  if (state === 'bonus') updateBonus(dt);
+  if (state !== 'play') return;
+
+  // Karyn
+  if (karyn.fillT > 0) {
+    karyn.fillT -= dt;
+    if (karyn.fillT <= 0) { cups.push({ lane: karyn.lane, x: TAP_X - 14 }); sfx.slide(); }
+  } else {
+    const m = (held.right ? 1 : 0) - (held.left ? 1 : 0);
+    if (m) { karyn.x = clamp(karyn.x + m * 150 * dt, COUNTER_L + 26, TAP_X); karyn.run += dt; }
+  }
+  if (breakT > 0) breakT -= dt;
+  // spawning
+  spawnT -= dt;
+  if (spawnLeft > 0 && spawnT <= 0) { spawnTeen(); spawnT = cfg.interval * rand(0.7, 1.3); }
+  // teens
+  for (let i = teens.length - 1; i >= 0; i--) {
+    const t = teens[i], k = KINDS[t.kind];
+    if (t.state === 'walk') {
+      if (breakT <= 0) {
+        t.phase += dt;
+        const cyc = 0.7 + cfg.pause;
+        if (t.phase % cyc < 0.7) t.x += cfg.speed * k.spd * dt;
+      }
+      if (k.valley && !t.complained && t.x > MID_X) { t.complained = true; t.state = 'complain'; t.timer = 1.6; say(t, pick(VALLEY), 1.6); }
+      if (t.x >= GRAB_X) { loseLife('grab', t.lane, t.x); return; }
+    } else if (t.state === 'complain') {
+      t.timer -= dt; if (t.timer <= 0) t.state = 'walk';
+    } else if (t.state === 'pushed') {
+      t.x -= 150 * dt;
+      if (t.x <= DOOR_EXIT) {
+        teens.splice(i, 1); addScore(k.jock ? 250 : 100, 30, LANES[t.lane] - 30); sfx.exit();
+        bubbles = bubbles.filter(b => b.t !== t); continue;
+      }
+      if (t.x <= t.pushTo) { t.state = 'eat'; t.timer = 0.9; }
+    } else if (t.state === 'eat') {
+      t.timer -= dt;
+      if (t.timer <= 0) {
+        empties.push({ lane: t.lane, x: t.x + 8 });
+        if (Math.random() < 0.2) tips.push({ lane: t.lane, x: t.x + 2, kind: Math.random() < 0.5 ? 'token' : 'cash', life: 7 });
+        t.state = 'walk'; t.phase = 0;
+      }
+    }
+    if (t.state === 'walk') {
+      t.shoutT -= dt;
+      if (t.shoutT <= 0) { t.shoutT = rand(3, 7); if (Math.random() < 0.55) say(t, k.jock ? pick(JOCK.concat(SHOUTS)) : pick(SHOUTS)); }
+    }
+  }
+  // full cups sliding left
+  for (let i = cups.length - 1; i >= 0; i--) {
+    const c = cups[i]; c.x -= 210 * dt;
+    let best = null;
+    for (const t of teens) if (t.lane === c.lane && (t.state === 'walk' || t.state === 'complain') && c.x <= t.x + 10 && c.x >= t.x - 14 && (!best || t.x > best.x)) best = t;
+    if (best) {
+      cups.splice(i, 1); best.state = 'pushed'; best.pushTo = best.x - (KINDS[best.kind].jock ? 55 : 115);
+      addScore(50); sfx.serve(); continue;
+    }
+    if (c.x < COUNTER_L + 2) { loseLife('crash', c.lane, COUNTER_L); return; }
+  }
+  // empties sliding right
+  for (let i = empties.length - 1; i >= 0; i--) {
+    const e = empties[i]; e.x += cfg.empty * dt;
+    if (e.lane === karyn.lane && Math.abs(e.x - karyn.x) < 13) { empties.splice(i, 1); addScore(100, e.x, LANES[e.lane] - 20); sfx.catchCup(); continue; }
+    if (e.x >= COUNTER_R + 4) { loseLife('shatter', e.lane, COUNTER_R + 4); return; }
+  }
+  // tips
+  for (let i = tips.length - 1; i >= 0; i--) {
+    const p = tips[i]; p.life -= dt;
+    if (p.lane === karyn.lane && Math.abs(p.x - karyn.x) < 14) {
+      tips.splice(i, 1); const v = p.kind === 'token' ? 1500 : 500; addScore(v, p.x, LANES[p.lane] - 24);
+      sfx.coin(); setTimeout(() => sfx.boombox(), 250); breakT = 3.2; addPop(MID_X, 70, 'MALL BREAK!', '#2de1c2');
+      burst(p.x, LANES[p.lane] - 6, ['#ffe066', '#fff'], 14); continue;
+    }
+    if (p.life <= 0) tips.splice(i, 1);
+  }
+  for (const b of bubbles) b.life -= dt;
+  bubbles = bubbles.filter(b => b.life > 0 && teens.includes(b.t));
+  // stage clear
+  if (spawnLeft === 0 && !teens.length && !cups.length && !empties.length) {
+    state = 'clear'; st = 0; addScore(1000 * stage); sfx.clear(); saveHi();
+  }
+}
+function updateBonus(dt) {
+  const b = bonus; b.t += dt;
+  if (b.phase === 'show' && b.t > 1.8) { b.phase = 'shuffle'; b.t = 0; b.k = 0; }
+  else if (b.phase === 'shuffle') {
+    const d = Math.max(0.2, 0.42 - b.k * 0.016);
+    if (b.t >= d) {
+      const [x, y] = b.swaps[b.k];
+      const ca = b.slot.indexOf(x), cb = b.slot.indexOf(y); b.slot[ca] = y; b.slot[cb] = x;
+      b.k++; b.t = 0; sfx.tick();
+      if (b.k >= b.swaps.length) { b.phase = 'pick'; b.t = 0; }
+    }
+  } else if (b.phase === 'reveal' && b.t > 2.6) { bonus = null; beginStage(); }
+}
+
+/* ====================== drawing ====================== */
+function txt(s, x, y, size, color, align = 'center') {
+  ctx.font = `${size}px ${FONT}`; ctx.textAlign = align; ctx.textBaseline = 'middle';
+  ctx.fillStyle = 'rgba(20,0,30,0.75)'; ctx.fillText(s, x + 1, y + 1); ctx.fillStyle = color; ctx.fillText(s, x, y);
+}
+const R = (x, y, w, h, c) => { ctx.fillStyle = c; ctx.fillRect(Math.round(x), Math.round(y), w, h); };
+
+function drawCup(x, base, full = true, sc = 1) {
+  ctx.save(); ctx.translate(Math.round(x), Math.round(base)); ctx.scale(sc, sc);
+  ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.moveTo(-5, -9); ctx.lineTo(5, -9); ctx.lineTo(3.5, 0); ctx.lineTo(-3.5, 0); ctx.closePath(); ctx.fill();
+  R(-4.6, -6, 9, 2, '#ff5fa2');
+  if (full) {
+    R(-5, -12, 10, 3, '#ffc2e0'); R(-3.5, -15, 7, 3, '#ffffff'); R(-2, -18, 4, 3, '#ffc2e0'); R(-0.5, -20, 1.5, 2, '#ffffff');
+    R(-3, -13, 1, 1, '#2de1c2'); R(2, -12, 1, 1, '#ffd23f'); R(0, -16, 1, 1, '#a58bff');
+  }
+  ctx.restore();
+}
+function drawTip(p) {
+  if (p.life < 2 && Math.floor(time * 10) % 2) return;
+  const x = Math.round(p.x), y = LANES[p.lane] - 4;
+  ctx.save(); ctx.shadowColor = '#ffe066'; ctx.shadowBlur = 6 + Math.sin(time * 8) * 3;
+  if (p.kind === 'token') { ctx.fillStyle = '#ffd23f'; ctx.beginPath(); ctx.arc(x, y, 4, 0, Math.PI * 2); ctx.fill(); R(x - 1, y - 2, 2, 4, '#b8860b'); }
+  else { R(x - 6, y - 3, 12, 6, '#5fd068'); R(x - 1, y - 2, 2, 4, '#2e7d32'); }
+  ctx.restore();
+}
+function drawKaryn() {
+  const x = Math.round(karyn.x), b = LANES[karyn.lane];
+  const bob = (held.left || held.right) && state === 'play' && !karyn.fillT ? (Math.floor(time * 10) % 2) : 0;
+  const y = b - bob, scared = state === 'oops';
+  R(x - 3, y - 44, 13, 44, '#5a3420');                 // long straight brunette hair down her back
+  R(x - 7, y - 22, 14, 22, '#ff9ad5');                 // striped polo
+  for (let k = 0; k < 4; k++) R(x - 7, y - 20 + k * 5, 14, 2, '#ffffff');
+  R(x - 8, y - 23, 5, 3, '#ffffff'); R(x + 2, y - 23, 5, 3, '#ffffff');   // collar
+  R(x - 6, y - 12, 12, 12, '#fdfdfd'); R(x - 3, y - 8, 6, 4, '#ffd1e8');  // apron + pocket
+  R(x - 2, y - 26, 4, 4, '#f1c27d');                   // neck
+  R(x - 6, y - 37, 11, 12, '#f5cba7');                 // head
+  R(x - 6, y - 39, 13, 3, '#5a3420'); R(x + 3, y - 37, 3, 12, '#5a3420'); // hair framing face
+  R(x - 7, y - 40, 13, 3, '#7ff0e1'); R(x - 11, y - 38, 6, 2, '#7ff0e1'); // pastel visor + brim facing customers
+  R(x - 4, y - 33, 2, 2, scared ? '#ffffff' : '#2b1a10');
+  if (scared) R(x - 4, y - 33, 1, 1, '#000');
+  R(x - 5, y - 30, 2, 1, '#ff8fa3');
+  R(x - 4, y - 28, scared ? 2 : 3, scared ? 2 : 1, '#b5485d');
+  if (karyn.fillT > 0) { R(x + 6, y - 30, 3, 10, '#f5cba7'); }  // arm up on the lever
+  else R(x - 9, y - 18, 3, 9, '#f5cba7');
+}
+function drawTeen(t) {
+  const k = KINDS[t.kind], x = Math.round(t.x), b = LANES[t.lane];
+  const walking = t.state === 'walk' && breakT <= 0;
+  const dance = breakT > 0 && (t.state === 'walk' || t.state === 'complain');
+  const bob = walking ? Math.floor(time * 8) % 2 : dance ? Math.floor(time * 6) % 2 * 2 : 0;
+  const y = b - bob, sx = dance ? Math.round(Math.sin(time * 12) * 2) : 0;
+  const X = x + sx;
+  if (k.cap) R(X - 11, y - 28, 3, 20, '#e67e22');      // skateboard on his back
+  R(X - 7, y - 20, 14, 20, k.jacket);
+  if (k.acid) for (let i = 0; i < 9; i++) R(X - 6 + (i * 5) % 12, y - 19 + (i * 7) % 18, 2, 1, '#e3f1ff');
+  if (k.stripe) { R(X - 7, y - 13, 14, 3, k.stripe); R(X - 7, y - 8, 14, 2, '#ffffff'); }
+  if (k.letter) { R(X - 9, y - 19, 3, 14, '#f5f5f5'); R(X + 6, y - 19, 3, 14, '#f5f5f5'); R(X - 3, y - 16, 6, 7, '#ffd23f'); }
+  if (k.phones) R(X - 7, y - 12, 6, 5, '#333');        // walkman clipped on
+  const face = t.state !== 'pushed' && t.x > GRAB_X - 50 && Math.floor(time * 6) % 2 ? '#ff7b7b' : t.skin;
+  R(X - 6, y - 32, 12, 12, face);
+  R(X + 2, y - 28, 2, 2, '#1a1a1a');
+  if (t.state === 'eat' || t.state === 'pushed') { R(X + 6, y - 24, 3, 8, t.skin); drawCup(X + 10, y - 20, t.state === 'pushed', 0.8); R(X + 2, y - 24, 3, 2, '#b5485d'); }
+  else R(X + 2, y - 23, t.state === 'complain' ? 3 : 4, t.state === 'complain' ? 2 : 1, '#7a2e22');
+  if (k.pony) { R(X - 8, y - 38, 16, 7, k.hair); R(X - 13, y - 35, 5, 12, k.hair); R(X - 12, y - 35, 4, 2, '#ff2d95'); R(X + 4, y - 24, 2, 3, '#ffd23f'); }
+  else if (t.kind === 'bighair') { R(X - 10, y - 43, 20, 12, k.hair); R(X - 10, y - 33, 4, 9, k.hair); R(X - 6, y - 42, 6, 2, '#fff3b0'); }
+  else if (t.kind === 'acid') { R(X - 7, y - 35, 14, 5, k.hair); R(X - 8, y - 32, 3, 12, k.hair); }
+  else if (t.kind === 'wind') { R(X - 7, y - 35, 14, 4, k.hair); for (let i = 0; i < 4; i++) R(X - 6 + i * 4, y - 39, 2, 4, k.hair); }
+  else if (k.phones) { R(X - 7, y - 35, 14, 4, k.hair); R(X - 7, y - 37, 14, 2, '#ff8c1a'); R(X - 3, y - 31, 4, 5, '#ff8c1a'); }
+  else if (k.cap) { R(X - 7, y - 36, 14, 5, '#e74c3c'); R(X - 11, y - 33, 5, 2, '#e74c3c'); }
+  else if (k.jock) { R(X - 6, y - 34, 12, 2, k.hair); }
+}
+function drawMachine(lane) {
+  const y = LANES[lane], x = 320;
+  const g = ctx.createLinearGradient(x, 0, x + 34, 0); g.addColorStop(0, '#e9eef3'); g.addColorStop(0.5, '#ffffff'); g.addColorStop(1, '#9aa6b2');
+  ctx.fillStyle = g; ctx.fillRect(x, y - 40, 34, 58);
+  R(x, y - 44, 34, 5, '#ff5fa2'); R(x + 4, y - 34, 26, 8, '#2a1848');
+  ctx.font = '4px ' + FONT; ctx.textAlign = 'center'; ctx.fillStyle = '#9ffff0'; ctx.fillText('SWIRL', x + 17, y - 30);
+  const pulling = karyn.lane === lane && karyn.fillT > 0;
+  R(x - 2, y - 20, 6, 6, '#c9d3dc');                    // nozzle
+  R(x + 8, pulling ? y - 22 : y - 30, 3, 10, '#555');   // lever
+  R(x + 6, pulling ? y - 24 : y - 32, 7, 3, '#ff2d6f');
+  R(x + 26, y - 22, 4, 4, Math.floor(time * 3 + lane) % 2 ? '#7CFC00' : '#2e7d32');
+  if (pulling) { R(x - 1, y - 14, 3, 10 * (1 - karyn.fillT / 0.26), '#ffc2e0'); }
+}
+function drawCounter(lane) {
+  const y = LANES[lane];
+  R(COUNTER_L - 8, y - 2, COUNTER_R - COUNTER_L + 26, 5, '#ff8fc8');
+  R(COUNTER_L - 8, y - 2, COUNTER_R - COUNTER_L + 26, 1, '#ffd1e8');
+  R(COUNTER_L - 8, y + 3, COUNTER_R - COUNTER_L + 26, 15, '#2de1c2');
+  for (let xx = COUNTER_L - 4; xx < COUNTER_R + 14; xx += 18) {
+    ctx.fillStyle = '#ffd23f'; ctx.beginPath(); ctx.moveTo(xx, y + 15); ctx.lineTo(xx + 5, y + 6); ctx.lineTo(xx + 10, y + 15); ctx.closePath(); ctx.fill();
+    R(xx + 12, y + 9, 3, 3, '#ff4fd8');
+  }
+  R(COUNTER_L - 8, y + 17, COUNTER_R - COUNTER_L + 26, 1, '#139c8b');
+}
+function wrapText(s, size, maxW) {
+  ctx.font = `${size}px ${FONT}`; const words = s.split(' '), lines = []; let l = '';
+  for (const w of words) { const t = l ? l + ' ' + w : w; if (ctx.measureText(t).width > maxW && l) { lines.push(l); l = w; } else l = t; }
+  if (l) lines.push(l); return lines;
+}
+function drawBubble(bb) {
+  const t = bb.t, lines = wrapText(bb.text, 6, 120), w = Math.max(...lines.map(l => ctx.measureText(l).width)) + 10, h = lines.length * 9 + 6;
+  const ty = LANES[t.lane] - 44, bx = clamp(t.x - w / 2 + 6, 2, W - w - 2), by = ty - h - 4;
+  ctx.globalAlpha = Math.min(1, bb.life * 4);
+  ctx.fillStyle = '#ffffff'; ctx.strokeStyle = '#1b1030'; ctx.lineWidth = 1.5;
+  rr(ctx, bx, by, w, h, 4); ctx.fill(); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(t.x - 2, by + h - 1); ctx.lineTo(t.x + 2, by + h + 5); ctx.lineTo(t.x + 6, by + h - 1); ctx.fill();
+  ctx.font = '6px ' + FONT; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#c2185b';
+  lines.forEach((l, i) => ctx.fillText(l, bx + w / 2, by + 7 + i * 9));
+  ctx.globalAlpha = 1;
+}
+function drawBoombox() {
+  const x = MID_X, y = 64 + Math.abs(Math.sin(time * 10)) * -3;
+  R(x - 22, y - 10, 44, 18, '#333'); R(x - 20, y - 12, 40, 3, '#888');
+  for (const dx of [-12, 12]) { ctx.fillStyle = '#111'; ctx.beginPath(); ctx.arc(x + dx, y, 6 + Math.sin(time * 20) * 1, 0, Math.PI * 2); ctx.fill(); R(x + dx - 1, y - 1, 2, 2, '#ff4fd8'); }
+  R(x - 4, y - 6, 8, 4, '#2de1c2');
+  ctx.fillStyle = '#ff4fd8'; ctx.font = '8px sans-serif'; ctx.textAlign = 'center';
+  for (let i = 0; i < 3; i++) ctx.fillText('♪', x - 30 + i * 30 + Math.sin(time * 5 + i) * 4, y - 16 - ((time * 20 + i * 8) % 14));
+}
+function drawHUD() {
+  R(0, 0, W, HUD, '#1b1030'); R(0, HUD - 2, W, 2, '#ff5fa2');
+  txt('SCORE', 6, 7, 5, '#ff9ad5', 'left'); txt(String(score).padStart(6, '0'), 6, 16, 7, '#ffffff', 'left');
+  txt('HI', 92, 7, 5, '#ff9ad5', 'left'); txt(String(hi).padStart(6, '0'), 92, 16, 7, '#ffe066', 'left');
+  txt('STAGE', 178, 7, 5, '#ff9ad5', 'left'); txt(String(stage), 178, 16, 7, '#9ffff0', 'left');
+  for (let i = 0; i < Math.max(0, lives); i++) drawCup(234 + i * 12, 19, true, 0.75);
+  // speaker icon (also a tap target)
+  const mx = 340, my = 11, c = sfx.muted ? '#ff6b6b' : '#ffffff';
+  R(mx - 6, my - 2, 3, 4, c); ctx.fillStyle = c; ctx.beginPath(); ctx.moveTo(mx - 3, my - 2); ctx.lineTo(mx + 1, my - 5); ctx.lineTo(mx + 1, my + 5); ctx.lineTo(mx - 3, my + 2); ctx.fill();
+  ctx.strokeStyle = c; ctx.lineWidth = 1;
+  if (sfx.muted) { ctx.beginPath(); ctx.moveTo(mx + 3, my - 3); ctx.lineTo(mx + 8, my + 3); ctx.moveTo(mx + 8, my - 3); ctx.lineTo(mx + 3, my + 3); ctx.stroke(); }
+  else { ctx.beginPath(); ctx.arc(mx + 2, my, 4, -0.8, 0.8); ctx.stroke(); }
+}
+function panel(y, h) { ctx.fillStyle = 'rgba(27,16,48,0.94)'; rr(ctx, 20, y, W - 40, h, 8); ctx.fill(); ctx.strokeStyle = '#ff5fa2'; ctx.lineWidth = 2; ctx.stroke(); }
+const blink = () => Math.floor(time * 2.5) % 2 === 0;
+
+function drawScene() {
+  ctx.drawImage(bg, 0, 0, W, H);
+  if (breakT > 0 && state === 'play') drawBoombox();
+  for (let lane = 0; lane < 4; lane++) {
+    for (const t of teens) if (t.lane === lane) drawTeen(t);
+    if (karyn.lane === lane && state !== 'title' && state !== 'bonus') drawKaryn();
+    drawMachine(lane);
+    drawCounter(lane);
+    for (const p of tips) if (p.lane === lane) drawTip(p);
+    for (const c of cups) if (c.lane === lane) drawCup(c.x, LANES[lane] - 1);
+    for (const e of empties) if (e.lane === lane) { ctx.save(); ctx.translate(e.x, LANES[lane] - 3); ctx.rotate(1.2); drawCup(0, 4, false, 0.9); ctx.restore(); }
+  }
+  for (const b of bubbles) drawBubble(b);
+}
+function drawBigTeen(x, y, s, shakeIt) {
+  ctx.save(); ctx.translate(x + (shakeIt ? Math.sin(time * 40) * 2 : 0), y); ctx.scale(s, s);
+  const fake = { lane: 0, x: 0, kind: 'wind', skin: '#f5cba7', state: 'walk' };
+  const save = LANES[0]; ctx.translate(0, -save); drawTeen(fake); ctx.restore();
+}
+function drawBonus() {
+  const b = bonus;
+  ctx.fillStyle = 'rgba(27,16,48,0.88)'; ctx.fillRect(0, HUD, W, H - HUD);
+  txt('BONUS ROUND', W / 2, 38, 10, '#ffe066');
+  txt('MYSTERY FLAVOR SHELL GAME', W / 2, 52, 6, '#9ffff0');
+  drawBigTeen(W / 2 - 46, 150, 1.7, b.phase === 'shuffle');
+  ctx.fillStyle = '#fff'; ctx.strokeStyle = '#1b1030'; rr(ctx, W / 2 - 4, 64, 150, 30, 6); ctx.fill(); ctx.stroke();
+  ctx.font = '6px ' + FONT; ctx.textAlign = 'center'; ctx.fillStyle = '#c2185b';
+  ctx.fillText('KARYN! One is SOUR', W / 2 + 71, 74); ctx.fillText('PICKLE. Find a good one!', W / 2 + 71, 85);
+  // cups
+  const d = Math.max(0.2, 0.42 - b.k * 0.016), f = b.phase === 'shuffle' ? clamp(b.t / d, 0, 1) : 0;
+  const sw = b.phase === 'shuffle' && b.k < b.swaps.length ? b.swaps[b.k] : null;
+  for (let cup = 0; cup < 5; cup++) {
+    const s = b.slot[cup]; let x = slotX(s), y = 230;
+    if (sw && (s === sw[0] || s === sw[1])) { const to = s === sw[0] ? sw[1] : sw[0]; x = slotX(s) + (slotX(to) - slotX(s)) * f; y = 230 + Math.sin(f * Math.PI) * (s === sw[0] ? -22 : 22); }
+    const open = (b.phase === 'show' && cup === b.pickle) || b.phase === 'reveal';
+    ctx.save(); ctx.translate(x, y); ctx.scale(2.6, 2.6);
+    ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.moveTo(-6, -10); ctx.lineTo(6, -10); ctx.lineTo(4.5, 0); ctx.lineTo(-4.5, 0); ctx.closePath(); ctx.fill();
+    R(-5.6, -7, 11, 2, '#ff5fa2');
+    if (open) {
+      const sour = cup === b.pickle;
+      R(-6, -13, 12, 3, sour ? '#9ccc65' : '#ffc2e0'); R(-4, -16, 8, 3, sour ? '#c5e1a5' : '#ffffff');
+      if (sour) { ctx.fillStyle = '#558b2f'; ctx.beginPath(); ctx.ellipse(0, -18, 5, 2, 0.3, 0, Math.PI * 2); ctx.fill(); R(-2, -19, 1, 1, '#c5e1a5'); R(1, -18, 1, 1, '#c5e1a5'); }
+    } else { R(-6.5, -13, 13, 3, '#e0d4ff'); R(-2, -15, 4, 2, '#a58bff'); }
+    ctx.restore();
+  }
+  if (b.phase === 'show') txt('WATCH THE PICKLE CUP!', W / 2, 268, 7, '#9ccc65');
+  if (b.phase === 'shuffle') txt('SHUFFLING...', W / 2, 268, 7, '#ffffff');
+  if (b.phase === 'pick') {
+    if (blink()) { ctx.fillStyle = '#ffe066'; ctx.beginPath(); ctx.moveTo(slotX(b.sel) - 6, 168); ctx.lineTo(slotX(b.sel) + 6, 168); ctx.lineTo(slotX(b.sel), 176); ctx.fill(); }
+    txt('PICK A CUP: < >  then SERVE', W / 2, 268, 6, '#ffffff');
+    txt('(or tap a cup)', W / 2, 282, 5, '#c9b8ff');
+  }
+  if (b.phase === 'reveal') txt(b.win ? 'YUM! +3000' : 'SOUR PICKLE! BLECH!', W / 2, 272, 10, b.win ? '#ffe066' : '#9ccc65');
+}
+function drawOverlay() {
+  if (state === 'title') {
+    panel(36, 262);
+    ctx.save(); ctx.shadowColor = '#ff4fd8'; ctx.shadowBlur = 10;
+    ctx.font = 'italic bold 30px "Brush Script MT", "Segoe Script", cursive'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#ff9ad5';
+    ctx.fillText('Freshens', W / 2, 66); ctx.restore();
+    txt('FROZEN YOGURT', W / 2, 92, 10, '#9ffff0');
+    txt("MALL RUSH '86", W / 2, 108, 6, '#ffe066');
+    const lines = ['Serve the rowdy mall teens!', 'UP/DOWN: change counter', 'LEFT/RIGHT: run for cups + tips', 'SERVE / SPACE: pour + slide', 'Catch every empty cup.', "Don't let teens reach Karyn!"];
+    lines.forEach((l, i) => txt(l, W / 2, 132 + i * 15, 6, '#ffffff'));
+    txt('HIGH SCORE ' + String(hi).padStart(6, '0'), W / 2, 236, 7, '#ffe066');
+    if (blink()) txt('PRESS SERVE TO START', W / 2, 262, 8, '#ff9ad5');
+  } else if (state === 'intro') {
+    panel(118, 64);
+    txt('STAGE ' + stage + ':', W / 2, 138, 9, '#9ffff0');
+    txt(STAGE_NAMES[(stage - 1) % STAGE_NAMES.length], W / 2, 160, 10, '#ff9ad5');
+  } else if (state === 'ready') {
+    panel(130, 40); txt('READY!', W / 2, 150, 12, '#ffe066');
+  } else if (state === 'oops') {
+    panel(118, 64); txt(oopsMsg, W / 2, 140, 7, '#ff6b6b');
+    txt(lives > 0 ? lives + (lives === 1 ? ' LIFE LEFT' : ' LIVES LEFT') : 'NO LIVES LEFT', W / 2, 162, 7, '#ffffff');
+  } else if (state === 'clear') {
+    panel(118, 64); txt('STAGE ' + stage + ' CLEAR!', W / 2, 138, 10, '#ffe066'); txt('BONUS +' + 1000 * stage, W / 2, 162, 7, '#ffffff');
+  } else if (state === 'over') {
+    panel(80, 160);
+    txt('GAME OVER', W / 2, 108, 16, '#ff5fa2');
+    txt('SCORE ' + String(score).padStart(6, '0'), W / 2, 140, 9, '#ffffff');
+    txt('REACHED STAGE ' + stage, W / 2, 160, 6, '#9ffff0');
+    if (newHigh && score > 0) txt('NEW HIGH SCORE!', W / 2, 180, 8, blink() ? '#ffe066' : '#ffffff');
+    if (st > 1 && blink()) txt('PRESS SERVE TO PLAY AGAIN', W / 2, 214, 6, '#ff9ad5');
+  } else if (state === 'paused') {
+    panel(118, 64); txt('PAUSED', W / 2, 140, 12, '#ffffff'); txt('PRESS SERVE', W / 2, 162, 7, '#9ffff0');
+  }
+}
+function render() {
+  ctx.setTransform(scale, 0, 0, scale, 0, 0); ctx.imageSmoothingEnabled = false;
+  ctx.save(); if (shake > 0) ctx.translate(rand(-shake, shake), rand(-shake, shake));
+  drawScene();
+  if (state === 'bonus' && bonus) drawBonus();
+  for (const p of parts) { ctx.globalAlpha = clamp(p.life * 2, 0, 1); ctx.fillStyle = p.c; ctx.fillRect(p.x, p.y, p.s, p.s); }
+  ctx.globalAlpha = 1;
+  for (const p of pops) { ctx.globalAlpha = clamp(p.life * 2, 0, 1); txt(p.text, p.x, p.y, 7, p.color); }
+  ctx.globalAlpha = 1;
+  ctx.restore();
+  drawHUD(); drawOverlay();
+  ctx.drawImage(crt, 0, 0, W, H);
+}
+
+/* ====================== input: keyboard, on-screen buttons, canvas taps ====================== */
+function press(btn) {
+  sfx.unlock();
+  if (state === 'title') { if (btn === 'serve') startGame(); return; }
+  if (state === 'over') { if (btn === 'serve' && st > 1) startGame(); return; }
+  if (state === 'paused') { if (btn === 'serve') togglePause(); return; }
+  if (state === 'bonus' && bonus && bonus.phase === 'pick') {
+    if (btn === 'left') { bonus.sel = (bonus.sel + 4) % 5; sfx.tick(); }
+    else if (btn === 'right') { bonus.sel = (bonus.sel + 1) % 5; sfx.tick(); }
+    else if (btn === 'serve') bonusPick(bonus.sel);
+    return;
+  }
+  if (state !== 'play') return;
+  if (btn === 'up' || btn === 'down') {
+    karyn.lane = (karyn.lane + (btn === 'up' ? 3 : 1)) % 4; karyn.x = TAP_X; karyn.fillT = 0; sfx.tick();
+  } else if (btn === 'serve') serve();
+}
+function togglePause() {
+  if (state === 'paused') { state = prev; sfx.resume(); }
+  else if (['play', 'intro', 'ready'].includes(state)) { prev = state; state = 'paused'; held.left = held.right = false; sfx.suspend(); }
+}
+function setMute(m) { sfx.setMuted(m); document.getElementById('mute').textContent = m ? 'SOUND OFF' : 'SOUND ON'; }
+const KEYMAP = { ArrowUp: 'up', w: 'up', W: 'up', ArrowDown: 'down', s: 'down', S: 'down', ArrowLeft: 'left', a: 'left', A: 'left', ArrowRight: 'right', d: 'right', D: 'right', ' ': 'serve', Enter: 'serve' };
+addEventListener('keydown', e => {
+  const b = KEYMAP[e.key];
+  if (b) { e.preventDefault(); if (b === 'left' || b === 'right') held[b] = true; if (!e.repeat) press(b); }
+  else if (e.key === 'm' || e.key === 'M') { sfx.unlock(); setMute(!sfx.muted); }
+  else if (e.key === 'p' || e.key === 'P' || e.key === 'Escape') togglePause();
+});
+addEventListener('keyup', e => { const b = KEYMAP[e.key]; if (b === 'left' || b === 'right') held[b] = false; });
+// On-screen buttons: pointer events work on iOS Safari and Android Chrome; touch-action:none stops scrolling and zoom
+for (const id of ['up', 'down', 'left', 'right', 'serve']) {
+  const el = document.getElementById(id);
+  const down = e => { e.preventDefault(); el.classList.add('on'); if (id === 'left' || id === 'right') held[id] = true; press(id); try { el.setPointerCapture(e.pointerId); } catch (_) {} };
+  const up = e => { el.classList.remove('on'); if (id === 'left' || id === 'right') held[id] = false; };
+  el.addEventListener('pointerdown', down);
+  el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up); el.addEventListener('lostpointercapture', up);
+  el.addEventListener('contextmenu', e => e.preventDefault());
+}
+const muteBtn = document.getElementById('mute');
+muteBtn.addEventListener('pointerdown', e => { e.preventDefault(); sfx.unlock(); setMute(!sfx.muted); });
+muteBtn.addEventListener('contextmenu', e => e.preventDefault());
+cv.addEventListener('contextmenu', e => e.preventDefault());
+cv.addEventListener('pointerdown', e => {
+  e.preventDefault(); sfx.unlock();
+  const r = cv.getBoundingClientRect(), x = (e.clientX - r.left) * W / r.width, y = (e.clientY - r.top) * H / r.height;
+  if (y < HUD && x > W - 40) { setMute(!sfx.muted); return; }
+  if (state === 'bonus' && bonus && bonus.phase === 'pick') {
+    for (let i = 0; i < 5; i++) if (Math.abs(x - slotX(i)) < 26 && y > 170 && y < 250) { bonus.sel = i; bonusPick(i); }
+    return;
+  }
+  if (state === 'title' || state === 'over' || state === 'paused') press('serve');
+});
+document.addEventListener('visibilitychange', () => { if (document.hidden && state !== 'paused') togglePause(); });
+addEventListener('resize', resize);
+addEventListener('orientationchange', () => setTimeout(resize, 200));
+
+/* ====================== loop ====================== */
+resize();
+let last = performance.now();
+function frame(now) {
+  const dt = Math.min(0.05, Math.max(0, (now - last) / 1000)); last = now;
+  update(dt); render(); requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>
