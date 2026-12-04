@@ -84,3 +84,4 @@ The December 2026 issue is published (third regenerate; audit OK; Rehearse publi
 - 2026-12-04: change-file robot now installs the blog's Python packages and runs every Blog tests script before keeping a change.
 - 2026-12-04: change-file robot test run after its check was made stricter (no site change).
 - 2026-12-04: books/latkes-in-gatkes-reel.mp4 added: 56-second vertical (1080 x 1920) promo clip for Instagram/Facebook Reels (cover, page 6 latke flip, page 7 hopping, with the recorded Zaidie narration, then a "Read the whole story" end card). Made by filming the book page frame by frame at a 414 x 736 phone layout; listed in docs/BOOKS.md "Promo clip (Reel)".
+- 2026-12-04: Latkes in Gatkes now has the GA4 tag (G-Y0FZTVVLBS) plus events story_start, book_page (page label) and story_finished; share links use utm_source per place and utm_campaign=latkes-hanukkah. Steps in docs/BOOKS.md "Visitor tracking".

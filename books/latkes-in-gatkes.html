@@ -7,6 +7,9 @@
 <link rel="icon" type="image/png" sizes="32x32" href="/books/favicon-32.png">
 <link rel="apple-touch-icon" href="/books/apple-touch-icon.png">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Google tag (gtag.js): visits, where they came from (utm_source), and how far readers get -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-Y0FZTVVLBS"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','G-Y0FZTVVLBS');</script>
 <title>Latkes in Gatkes</title>
 <meta name="description" content="An illustrated Hanukkah picture book in rhyme by Robert Simon.">
 <meta property="og:type" content="website">
@@ -623,8 +626,9 @@ function stopAudio(){run++;au.pause()}
 function play(){const k=pgs[cur].dataset.a,id=++run;au.pause();if(!k){return}
  au.onended=()=>{if(id!==run)return;const n=pgs[cur+1];if(n&&n.dataset.a)setTimeout(()=>{if(id===run&&reading)go(cur+1)},1200)};
  au.onerror=()=>{};au.src=DIR+k+'.mp3';au.play().catch(()=>{if(id===run){started=false;setBtn()}})}
-function begin(){if(!has||!reading||started)return;started=true;setBtn();play()}
-function onPage(){if(reading&&started)setTimeout(()=>{if(reading&&started)play()},450)}
+function begin(){if(!has||!reading||started)return;started=true;track('story_start');setBtn();play()}
+const seen={};function track(n,o){try{if(window.gtag)gtag('event',n,Object.assign({book:'latkes-in-gatkes'},o||{}))}catch(e){}}
+function onPage(){const l=pgs[cur]&&pgs[cur].dataset.l;if(l&&!seen[l]){seen[l]=1;track('book_page',{page:l});if(l==='Page 16 of 16')track('story_finished')}if(reading&&started)setTimeout(()=>{if(reading&&started)play()},450)}
 rd.onclick=e=>{e.stopPropagation();if(reading){reading=false;started=false;store('off');stopAudio()}else{reading=true;store('on');started=true;play()}setBtn()};
 fetch(DIR+'cover.mp3',{method:'HEAD'}).then(r=>{if(!r.ok)return;has=true;reading=store()!=='off';rd.hidden=false;
  const fig=document.querySelector('.cover figure');if(fig){startBtn=document.createElement('button');startBtn.className='start';startBtn.type='button';startBtn.textContent='Tap to begin the story';fig.appendChild(startBtn)}

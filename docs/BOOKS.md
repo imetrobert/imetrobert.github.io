@@ -18,6 +18,9 @@ Nothing shows until cover.mp3 exists. Then sound is ON by default (Robert's choi
 ## Promo clip (Reel)
 `books/latkes-in-gatkes-reel.mp4`: 56-second vertical (1080 x 1920) clip for Instagram/Facebook Reels: cover, page 6 (the latke flip) and page 7 (the hopping) with the recorded Zaidie narration, then a "Read the whole story" end card. Address: https://www.imetrobert.com/books/latkes-in-gatkes-reel.mp4 (stays out of search: /books/ is disallowed in robots.txt). Made 2026-12-04 by filming the book page frame by frame and adding p06/p07 narration.
 
+## Visitor tracking (Google Analytics)
+Books carry the site's GA4 tag (G-Y0FZTVVLBS, same property as the blog). Latkes in Gatkes also sends events: `story_start` (tapped to begin with sound), `book_page` (first view of each page, parameter `page` = its label, e.g. "Page 7 of 16") and `story_finished` (reached page 16). Share links carry `?utm_source=<place>&utm_medium=social&utm_campaign=latkes-hanukkah` (facebook, instagram, whatsapp, email, library...) so GA4 > Reports > Acquisition > Traffic acquisition shows where readers came from. GA does not affect the never-index rules.
+
 ## Link previews (cover and name when shared)
 Each book has Open Graph and Twitter tags in its <head> (og:title, og:description, og:image and the twitter:* versions) pointing to a 1200 x 630 cover picture next to it: `books/latkes-in-gatkes-cover.jpg`. robots.txt lets only the link-preview bots (facebookexternalhit, Facebot, Twitterbot, LinkedInBot, Slackbot, WhatsApp, TelegramBot, Discordbot) into /books/; search engines stay blocked. If the cover picture is replaced under the same name, add ?v=2 (then ?v=3...) to the end of both og:image and twitter:image addresses, because LinkedIn, Facebook and iMessage cache previews.
 
