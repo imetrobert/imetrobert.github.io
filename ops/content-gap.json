@@ -22,6 +22,29 @@
     "free AI feasibility check for a small business in Canada",
     "monthly briefing on what low-cost AI plans can do for small Canadian businesses"
    ]
+  },
+  {
+   "title": "Automating Your Bookkeeping with ChatGPT's New Accounting Plugin",
+   "question": "Can ChatGPT's accounting plugin automate my small business bookkeeping?",
+   "why": "This guide directly addresses the newest AI capability relevant to small businesses and fills a gap by focusing on the practical application of the accounting plugin for bookkeeping tasks.",
+   "outline": [
+    "Understanding the New Accounting Plugin",
+    "Automating Transaction Reconciliation",
+    "Drafting Financial Reports",
+    "Data Privacy Considerations for Bookkeeping"
+   ],
+   "link_to": "automation",
+   "faq": [
+    "What kind of transactions can the plugin reconcile?",
+    "How do I ensure my financial data is private when using this plugin?"
+   ],
+   "issue": "2026-12-01-chatgpts-new-accounting-plugin-can-reconcile-transactions-what-it.html",
+   "date": "2026-12-04",
+   "weak_questions": [
+    "AI training for small businesses in Montreal",
+    "free AI feasibility check for a small business in Canada",
+    "monthly briefing on what low-cost AI plans can do for small Canadian businesses"
+   ]
   }
  ]
 }
