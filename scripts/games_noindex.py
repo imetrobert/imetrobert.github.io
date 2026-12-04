@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Make sure every game in games/ and every book in books/ carries a noindex tag, so none ever shows up in search.
+"""Make sure every game in games/ and every book in books/ carries a noindex tag, so none ever shows up in search,
+and its folder's own icon (games/ = game controller, books/ = book; the rest of the site keeps the AI icon).
 
 Idempotent: files that already have a robots meta tag are left alone.
 Run from the repo root: python3 scripts/games_noindex.py   (exit code 0 always; prints what changed)
@@ -10,11 +11,26 @@ import re
 
 TAG = '<meta name="robots" content="noindex, nofollow, noarchive">'
 
+def icons(folder):
+    return ('<link rel="icon" type="image/svg+xml" href="/%s/favicon.svg">\n'
+            '<link rel="icon" type="image/png" sizes="32x32" href="/%s/favicon-32.png">\n'
+            '<link rel="apple-touch-icon" href="/%s/apple-touch-icon.png">' % (folder, folder, folder))
+
 changed = []
 for path in sorted(glob.glob('games/**/*.htm*', recursive=True) + glob.glob('books/**/*.htm*', recursive=True)):
     with open(path, encoding='utf-8', errors='replace') as f:
         html = f.read()
+    before = html
+    if not re.search(r'<link[^>]+rel=["\'](?:shortcut )?icon["\']', html, re.I):
+        folder = path.replace('\\', '/').split('/')[0]
+        m = re.search(r'<meta[^>]+charset[^>]*>', html, re.I) or re.search(r'<head[^>]*>', html, re.I)
+        if m:
+            html = html[:m.end()] + '\n' + icons(folder) + html[m.end():]
     if re.search(r'<meta[^>]+name=["\']robots["\']', html, re.I):
+        if html != before:
+            with open(path, 'w', encoding='utf-8') as f:
+                f.write(html)
+            changed.append(path)
         continue
     m = re.search(r'<meta[^>]+charset[^>]*>', html, re.I) or re.search(r'<head[^>]*>', html, re.I)
     if m:
@@ -25,4 +41,4 @@ for path in sorted(glob.glob('games/**/*.htm*', recursive=True) + glob.glob('boo
         f.write(html)
     changed.append(path)
 
-print('Added noindex to: ' + ', '.join(changed) if changed else 'All games and books already have noindex.')
+print('Added noindex or icons to: ' + ', '.join(changed) if changed else 'All games and books already have noindex and their icons.')

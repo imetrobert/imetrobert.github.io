@@ -20,6 +20,9 @@ Small browser games Robert asked for. Each is ONE self-contained file in `games/
 If the run fails, open the failed run: the last line says why (name not found, or confirm not typed).
 Never delete anything outside `games/` this way.
 
+## Icon
+Pages in `games/` show their own game controller icon in browser tabs, bookmarks and link previews (`games/favicon.svg`, `favicon-32.png`, `apple-touch-icon.png`), not the site's AI icon. Each page's <head> links them; the **Keep games and books out of search** workflow adds the three icon links to any new file that lacks them. The rest of the site keeps the AI icon.
+
 ## Keep games out of search (required)
 Games are private fun, never in search results. Two guards, keep both:
 - `robots.txt` has `Disallow: /games/` under every user agent (stops crawling).

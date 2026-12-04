@@ -59,7 +59,7 @@ Recipes for the usual homepage edits (phone, bio, awards, styling, images): `doc
 One self-contained HTML file per game. List, add and delete steps: `docs/GAMES.md` (delete = Actions > **Delete a game**, no code). Games must never be indexed: `Disallow: /games/` in robots.txt AND a noindex meta tag in every game file. The **Keep games out of search** workflow adds the tag automatically if a game lacks it.
 
 ## `books/` — Robert's private books
-One self-contained HTML file per book (first: `books/latkes-in-gatkes.html`). List and add/remove steps: `docs/BOOKS.md`. Same never-index rules as games: `Disallow: /books/` in robots.txt AND a noindex meta tag in every file; the **Keep games and books out of search** workflow adds a missing tag. Never link a book from the site, sitemap or llms.txt.
+One self-contained HTML file per book (first: `books/latkes-in-gatkes.html`). List and add/remove steps: `docs/BOOKS.md`. Same never-index rules as games: `Disallow: /books/` in robots.txt AND a noindex meta tag in every file; the **Keep games and books out of search** workflow adds a missing tag and the folder's own icon (book icon; games get a game controller). Never link a book from the site, sitemap or llms.txt.
 
 ## Something went wrong? Read `docs/DIAGNOSE.md` first (and `docs/IF-ALL-ELSE-FAILS.md` if stuck)
 Run Actions > **Blog health report** (or `python3 scripts/diagnose.py`) and paste the summary: failures come with a plain

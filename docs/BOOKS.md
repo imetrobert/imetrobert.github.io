@@ -15,6 +15,9 @@ Nothing shows until cover.mp3 exists. Then sound is ON by default (Robert's choi
 ## Link previews (cover and name when shared)
 Each book has Open Graph and Twitter tags in its <head> (og:title, og:description, og:image and the twitter:* versions) pointing to a 1200 x 630 cover picture next to it: `books/latkes-in-gatkes-cover.jpg`. robots.txt lets only the link-preview bots (facebookexternalhit, Facebot, Twitterbot, LinkedInBot, Slackbot, WhatsApp, TelegramBot, Discordbot) into /books/; search engines stay blocked. If the cover picture is replaced under the same name, add ?v=2 (then ?v=3...) to the end of both og:image and twitter:image addresses, because LinkedIn, Facebook and iMessage cache previews.
 
+## Icon
+Pages in `books/` show their own book icon in browser tabs, bookmarks and link previews (`books/favicon.svg`, `favicon-32.png`, `apple-touch-icon.png`), not the site's AI icon. Each page's <head> links them; the **Keep games and books out of search** workflow adds the three icon links to any new file that lacks them. The rest of the site keeps the AI icon.
+
 ## Keep books out of search (required)
 Same two guards as games, keep both:
 - `robots.txt` has `Disallow: /books/` under every user agent (stops crawling).
