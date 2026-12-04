@@ -650,7 +650,7 @@ function onPage(){const l=pgs[cur]&&pgs[cur].dataset.l;if(l&&!seen[l]){seen[l]=1
 rd.onclick=e=>{e.stopPropagation();if(reading){reading=false;started=false;store('off');stopAudio()}else{reading=true;store('on');started=true;play()}setBtn()};
 fetch(DIR+'cover.mp3',{method:'HEAD'}).then(r=>{if(!r.ok)return;has=true;reading=store()!=='off';rd.hidden=false;
  const fig=document.querySelector('.cover figure');if(fig){startBtn=document.createElement('button');startBtn.className='start';startBtn.type='button';startBtn.textContent='טאַפּט, כּדי אָנצוהייבן די מעשׂה';fig.appendChild(startBtn)}
- const c=document.querySelector('.about .txt');if(c){const q=document.createElement('p');q.textContent='Narration voice made with ElevenLabs.';c.insertBefore(q,c.querySelector('.cr'))}
+ const c=document.querySelector('.about .txt');if(c){const q=document.createElement('p');q.textContent='דאָס קול פֿונעם דערציילער איז געמאַכט מיט ElevenLabs.';c.insertBefore(q,c.querySelector('.cr'))}
  setBtn()}).catch(()=>{});
 document.addEventListener('click',begin,true);document.addEventListener('touchend',begin,true);document.addEventListener('keydown',begin,true);
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&started){stopAudio();started=false;setBtn()}});
