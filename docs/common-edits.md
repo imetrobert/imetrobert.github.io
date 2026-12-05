@@ -6,7 +6,16 @@ Two surfaces: the hand-edited homepage (`index.html` + `css/style.css`) and the 
 The portrait on the personal homepage is `profile.jpg` in the repo root, used by the `<img class="profile-image">` near line 218 of `index.html` (full address `https://imetrobert.github.io/profile.jpg`; no WebP copy and no workflow here). On GitHub: open the file, Upload files, upload the new photo with the SAME name, keep the proportions and stay under about 300 KB. Alt text is English text on that `<img>` in `index.html`. The blog's share image is a different file, `blog/og-blog.jpg`; the per-issue images in `blog/og/` are generated, never hand-edited.
 
 ## 1. Change the phone number or email
-Phone `514-250-8491` and email `robert@imetrobert.com` each appear in two places in `index.html`: the JSON-LD Person block near the top (`"email"`, `"telephone"`, about lines 68-69) and the `.contact-bar` in the body (about line 228). Find them with `grep -n "514-250-8491\|robert@imetrobert.com" index.html` and change every hit. Commit to `main`; Pages redeploys in about a minute.
+Phone `514-250-8491` and email `robert@imetrobert.com` each appear in two places in `index.html`: the JSON-LD Person block near the top (`"email"`, `"telephone"`, about lines 68-69) and the `.contact-bar` in the body (about line 228). One replace-everywhere block changes every copy (tested 2026-12-05):
+```
+@@@ REPLACE ALL IN: index.html
+@@@ FIND
+robert@imetrobert.com
+@@@ REPLACE
+NEW@imetrobert.com
+@@@ END
+```
+Same for the phone (`514-250-8491`). Pages redeploys about a minute after the robot applies it.
 
 ## 2. Reword the bio, a stat or a section
 `grep -n 'id="story"' index.html` (also `impact`, `ebook`, `video`, `blog`, `journey`, `skills`), read only that `<section>`, edit the text, commit. "25+ years" is written separately in the `<meta name="description">` (line 18) and in `#impact`: change both.
