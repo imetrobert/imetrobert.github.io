@@ -38,6 +38,7 @@ jobs:
 
       - name: Rebuild blog index
         run: |
+          set -o pipefail   # without this the pipe hides a failed rebuild and the run shows green
           python3 -c "
           import sys, os
           sys.path.insert(0, os.path.join(os.getcwd(), 'scripts'))

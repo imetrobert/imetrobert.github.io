@@ -17,7 +17,7 @@ jobs:
   noindex:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Add noindex where missing
         run: python3 scripts/games_noindex.py
       - name: Commit if anything changed
