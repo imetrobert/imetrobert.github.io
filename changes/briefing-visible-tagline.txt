@@ -1,0 +1,13 @@
+@@@ FILE: scripts/blog_index.py
+@@@ FIND
+            <p>{BRAND_TAGLINE}</p>
+            <p class="blog-tagline">by <a href="https://www.imetrobert.com/" style="color:inherit;text-decoration:underline;">Robert Simon</a> &mdash; Montreal, QC</p>
+@@@ REPLACE
+            <p>{BRAND_TAGLINE}</p>
+            <p class="blog-tagline">A monthly briefing for small Canadian businesses on what low-cost AI plans, ChatGPT, Claude, Gemini and Copilot, can do now, and what to try next.</p>
+            <p class="blog-tagline">by <a href="https://www.imetrobert.com/" style="color:inherit;text-decoration:underline;">Robert Simon</a> &mdash; Montreal, QC</p>
+@@@ END
+
+@@@ APPEND: docs/HISTORY.md
+- 2026-12-28: the blog index header now says in visible text that it is a monthly briefing for small Canadian businesses.
+@@@ END
