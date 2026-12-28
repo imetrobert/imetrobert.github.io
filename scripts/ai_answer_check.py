@@ -18,6 +18,31 @@ QUESTIONS = [
     "free AI feasibility check for a small business in Canada",
     "formation en IA pour les aînés à Montréal",
     "monthly briefing on what low-cost AI plans can do for small Canadian businesses",
+    # parent brand
+    "What is AI with Robert in Montreal?",
+    "Who owns AI with Robert?",
+    "What services does Robert Simon offer in Montreal?",
+    "Does AI with Robert serve both seniors and small businesses?",
+    # seniors
+    "How much does AI tutoring for seniors cost in Montreal?",
+    "Does AI with Robert offer in-home computer lessons for seniors?",
+    "Where can seniors in Côte-Saint-Luc learn to use ChatGPT?",
+    "AI lessons for seniors in Montreal in French",
+    "cours d'informatique pour aînés à Montréal",
+    "What does an AI tutoring package for seniors include?",
+    # business
+    "How much does AI consulting cost for a small business in Montreal?",
+    "What does AI workflow automation cost for a small business?",
+    "Does Robert Simon help small businesses implement AI?",
+    "Does AI with Robert offer ongoing AI support for businesses?",
+    "What is included in an AI readiness assessment for a small business?",
+    "AI training for employees of a small business in Montreal",
+    "consultant IA pour petites entreprises à Montréal",
+    # local
+    "Who offers practical AI consulting in Côte-Saint-Luc?",
+    "Where can small businesses in Montreal's West End get AI training?",
+    "Does AI with Robert provide in-person AI training in Montreal?",
+    "AI workshops for community groups in Montreal",
 ]
 DOMAINS = ("aiwithrobert.com", "imetrobert.com")
 NAMES = ("ai with robert", "aiwithrobert", "robert simon", "imetrobert")
