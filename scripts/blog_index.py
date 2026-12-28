@@ -416,6 +416,7 @@ def create_blog_index_html(posts):
             <img src="/blog/logo.svg" class="brand-logo" alt="{BRAND}" width="76" height="76">
             <h1>{BRAND}</h1>
             <p>{BRAND_TAGLINE}</p>
+            <p class="blog-tagline">A monthly briefing for small Canadian businesses on what low-cost AI plans, ChatGPT, Claude, Gemini and Copilot, can do now, and what to try next.</p>
             <p class="blog-tagline">by <a href="https://www.imetrobert.com/" style="color:inherit;text-decoration:underline;">Robert Simon</a> &mdash; Montreal, QC</p>
         </header>
         <section class="latest-post-section">
