@@ -5,7 +5,7 @@
 - `_share_hrefs` line 47-68: (linkedin, mailto) as HTML-attribute-safe strings. — snippet https://raw.githubusercontent.com/imetrobert/imetrobert.github.io/main/docs/code/blog_index/_share_hrefs.py
 - `_is_redirect_stub` line 82-94: A noindex meta-refresh page left behind when a post is replaced. — snippet https://raw.githubusercontent.com/imetrobert/imetrobert.github.io/main/docs/code/blog_index/_is_redirect_stub.py
 - `extract_post_info` line 102-168 — snippet https://raw.githubusercontent.com/imetrobert/imetrobert.github.io/main/docs/code/blog_index/extract_post_info.py
-- `create_blog_index_html` line 171-524 — snippet https://raw.githubusercontent.com/imetrobert/imetrobert.github.io/main/docs/code/blog_index/create_blog_index_html.py
-- `create_feed_xml` line 527-568: RSS 2.0 feed — the explicit, machine-readable proof of the monthly — snippet https://raw.githubusercontent.com/imetrobert/imetrobert.github.io/main/docs/code/blog_index/create_feed_xml.py
-- `create_llms_txt` line 571-625: llms.txt — a plain-language map of the site for answer engines. — snippet https://raw.githubusercontent.com/imetrobert/imetrobert.github.io/main/docs/code/blog_index/create_llms_txt.py
-- `update_blog_index` line 628-750 — snippet https://raw.githubusercontent.com/imetrobert/imetrobert.github.io/main/docs/code/blog_index/update_blog_index.py
+- `create_blog_index_html` line 171-525 — snippet https://raw.githubusercontent.com/imetrobert/imetrobert.github.io/main/docs/code/blog_index/create_blog_index_html.py
+- `create_feed_xml` line 528-569: RSS 2.0 feed — the explicit, machine-readable proof of the monthly — snippet https://raw.githubusercontent.com/imetrobert/imetrobert.github.io/main/docs/code/blog_index/create_feed_xml.py
+- `create_llms_txt` line 572-626: llms.txt — a plain-language map of the site for answer engines. — snippet https://raw.githubusercontent.com/imetrobert/imetrobert.github.io/main/docs/code/blog_index/create_llms_txt.py
+- `update_blog_index` line 629-751 — snippet https://raw.githubusercontent.com/imetrobert/imetrobert.github.io/main/docs/code/blog_index/update_blog_index.py
