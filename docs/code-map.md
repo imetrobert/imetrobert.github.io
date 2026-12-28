@@ -20,10 +20,10 @@ To change code, quote the exact old text from the snippet and the new text; Robe
 - `validate` 26-62
 - `add_wave` 65-96
 
-## `scripts/ai_answer_check.py` (3 KB) — Monthly AI-answer check: does Google's AI (Gemini with search) name or cite Robert's sites for the questions
-- `analyse` 26-33
-- `run` 36-43
-- `main` 46-69
+## `scripts/ai_answer_check.py` (4 KB) — Monthly AI-answer check: does Google's AI (Gemini with search) name or cite Robert's sites for the questions
+- `analyse` 51-58
+- `run` 61-68
+- `main` 71-94
 
 ## `scripts/audit_issue.py` (10 KB) — audit_issue.py - checks a staged (or published) issue and says in plain words what to fix.
 - `_text_of` 75-78
