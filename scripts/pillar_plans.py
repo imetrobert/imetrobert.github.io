@@ -105,7 +105,7 @@ def build_page(rows):
 <meta name="twitter:title" content="What changed in ChatGPT, Claude, Gemini and Copilot plans">
 <meta name="twitter:image" content="{BASE}/blog/og-blog.jpg">
 <script type="application/ld+json">
-{{"@context":"https://schema.org","@type":"Article","headline":"What changed in ChatGPT, Claude, Gemini and Copilot plans","dateModified":"{datetime.now().strftime('%Y-%m-%d')}","author":{{"@type":"Person","name":"Robert Simon","url":"{BASE}"}},"url":"{CANONICAL}","inLanguage":"en-CA","isAccessibleForFree":true}}
+{{"@context":"https://schema.org","@type":"Article","headline":"What changed in ChatGPT, Claude, Gemini and Copilot plans","datePublished":"2026-12-01","dateModified":"{datetime.now().strftime('%Y-%m-%d')}","author":{{"@type":"Person","name":"Robert Simon","url":"{BASE}"}},"url":"{CANONICAL}","inLanguage":"en-CA","isAccessibleForFree":true}}
 </script>
 <style>
 body{{font-family:-apple-system,BlinkMacSystemFont,'Inter',sans-serif;margin:0;background:#f1f5f9;color:#0f172a;line-height:1.65}}

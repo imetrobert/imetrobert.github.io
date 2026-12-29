@@ -93,3 +93,4 @@ The December 2026 issue is published (third regenerate; audit OK; Rehearse publi
 - 2026-12-05: "Clean merged branches" now also runs by itself every Sunday (same file in every repo) and never deletes restore/* branches; before, it only ran when tapped, so about 30 merged branches had piled up across the repos.
 - 2026-12-28: AI answer check now asks 27 questions (the original 6 plus 21 on the parent brand, seniors, business and local searches), to record a new baseline.
 - 2026-12-28: the blog index header now says in visible text that it is a monthly briefing for small Canadian businesses.
+- 2026-12-28: Added datePublished (2026-12-01) to the plans page Article schema in scripts/pillar_plans.py, to fix a health check failure.
