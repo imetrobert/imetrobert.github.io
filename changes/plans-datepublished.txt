@@ -1,0 +1,12 @@
+@@@ FILE: scripts/pillar_plans.py
+@@@ FIND
+<script type="application/ld+json">
+{{"@context":"https://schema.org","@type":"Article","headline":"What changed in ChatGPT, Claude, Gemini and Copilot plans","dateModified":"{datetime.now().strftime('%Y-%m-%d')}","author":{{"@type":"Person","name":"Robert Simon","url":"{BASE}"}},"url":"{CANONICAL}","inLanguage":"en-CA","isAccessibleForFree":true}}
+@@@ REPLACE
+<script type="application/ld+json">
+{{"@context":"https://schema.org","@type":"Article","headline":"What changed in ChatGPT, Claude, Gemini and Copilot plans","datePublished":"2026-12-01","dateModified":"{datetime.now().strftime('%Y-%m-%d')}","author":{{"@type":"Person","name":"Robert Simon","url":"{BASE}"}},"url":"{CANONICAL}","inLanguage":"en-CA","isAccessibleForFree":true}}
+@@@ END
+
+@@@ APPEND: docs/HISTORY.md
+- 2026-12-28: Added datePublished (2026-12-01) to the plans page Article schema in scripts/pillar_plans.py, to fix a health check failure.
+@@@ END
