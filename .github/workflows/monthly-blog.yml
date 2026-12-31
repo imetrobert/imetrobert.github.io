@@ -1,8 +1,8 @@
-name: Generate Monthly AI Blog Post - Last Day of Month
+name: Generate Monthly AI Blog Post - First Day of Month
 
 on:
   schedule:
-    - cron: '0 9 * * *'
+    - cron: '0 9 1 * *'
   workflow_dispatch:
     inputs:
       topic:
@@ -63,8 +63,8 @@ on:
 
 # Shared across monthly-blog / regenerate-blog / approve-blog: all three read
 # and rewrite files under blog/ and push to main. Without a shared group,
-# two runs firing close together (e.g. a manual trigger overlapping the daily
-# cron check, or an impatient double-click in the preview UI) can race on the
+# two runs firing close together (e.g. a manual trigger overlapping the
+# scheduled run, or an impatient double-click in the preview UI) can race on the
 # same git push and corrupt staging state. Queue instead of racing.
 permissions:
   contents: write
@@ -74,6 +74,7 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # The job id and is_last_day output keep their old names for compatibility.
   check-last-day:
     runs-on: ubuntu-latest
     outputs:
@@ -82,7 +83,7 @@ jobs:
       month_year: ${{ steps.check.outputs.month_year }}
 
     steps:
-      - name: Check if today is last day of month
+      - name: Check if today is the 1st of the month
         id: check
         # Read through env, not by interpolating ${{ }} straight into the
         # script: inputs land in the shell as data instead of as code.
@@ -91,9 +92,9 @@ jobs:
           IN_YEAR:  ${{ github.event.inputs.coverage_year }}
         run: |
           CURRENT_DAY=$(date +%-d)
-          CURRENT_MONTH=$(date +%-m)
           CURRENT_YEAR=$(date +%Y)
-          MONTH_YEAR=$(date +"%B %Y")
+          # A normal run covers the month that just ended, whatever day it runs on.
+          MONTH_YEAR=$(date -d "$(date +%Y-%m-01) -1 month" +"%B %Y")
           # Empty on a scheduled run — only workflow_dispatch supplies inputs.
           if [ -n "$IN_MONTH" ] && [ "$IN_MONTH" != "(normal run)" ]; then
             OVERRIDE_YEAR="$IN_YEAR"
@@ -109,24 +110,9 @@ jobs:
             echo "'(normal run)', so the year is ignored and this run covers"
             echo "$MONTH_YEAR. Pick a month too if you meant to override."
           fi
-          # A normal run ON THE 1ST is a late or manual run for the month that
-          # just ended, so it covers the PREVIOUS month. Issues go out on or just
-          # before the 1st and cover the month before; without this, a run on
-          # Nov 1 covered November and produced "Issue #16, December 2026".
-          if [ "$CURRENT_DAY" = "1" ] && { [ -z "$IN_MONTH" ] || [ "$IN_MONTH" = "(normal run)" ]; }; then
-            MONTH_YEAR=$(date -d "$(date +%Y-%m-01) -1 month" +"%B %Y")
-            echo "Run on the 1st - covering the month that just ended: $MONTH_YEAR"
-          fi
           CURRENT_DATE=$(date +"%Y-%m-%d")
-          NEXT_MONTH=$((CURRENT_MONTH + 1))
-          NEXT_YEAR=$CURRENT_YEAR
-          if [ $NEXT_MONTH -gt 12 ]; then
-            NEXT_MONTH=1
-            NEXT_YEAR=$((CURRENT_YEAR + 1))
-          fi
-          LAST_DAY=$(date -d "${NEXT_YEAR}-$(printf "%02d" $NEXT_MONTH)-01 -1 day" +%-d)
-          echo "Current day: $CURRENT_DAY / Last day: $LAST_DAY"
-          if [ "$CURRENT_DAY" = "$LAST_DAY" ] || [ "${{ github.event.inputs.force_run }}" = "true" ]; then
+          echo "Current day: $CURRENT_DAY"
+          if [ "$CURRENT_DAY" = "1" ] || [ "${{ github.event.inputs.force_run }}" = "true" ]; then
             echo "is_last_day=true" >> $GITHUB_OUTPUT
           else
             echo "is_last_day=false" >> $GITHUB_OUTPUT
@@ -328,5 +314,5 @@ jobs:
       - name: Skip summary
         run: |
           echo "## Blog Generation Skipped" >> $GITHUB_STEP_SUMMARY
-          echo "Not the last day of ${{ needs.check-last-day.outputs.month_year }}." >> $GITHUB_STEP_SUMMARY
+          echo "Not the 1st of the month." >> $GITHUB_STEP_SUMMARY
           echo "Use **Force run = true** to generate immediately." >> $GITHUB_STEP_SUMMARY
