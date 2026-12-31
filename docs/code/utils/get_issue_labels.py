@@ -4,8 +4,8 @@ def get_issue_labels(reference_date=None):
     Single source of truth for "which month" labeling across the blog.
 
     THE PROBLEM THIS SOLVES:
-    The generator runs on the LAST DAY of a month and reports on news from
-    that same month (the "coverage" month). But almost every reader opens
+    The generator runs on the 1st of a month and reports on news from
+    the month that just ended (the "coverage" month). But almost every reader opens
     the post after the calendar has already flipped to the next month —
     so a page that prominently says "June" reads as stale the moment
     someone opens it in July, even though it's the freshest issue there is.

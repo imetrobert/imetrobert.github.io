@@ -343,14 +343,14 @@ Functions and snippets: https://raw.githubusercontent.com/imetrobert/imetrobert.
 ## `scripts/verify_gemini_key.py` (0 KB) — Verifies GEMINI_API_KEY is set and valid. Called by monthly-blog.yml.
 
 ## `scripts/write_nothing_pending_placeholder.py` (17 KB) — Writes a friendly "nothing pending" page to blog/staging/preview.html.
-- `next_generation_date` 20-28
-- `latest_issue` 151-163
-- `linkedin_card` 166-183
-- `_ics` 187-202
-- `_box` 205-206
-- `promo_card` 209-227
-- `promo_missing_card` 230-233
-- `reply_card` 236-245
-- `build_html` 247-272
-- `build_rolled_back_html` 275-283
-- `write_page` 286-313
+- `next_generation_date` 20-26
+- `latest_issue` 149-161
+- `linkedin_card` 164-181
+- `_ics` 185-200
+- `_box` 203-204
+- `promo_card` 207-225
+- `promo_missing_card` 228-231
+- `reply_card` 234-243
+- `build_html` 245-270
+- `build_rolled_back_html` 273-281
+- `write_page` 284-311
