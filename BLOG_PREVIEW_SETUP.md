@@ -69,7 +69,7 @@ Earlier versions of this doc described an email-notification path via Resend
 wired up — `monthly-blog.yml` and `regenerate-blog.yml` never called a
 sender, so no email was ever going to arrive regardless of secrets or email
 provider. That path has been removed rather than fixed: the workflow runs
-in the first few days of the month (last day of the prior month, per the
+in the first few days of the month (on the 1st, per the
 cron schedule), and you check `blog/staging/preview.html` yourself when
 convenient — no notification needed.
 
@@ -130,7 +130,7 @@ Everything else in your repo stays the same.
 ## Usage
 
 ### Automatic (monthly)
-`monthly-blog.yml` runs daily at 9am UTC and only generates on the last day of the month. No notification is sent — check `blog/staging/preview.html` yourself in the first few days of the following month.
+`monthly-blog.yml` runs at 9am UTC on the 1st of each month and covers the month that just ended. No notification is sent — check `blog/staging/preview.html` yourself in the first few days of the month.
 
 ### Manual trigger
 Go to **Actions → Generate Monthly AI Blog Post → Run workflow**

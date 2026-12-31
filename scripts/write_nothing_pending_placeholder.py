@@ -18,14 +18,12 @@ from datetime import date, timedelta
 
 
 def next_generation_date():
-    # Last day of the CURRENT month — the same date monthly-blog.yml's own
-    # schedule check fires on.
+    # The 1st of NEXT month, the same date monthly-blog.yml's schedule fires on.
     today = date.today()
     next_month, next_year = today.month + 1, today.year
     if next_month > 12:
         next_month, next_year = 1, next_year + 1
-    last_day = date(next_year, next_month, 1) - timedelta(days=1)
-    return last_day.strftime("%B %-d, %Y")
+    return date(next_year, next_month, 1).strftime("%B %-d, %Y")
 
 
 REPO = "imetrobert/imetrobert.github.io"

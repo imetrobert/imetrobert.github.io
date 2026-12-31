@@ -10,7 +10,7 @@ Written for Robert on a phone, after paid Claude ended. Everything here is a but
 ## Situation > what to do
 | Situation | Do this |
 |---|---|
-| Month-end run failed, no draft | Wait for 3 am Eastern. Actions > **Monthly blog** > Run workflow: output `staging`, force_run on, coverage_month = the month that just ended (for the December issue: November) |
+| Run on the 1st failed, no draft | Wait for 3 am Eastern. Actions > **Monthly blog** > Run workflow: output `staging`, force_run on, leave coverage_month as "(normal run)" (it covers the month that just ended) |
 | Draft looks wrong (title, summary, numbers) | First: preview page box "Automatic issue check" and `docs/DIAGNOSE.md` Step 1b/1c. If the fault is our code, fix it, then Actions > **Replay draft** (no quota). If the model's answer is bad: one **Regenerate** with a comment, after 3 am |
 | Want to start the issue over | Actions > **Discard staged draft** (staging_filename = the file shown in blog/staging), then Monthly blog as above |
 | Before approving | Actions > **Rehearse publish**: all lines must say PASS. Then Approve on the preview page |

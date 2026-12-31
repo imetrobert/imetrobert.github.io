@@ -438,7 +438,7 @@ def _resolve_item_date(date_str, coverage_date):
 def _drop_future_dated(items, coverage_date, today=None):
     """Remove developments dated after today.
 
-    The scheduled run fires on the last day of the month, so every item it asks
+    The scheduled run fires on the 1st and covers the month just ended, so every item it asks
     for has already happened. A manual force_run, or a regeneration with no
     coverage_month, asks for the CURRENT month while it is still in progress —
     and the prompt demands five or six dated items from it. When the real ones
@@ -469,7 +469,7 @@ def _drop_future_dated(items, coverage_date, today=None):
         # connect the two will assume the generator broke.
         print(f"  future-date: removed {dropped} of {len(items)} developments dated "
               f"after {today}. Expected on a mid-month run — the month is not over, "
-              f"so those events have not happened yet. Re-run on the last day of the "
+              f"so those events have not happened yet. Re-run on the 1st of the "
               f"month for a full issue.")
     return kept
 

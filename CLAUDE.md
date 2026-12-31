@@ -97,7 +97,7 @@ Non-negotiables (full reasoning in `docs/blog-pipeline.md`):
 - `git rm`-ing a published post is not enough: it stays in the sitemap and index unless turned
   into a redirect stub (noindex + meta-refresh).
 - Workflows are `workflow_dispatch` (fired from the preview page) except `monthly-blog.yml`
-  (daily 09:00 UTC, generates on the last day of the month) and `keepalive.yml`.
+  (09:00 UTC on the 1st of each month, covers the month just ended) and `keepalive.yml`.
   `redraft-section.yml`'s section choice list is hand-maintained.
 
 Since the December 2026 issue the briefing is written for small Canadian businesses (what the

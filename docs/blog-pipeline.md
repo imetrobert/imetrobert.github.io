@@ -654,12 +654,12 @@ is the product now, availability must not silently buy a weaker issue:
 
 ### Dates — nothing may be reported before it happens
 
-The scheduled run fires on the **last day of the month** (`monthly-blog.yml`
-gates on `CURRENT_DAY = LAST_DAY`) and reports that month, so every event is
-already in the past. Two paths bypass that gate and ask for a month still in
-progress: `force_run: true`, and `regenerate-blog.yml`, which has no last-day
-check and defaults `coverage_month` to the current month. The prompt demands
-5-6 dated developments, so when the real ones run out a forward-dated item is
+The scheduled run fires on the **1st of the month** (`monthly-blog.yml`
+gates on `CURRENT_DAY = 1`) and reports the month that just ended, so every
+event is already in the past. A normal run covers the previous month on any
+day. A month still in progress can only be asked for by choosing it in
+`coverage_month`, or through `regenerate-blog.yml`, which has no day check and
+defaults `coverage_month` to the current month. The prompt demands
 the obvious gap-fill.
 
 Guarded in two places, deliberately:
