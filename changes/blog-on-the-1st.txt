@@ -1,0 +1,106 @@
+@@@ FILE: scripts/write_nothing_pending_placeholder.py
+@@@ FIND
+def next_generation_date():
+    # Last day of the CURRENT month — the same date monthly-blog.yml's own
+    # schedule check fires on.
+    today = date.today()
+    next_month, next_year = today.month + 1, today.year
+    if next_month > 12:
+        next_month, next_year = 1, next_year + 1
+    last_day = date(next_year, next_month, 1) - timedelta(days=1)
+    return last_day.strftime("%B %-d, %Y")
+@@@ REPLACE
+def next_generation_date():
+    # The 1st of NEXT month, the same date monthly-blog.yml's schedule fires on.
+    today = date.today()
+    next_month, next_year = today.month + 1, today.year
+    if next_month > 12:
+        next_month, next_year = 1, next_year + 1
+    return date(next_year, next_month, 1).strftime("%B %-d, %Y")
+@@@ END
+@@@ FILE: scripts/parser.py
+@@@ FIND
+    The scheduled run fires on the last day of the month, so every item it asks
+    for has already happened. A manual force_run, or a regeneration with no
+@@@ REPLACE
+    The scheduled run fires on the 1st and covers the month just ended, so every item it asks
+    for has already happened. A manual force_run, or a regeneration with no
+@@@ END
+@@@ FIND
+              f"so those events have not happened yet. Re-run on the last day of the "
+              f"month for a full issue.")
+@@@ REPLACE
+              f"so those events have not happened yet. Re-run on the 1st of the "
+              f"month for a full issue.")
+@@@ END
+@@@ FILE: scripts/utils.py
+@@@ FIND
+    The generator runs on the LAST DAY of a month and reports on news from
+    that same month (the "coverage" month). But almost every reader opens
+@@@ REPLACE
+    The generator runs on the 1st of a month and reports on news from
+    the month that just ended (the "coverage" month). But almost every reader opens
+@@@ END
+@@@ FILE: index.html
+@@@ FIND
+        A monthly briefing for small Canadian businesses: what is new in ChatGPT, Claude, Gemini and Microsoft 365 Copilot plans, what it means for a small team, and use cases worth trying. Published the last day of the month by <a href="https://biz.aiwithrobert.com/?utm_source=imetrobert-home&amp;utm_campaign=blog-section" style="color:#c9a227;font-weight:700;">AI with Robert for Business</a>.
+@@@ REPLACE
+        A monthly briefing for small Canadian businesses: what is new in ChatGPT, Claude, Gemini and Microsoft 365 Copilot plans, what it means for a small team, and use cases worth trying. Published on the 1st of each month by <a href="https://biz.aiwithrobert.com/?utm_source=imetrobert-home&amp;utm_campaign=blog-section" style="color:#c9a227;font-weight:700;">AI with Robert for Business</a>.
+@@@ END
+@@@ FILE: CLAUDE.md
+@@@ FIND
+  (daily 09:00 UTC, generates on the last day of the month) and `keepalive.yml`.
+  `redraft-section.yml`'s section choice list is hand-maintained.
+@@@ REPLACE
+  (09:00 UTC on the 1st of each month, covers the month just ended) and `keepalive.yml`.
+  `redraft-section.yml`'s section choice list is hand-maintained.
+@@@ END
+@@@ FILE: docs/RUNBOOK.md
+@@@ FIND
+1. The monthly run generates on the last day of the month (and on the 1st if it was missed). You get an email with the preview link.
+@@@ REPLACE
+1. The monthly run generates on the 1st of the month and covers the month that just ended. You get an email with the preview link.
+@@@ END
+@@@ FIND
+If no email arrives by the 2nd: GitHub > Actions > "Generate Monthly AI Blog Post" > Run workflow. Turn on `force_run` and set `coverage_month` to the month that just ended.
+@@@ REPLACE
+If no email arrives by the 2nd: GitHub > Actions > "Generate Monthly AI Blog Post" > Run workflow. Turn on `force_run` and leave `coverage_month` as "(normal run)": it covers the month that just ended.
+@@@ END
+@@@ FILE: docs/blog-pipeline.md
+@@@ FIND
+The scheduled run fires on the **last day of the month** (`monthly-blog.yml`
+gates on `CURRENT_DAY = LAST_DAY`) and reports that month, so every event is
+already in the past. Two paths bypass that gate and ask for a month still in
+progress: `force_run: true`, and `regenerate-blog.yml`, which has no last-day
+check and defaults `coverage_month` to the current month. The prompt demands
+5-6 dated developments, so when the real ones run out a forward-dated item is
+@@@ REPLACE
+The scheduled run fires on the **1st of the month** (`monthly-blog.yml`
+gates on `CURRENT_DAY = 1`) and reports the month that just ended, so every
+event is already in the past. A normal run covers the previous month on any
+day. A month still in progress can only be asked for by choosing it in
+`coverage_month`, or through `regenerate-blog.yml`, which has no day check and
+defaults `coverage_month` to the current month. The prompt demands
+@@@ END
+@@@ FILE: BLOG_PREVIEW_SETUP.md
+@@@ FIND
+in the first few days of the month (last day of the prior month, per the
+cron schedule), and you check `blog/staging/preview.html` yourself when
+@@@ REPLACE
+in the first few days of the month (on the 1st, per the
+cron schedule), and you check `blog/staging/preview.html` yourself when
+@@@ END
+@@@ FIND
+`monthly-blog.yml` runs daily at 9am UTC and only generates on the last day of the month. No notification is sent — check `blog/staging/preview.html` yourself in the first few days of the following month.
+@@@ REPLACE
+`monthly-blog.yml` runs at 9am UTC on the 1st of each month and covers the month that just ended. No notification is sent — check `blog/staging/preview.html` yourself in the first few days of the month.
+@@@ END
+@@@ FILE: docs/IF-ALL-ELSE-FAILS.md
+@@@ FIND
+| Month-end run failed, no draft | Wait for 3 am Eastern. Actions > **Monthly blog** > Run workflow: output `staging`, force_run on, coverage_month = the month that just ended (for the December issue: November) |
+@@@ REPLACE
+| Run on the 1st failed, no draft | Wait for 3 am Eastern. Actions > **Monthly blog** > Run workflow: output `staging`, force_run on, leave coverage_month as "(normal run)" (it covers the month that just ended) |
+@@@ END
+@@@ APPEND: docs/HISTORY.md
+- 2026-12-31 [Claude]: monthly blog now generates on the 1st (09:00 UTC) instead of the last day, so the whole month is over before it is reported; a normal run always covers the month just ended. Docs and homepage wording updated; monthly-blog.yml and red-log.yml uploaded by hand.
+@@@ END
