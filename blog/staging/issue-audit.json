@@ -1,7 +1,29 @@
 {
-  "at": "2026-12-02T01:17:36Z",
-  "file": "issue.html",
-  "verdict": "OK",
-  "findings": [],
-  "run_flags": []
+  "at": "2027-01-01T20:50:10Z",
+  "file": "2027-01-01-claude-can-now-send-and-save-files-in-your-connected-office-apps.html",
+  "verdict": "REVIEW",
+  "findings": [
+    {
+      "code": "FEW_SPOTLIGHT",
+      "level": "REVIEW",
+      "what": "Fewer than 3 Canadian Spotlight items.",
+      "fix": "Regenerate with a comment such as: add one household-name Canadian business example.",
+      "detail": "2 spotlight items"
+    }
+  ],
+  "run_flags": [
+    "  QUOTA: 21 request(s) today from this pipeline (37,611 tokens). Daily requests are the free-tier limit repeated testing actually hits. Other apps using this API key draw on the same quota and are not counted here.",
+    "  QUOTA: 22 request(s) today from this pipeline (49,746 tokens). Daily requests are the free-tier limit repeated testing actually hits. Other apps using this API key draw on the same quota and are not counted here.",
+    "  QUOTA: 23 request(s) today from this pipeline (70,229 tokens). Daily requests are the free-tier limit repeated testing actually hits. Other apps using this API key draw on the same quota and are not counted here.",
+    "  QUOTA: 24 request(s) today from this pipeline (87,879 tokens). Daily requests are the free-tier limit repeated testing actually hits. Other apps using this API key draw on the same quota and are not counted here.",
+    "PLAN RESEARCH RESULT: 12 verified change(s) (OpenAI 3, Anthropic 3, Google 3, Microsoft 3).",
+    "  QUOTA: 25 request(s) today from this pipeline (111,512 tokens). Daily requests are the free-tier limit repeated testing actually hits. Other apps using this API key draw on the same quota and are not counted here.",
+    "  attribution: dropping 'Royal Bank of Canada' - credited to an official body but cited to 'RBC', which is not that body's own page. Official bodies publish their own announcements; a third party's write-up is not the source.",
+    "  Parsed: 5 developments, 2 spotlight, 3 actions, 5 stats, 3 summary points, 3 predictions, question=yes",
+    "  NOTE: only 2 Canadian Spotlight items; the issue asks for 3.",
+    "  SPOTLIGHT BRANDS: none of the 2 Canadian items names a household brand \u2014 1 of 2 are government items. That is the shape this section is meant to avoid: a reader recognises their bank, telecom or retailer, not a funding program. Worth a regenerate.",
+    "  SOURCING: 5 developments \u2014 0 independent, 5 first-party, 0 unverified.",
+    "  ALL FIRST-PARTY: every development rests on the subject's own announcement. For company news that is the authoritative source, not a defect \u2014 but nothing this month was independently reported, so anything a company would have reason to spin is uncorroborated. Worth a read before publishing.",
+    "  UNRECOGNISED SOURCES (1): CFIB. Not a known outlet, not the subject's own newsroom, not a government body. Verify each is a real publication before publishing."
+  ]
 }

@@ -356,5 +356,16 @@
   "next": "Run again later. Text written without search presents old news as current.",
   "detail": "All Gemini models failed to produce a search-grounded answer. Nothing was staged or changed, on purpose: text written without live search presents old releases as current news. Try again later; if it keeps happening, check the log lines above for 429, 400 and UNGROUNDED.",
   "month": "December 2026"
+ },
+ {
+  "at": "2027-01-01T20:50:10Z",
+  "run": "53196933305",
+  "kind": "regenerate",
+  "status": "ok",
+  "code": "OK",
+  "message": "Finished normally.",
+  "next": "",
+  "detail": "generated staging for December 2026",
+  "month": "December 2026"
  }
 ]
