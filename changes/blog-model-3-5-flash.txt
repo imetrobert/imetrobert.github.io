@@ -1,0 +1,76 @@
+@@@ FILE: scripts/utils.py
+@@@ FIND
+# half judgment now and the lighter models flatten it into restated news.
+DEFAULT_MODEL_ORDER = ["gemini-2.5-flash", "gemini-2.5-flash-lite"]
+@@@ REPLACE
+# half judgment now and the lighter models flatten it into restated news.
+# 2027-01-01: 3.5-flash heads the list because the 2.5 models answer without searching.
+DEFAULT_MODEL_ORDER = ["gemini-3.5-flash", "gemini-2.5-flash", "gemini-2.5-flash-lite"]
+@@@ END
+@@@ FILE: scripts/gemini.py
+@@@ FIND
+    result = _call_gemini(api_key, prompt, max_output_tokens=8192,
+                          temperature=0.55, use_search=True, min_chars=200,
+                          require_grounding=True)
+@@@ REPLACE
+    result = _call_gemini(api_key, prompt, max_output_tokens=16384,
+                          temperature=0.55, use_search=True, min_chars=200,
+                          require_grounding=True, reject_truncated=True)
+@@@ END
+@@@ FILE: scripts/model_scout.py
+@@@ FIND
+                              use_search=True, min_chars=200, require_grounding=True,
+                              models=[model])
+@@@ REPLACE
+                              use_search=True, min_chars=200, require_grounding=True,
+                              reject_truncated=True, models=[model])
+@@@ END
+@@@ FILE: blog/model-config.json
+@@@ FIND
+  "rejected": {
+    "gemini-3.5-flash": {
+      "at": "2027-01-01T19:45:31Z",
+      "reason": "quality: developments 2 < 5; spotlight 0 < 2; actions 0 < 3; predictions 0 < 3; desk_words 0 < 250; question 0 < 1",
+      "retry_after": "2027-01-31T19:45:31Z"
+    },
+@@@ REPLACE
+  "rejected": {
+@@@ END
+@@@ FILE: scripts/test_model_scout.py
+@@@ FIND
+        self.assertEqual(order[0], "gemini-2.5-flash")
+        self.assertEqual(order[1], "gemini-4-hydrogen")
+@@@ REPLACE
+        self.assertEqual(order[0], "gemini-3.5-flash")
+        self.assertEqual(order[1], "gemini-4-hydrogen")
+@@@ END
+@@@ FIND
+        self.assertEqual(utils.resolve_model_order(c)[0], "gemini-2.5-flash")
+        self.assertIn("quality", c["rejected"]["gemini-3.7-flash"]["reason"])
+@@@ REPLACE
+        self.assertEqual(utils.resolve_model_order(c)[0], "gemini-3.5-flash")
+        self.assertIn("quality", c["rejected"]["gemini-3.7-flash"]["reason"])
+@@@ END
+@@@ FIND
+        self.assertEqual(utils.resolve_model_order(c)[0], "gemini-2.5-flash")
+        self.assertIn("gemini-3.7-flash", c["rejected"])
+@@@ REPLACE
+        self.assertEqual(utils.resolve_model_order(c)[0], "gemini-3.5-flash")
+        self.assertIn("gemini-3.7-flash", c["rejected"])
+@@@ END
+@@@ FILE: CLAUDE.md
+@@@ FIND
+  may lead: the baseline (`gemini-2.5-flash`, `-flash-lite`, `gemini-2.0-flash`) plus whatever
+@@@ REPLACE
+  may lead: the baseline (`gemini-3.5-flash`, then `gemini-2.5-flash`, `-flash-lite`) plus whatever
+@@@ END
+@@@ FILE: docs/blog-pipeline.md
+@@@ FIND
+`MODELS_TO_TRY` leads with `gemini-2.5-flash`; the fallbacks reliably produce
+@@@ REPLACE
+`utils.DEFAULT_MODEL_ORDER` leads with `gemini-3.5-flash` (since 2027-01-01; the 2.5 models
+answered without searching); the fallbacks reliably produce
+@@@ END
+@@@ APPEND: docs/HISTORY.md
+- 2027-01-01 [Claude]: gemini-3.5-flash now heads the model order (2.5 models answered without searching); monthly call allows 16384 output tokens and discards cut-off answers, as does the scout trial; cleared the 3.5-flash rejection. Three leader assertions in test_model_scout.py updated to match.
+@@@ END
