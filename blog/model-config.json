@@ -15,6 +15,7 @@
     "gemini-3.8-flash",
     "gemini-4-argon",
     "gemini-4-carbon",
+    "gemini-4-helium",
     "gemini-4-hydrogen",
     "gemini-4-neon"
   ],
@@ -37,19 +38,24 @@
       "retry_after": "2026-12-15T04:19:40Z"
     },
     "gemini-3.6-flash": {
-      "at": "2026-12-16T06:03:39Z",
+      "at": "2027-01-01T18:31:23Z",
       "reason": "429: no free-tier quota (or rate limited) on this project",
-      "retry_after": "2026-12-30T06:03:39Z"
+      "retry_after": "2027-01-15T18:31:23Z"
     },
     "gemini-3.7-flash": {
-      "at": "2026-12-16T06:03:39Z",
+      "at": "2027-01-01T18:31:23Z",
       "reason": "429: no free-tier quota (or rate limited) on this project",
-      "retry_after": "2026-12-30T06:03:39Z"
+      "retry_after": "2027-01-15T18:31:23Z"
     },
     "gemini-4-carbon": {
-      "at": "2026-12-16T06:03:39Z",
+      "at": "2027-01-01T18:31:23Z",
       "reason": "429: no free-tier quota (or rate limited) on this project",
-      "retry_after": "2026-12-30T06:03:39Z"
+      "retry_after": "2027-01-15T18:31:23Z"
+    },
+    "gemini-4-helium": {
+      "at": "2027-01-01T18:31:23Z",
+      "reason": "429: no free-tier quota (or rate limited) on this project",
+      "retry_after": "2027-01-15T18:31:23Z"
     },
     "gemini-4-hydrogen": {
       "at": "2026-12-16T06:03:39Z",
@@ -58,12 +64,8 @@
     }
   },
   "scout": {
-    "last_run": "2026-12-16T06:03:39Z",
+    "last_run": "2027-01-01T18:31:23Z",
     "log": [
-      "2026-11-14 gemini-3.7-flash: rejected at probe (429: no free-tier quota (or rate limited) on this project)",
-      "2026-11-14 gemini-3.6-flash: rejected at probe (429: no free-tier quota (or rate limited) on this project)",
-      "2026-11-15 gemini-3.5-flash: rejected at probe (429: no free-tier quota (or rate limited) on this project)",
-      "2026-12-01 gemini-3.7-flash: rejected at probe (429: no free-tier quota (or rate limited) on this project)",
       "2026-12-01 gemini-3.6-flash: rejected at probe (429: no free-tier quota (or rate limited) on this project)",
       "2026-12-01 gemini-3.5-flash: rejected at probe (429: no free-tier quota (or rate limited) on this project)",
       "2026-12-01 gemini-4-carbon: standby candidate rejected at probe (429: no free-tier quota (or rate limited) on this project)",
@@ -71,7 +73,11 @@
       "2026-12-16 gemini-3.7-flash: rejected at probe (429: no free-tier quota (or rate limited) on this project)",
       "2026-12-16 gemini-3.6-flash: rejected at probe (429: no free-tier quota (or rate limited) on this project)",
       "2026-12-16 gemini-4-carbon: standby candidate rejected at probe (429: no free-tier quota (or rate limited) on this project)",
-      "2026-12-16 gemini-4-hydrogen: standby candidate rejected at probe (429: no free-tier quota (or rate limited) on this project)"
+      "2026-12-16 gemini-4-hydrogen: standby candidate rejected at probe (429: no free-tier quota (or rate limited) on this project)",
+      "2027-01-01 gemini-3.7-flash: rejected at probe (429: no free-tier quota (or rate limited) on this project)",
+      "2027-01-01 gemini-3.6-flash: rejected at probe (429: no free-tier quota (or rate limited) on this project)",
+      "2027-01-01 gemini-4-carbon: standby candidate rejected at probe (429: no free-tier quota (or rate limited) on this project)",
+      "2027-01-01 gemini-4-helium: standby candidate rejected at probe (429: no free-tier quota (or rate limited) on this project)"
     ]
   }
 }

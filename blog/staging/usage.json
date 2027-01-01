@@ -130,5 +130,15 @@
     },
     "requests": 8,
     "tokens": 0
+  },
+  "2027-01-01": {
+    "models": {
+      "gemini-3.6-flash": 2,
+      "gemini-3.7-flash": 2,
+      "gemini-4-carbon": 2,
+      "gemini-4-helium": 2
+    },
+    "requests": 8,
+    "tokens": 0
   }
 }
