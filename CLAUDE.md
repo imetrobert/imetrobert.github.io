@@ -75,6 +75,8 @@ to `blog/posts/` only after Approve. Generated and overwritten on each publish:
 
 Non-negotiables (full reasoning in `docs/blog-pipeline.md`):
 
+- Gemini calls that search go through the Interactions API (`scripts/interactions.py` builds the request
+  and converts the answer for the grounding guard); calls without search still use `generateContent`.
 - Section contract is three files: `gemini.py` (emits) → `parser.py` (splits) → `renderer.py`
   (renders). Add/rename/remove a section in all three, or it vanishes silently.
 - Run scripts from the repo root (`python3 scripts/xxx.py`), never `cd scripts`.

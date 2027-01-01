@@ -56,8 +56,8 @@ class Guard(unittest.TestCase):
         utils.reset_unavailable()
 
     def fake_post(self, refused_models):
-        def post(url, json=None, timeout=0):
-            model = url.split("/models/")[-1].split(":")[0]
+        def post(url, json=None, timeout=0, headers=None):
+            model = json.get("model") or url.split("/models/")[-1].split(":")[0]
             self.sent.append(model)
             return Resp(429) if model in refused_models else grounded_ok()
         gemini.requests.post = post

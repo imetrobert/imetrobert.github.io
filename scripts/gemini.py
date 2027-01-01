@@ -109,6 +109,8 @@ _TRANSIENT_STATUSES = (429, 500, 502, 503, 504)
 
 _BASE = "https://generativelanguage.googleapis.com/v1beta/models"
 
+import interactions
+
 
 def _tokens_used(response):
     """Total tokens Gemini reports for a call, or 0 if it said nothing.
@@ -117,7 +119,8 @@ def _tokens_used(response):
     discarded, so a run left no record of what it cost.
     """
     try:
-        return int(response.json().get("usageMetadata", {}).get("totalTokenCount", 0))
+        data = interactions.as_generate_content(response.json())
+        return int(data.get("usageMetadata", {}).get("totalTokenCount", 0))
     except Exception:
         return 0
 
@@ -145,13 +148,11 @@ def _call_gemini(api_key, prompt, max_output_tokens, temperature=0.55,
             {"category": "HARM_CATEGORY_DANGEROUS_CONTENT", "threshold": "BLOCK_ONLY_HIGH"}
         ]
     }
-    if use_search:
-        payload["tools"] = [{"google_search": {}}]
-        if read_urls:
-            # URL context: the model fetches the pages named in the prompt
-            # (plan_research.py gives it each vendor's own release notes) and
-            # the response records which URLs it really retrieved.
-            payload["tools"] = [{"url_context": {}}, {"google_search": {}}]
+    # Search calls go to the Interactions API (scripts/interactions.py); calls
+    # without search stay on generateContent above. read_urls adds URL context:
+    # the model fetches the pages named in the prompt (plan_research.py gives it
+    # each vendor's own release notes) and the response records which URLs it
+    # really retrieved.
 
     # Which models, in what order. `models` is an explicit list (used by
     # model_scout.py to test ONE model). Otherwise the order comes from
@@ -181,7 +182,12 @@ def _call_gemini(api_key, prompt, max_output_tokens, temperature=0.55,
         _requested = True
 
         print(f"Trying model: {model} (attempt {attempt+1}/{len(models_to_try)})")
-        url = f"{_BASE}/{model}:generateContent?key={api_key}"
+        if use_search:
+            url, body = interactions.INTERACTIONS_URL, interactions.payload(
+                model, prompt, max_output_tokens, read_urls)
+            extra = {"headers": interactions.headers(api_key)}
+        else:
+            url, body, extra = f"{_BASE}/{model}:generateContent?key={api_key}", payload, {}
 
         try:
             # A 503 says the model is busy, not broken — Google's own message
@@ -196,7 +202,7 @@ def _call_gemini(api_key, prompt, max_output_tokens, temperature=0.55,
                     print(f"  {response.status_code} is transient — retrying "
                           f"{model} in 45 s before falling back.")
                     time.sleep(45)
-                response = requests.post(url, json=payload, timeout=180)
+                response = requests.post(url, json=body, timeout=180, **extra)
                 # Counted here, not per run: this loop, the model fallback and
                 # the ungrounded retry below each fire their own request, and
                 # the daily quota counts requests.
@@ -248,8 +254,8 @@ def _call_gemini(api_key, prompt, max_output_tokens, temperature=0.55,
                           f"results. Trying the next model instead.")
                     continue
                 print(f"  {response.status_code} on {model}. Retrying without grounding.")
-                payload_no_ground = {k: v for k, v in payload.items() if k != "tools"}
-                r2 = requests.post(url, json=payload_no_ground, timeout=180)
+                payload_no_ground = {k: v for k, v in body.items() if k != "tools"}
+                r2 = requests.post(url, json=payload_no_ground, timeout=180, **extra)
                 record_gemini_request(model, _tokens_used(r2))
                 if r2.status_code == 200:
                     response = r2
@@ -260,7 +266,7 @@ def _call_gemini(api_key, prompt, max_output_tokens, temperature=0.55,
                 print(f"  Unexpected {response.status_code}: {response.text[:300]}")
                 continue
 
-            data       = response.json()
+            data       = interactions.as_generate_content(response.json())
             candidates = data.get('candidates', [])
             if not candidates:
                 continue

@@ -40,8 +40,7 @@ sys.path.insert(0, os.path.join(os.getcwd(), "scripts"))
 from utils import (is_standby_candidate, DEFAULT_MODEL_ORDER, discover_models, is_text_generation_model,
                    load_model_config, model_rank_key, record_gemini_request,
                    resolve_model_order, save_model_config, version_tuple)
-
-_BASE = "https://generativelanguage.googleapis.com/v1beta/models"
+import interactions
 
 REJECT_COOLDOWN_DAYS = 14      # probe failures: quota/availability changes
 QUALITY_COOLDOWN_DAYS = 30     # wrote a poor issue: models change slowly
@@ -143,16 +142,12 @@ def _grounded(candidate):
 def probe(api_key, model, post=None, sleep=time.sleep):
     """One small grounded request. Returns {"ok": bool, "reason": str}."""
     post = post or requests.post
-    url = f"{_BASE}/{model}:generateContent?key={api_key}"
-    payload = {
-        "contents": [{"role": "user", "parts": [{"text": PROBE_PROMPT}]}],
-        "generationConfig": {"maxOutputTokens": 1024, "temperature": 0.2},
-        "tools": [{"google_search": {}}],
-    }
+    url = interactions.INTERACTIONS_URL
+    payload = interactions.payload(model, PROBE_PROMPT, 1024)
     status = None
     for attempt in range(2):
         try:
-            r = post(url, json=payload, timeout=90)
+            r = post(url, json=payload, timeout=90, headers=interactions.headers(api_key))
         except Exception as exc:
             return {"ok": False, "reason": f"request failed ({type(exc).__name__})"}
         status = r.status_code
@@ -167,7 +162,7 @@ def probe(api_key, model, post=None, sleep=time.sleep):
         break
     if status == 200:
         try:
-            data = r.json()
+            data = interactions.as_generate_content(r.json())
             cand = (data.get("candidates") or [{}])[0]
             parts = (cand.get("content") or {}).get("parts") or []
             text = " ".join(p.get("text", "") for p in parts
@@ -181,7 +176,7 @@ def probe(api_key, model, post=None, sleep=time.sleep):
         return {"ok": True, "reason": "ok"}
     reasons = {
         429: "429: no free-tier quota (or rate limited) on this project",
-        404: "404: not callable with generateContent on this key",
+        404: "404: not callable on this key",
         400: "400: request rejected (search grounding unsupported?)",
         403: "403: API key rejected",
     }
