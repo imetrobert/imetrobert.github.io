@@ -312,5 +312,16 @@
   "message": "Finished normally.",
   "next": "",
   "detail": "Promo kit ready for 2026-12-01-chatgpts-new-accounting-plugin-can-reconcile-transactions-what-it.html"
+ },
+ {
+  "at": "2027-01-01T17:00:00Z",
+  "run": "53169615952",
+  "kind": "regenerate",
+  "status": "failed",
+  "code": "UNGROUNDED_REJECTED",
+  "message": "No Gemini model returned an answer backed by live web search, so nothing was changed (on purpose).",
+  "next": "Run again later. Text written without search presents old news as current.",
+  "detail": "All Gemini models failed to produce a search-grounded answer. Nothing was staged or changed, on purpose: text written without live search presents old releases as current news. Try again later; if it keeps happening, check the log lines above for 429, 400 and UNGROUNDED.",
+  "month": "December 2026"
  }
 ]
