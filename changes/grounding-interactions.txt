@@ -1,0 +1,215 @@
+@@@ FILE: scripts/gemini.py
+@@@ FIND
+_BASE = "https://generativelanguage.googleapis.com/v1beta/models"
+@@@ REPLACE
+_BASE = "https://generativelanguage.googleapis.com/v1beta/models"
+
+import interactions
+@@@ END
+@@@ FIND
+    try:
+        return int(response.json().get("usageMetadata", {}).get("totalTokenCount", 0))
+    except Exception:
+@@@ REPLACE
+    try:
+        data = interactions.as_generate_content(response.json())
+        return int(data.get("usageMetadata", {}).get("totalTokenCount", 0))
+    except Exception:
+@@@ END
+@@@ FIND
+    if use_search:
+        payload["tools"] = [{"google_search": {}}]
+        if read_urls:
+            # URL context: the model fetches the pages named in the prompt
+            # (plan_research.py gives it each vendor's own release notes) and
+            # the response records which URLs it really retrieved.
+            payload["tools"] = [{"url_context": {}}, {"google_search": {}}]
+@@@ REPLACE
+    # Search calls go to the Interactions API (scripts/interactions.py); calls
+    # without search stay on generateContent above. read_urls adds URL context:
+    # the model fetches the pages named in the prompt (plan_research.py gives it
+    # each vendor's own release notes) and the response records which URLs it
+    # really retrieved.
+@@@ END
+@@@ FIND
+        url = f"{_BASE}/{model}:generateContent?key={api_key}"
+@@@ REPLACE
+        if use_search:
+            url, body = interactions.INTERACTIONS_URL, interactions.payload(
+                model, prompt, max_output_tokens, read_urls)
+            extra = {"headers": interactions.headers(api_key)}
+        else:
+            url, body, extra = f"{_BASE}/{model}:generateContent?key={api_key}", payload, {}
+@@@ END
+@@@ FIND
+                response = requests.post(url, json=payload, timeout=180)
+@@@ REPLACE
+                response = requests.post(url, json=body, timeout=180, **extra)
+@@@ END
+@@@ FIND
+                payload_no_ground = {k: v for k, v in payload.items() if k != "tools"}
+                r2 = requests.post(url, json=payload_no_ground, timeout=180)
+@@@ REPLACE
+                payload_no_ground = {k: v for k, v in body.items() if k != "tools"}
+                r2 = requests.post(url, json=payload_no_ground, timeout=180, **extra)
+@@@ END
+@@@ FIND
+            data       = response.json()
+            candidates
+@@@ REPLACE
+            data       = interactions.as_generate_content(response.json())
+            candidates
+@@@ END
+@@@ FILE: scripts/model_scout.py
+@@@ FIND
+                   resolve_model_order, save_model_config, version_tuple)
+
+_BASE = "https://generativelanguage.googleapis.com/v1beta/models"
+@@@ REPLACE
+                   resolve_model_order, save_model_config, version_tuple)
+import interactions
+@@@ END
+@@@ FIND
+    url = f"{_BASE}/{model}:generateContent?key={api_key}"
+    payload = {
+        "contents": [{"role": "user", "parts": [{"text": PROBE_PROMPT}]}],
+        "generationConfig": {"maxOutputTokens": 1024, "temperature": 0.2},
+        "tools": [{"google_search": {}}],
+    }
+@@@ REPLACE
+    url = interactions.INTERACTIONS_URL
+    payload = interactions.payload(model, PROBE_PROMPT, 1024)
+@@@ END
+@@@ FIND
+            r = post(url, json=payload, timeout=90)
+@@@ REPLACE
+            r = post(url, json=payload, timeout=90, headers=interactions.headers(api_key))
+@@@ END
+@@@ FIND
+            data = r.json()
+@@@ REPLACE
+            data = interactions.as_generate_content(r.json())
+@@@ END
+@@@ FIND
+404: "404: not callable with generateContent on this key",
+@@@ REPLACE
+404: "404: not callable on this key",
+@@@ END
+@@@ FILE: scripts/test_quota_guard.py
+@@@ FIND
+        def post(url, json=None, timeout=0):
+            model = url.split("/models/")[-1].split(":")[0]
+@@@ REPLACE
+        def post(url, json=None, timeout=0, headers=None):
+            model = json.get("model") or url.split("/models/")[-1].split(":")[0]
+@@@ END
+@@@ NEW FILE: scripts/interactions.py
+"""
+Search-grounded calls use Google's Interactions API, the request form its
+grounding documentation shows. This module builds that request and turns the
+answer (a list of "steps") back into the generateContent shape the rest of the
+pipeline reads, so the grounding guard, plan research, the usage ledger and the
+parsers did not have to change. Docs: https://ai.google.dev/gemini-api/docs/google-search
+"""
+
+INTERACTIONS_URL = "https://generativelanguage.googleapis.com/v1beta/interactions"
+
+
+def headers(api_key):
+    return {"x-goog-api-key": api_key, "Api-Revision": "2026-05-20"}
+
+
+def payload(model, prompt, max_output_tokens, read_urls=False):
+    """No temperature: the Interactions generation_config does not list it."""
+    tools = [{"type": "google_search"}]
+    if read_urls:
+        tools.insert(0, {"type": "url_context"})
+    return {
+        "model": model,
+        "input": prompt,
+        "tools": tools,
+        "generation_config": {"max_output_tokens": max_output_tokens},
+        "store": False,
+    }
+
+
+def _items(value):
+    if isinstance(value, dict):
+        return [value]
+    return [v for v in (value or []) if isinstance(v, dict)]
+
+
+def as_generate_content(data):
+    """Interaction JSON -> generateContent JSON. Anything without "steps" or
+    "status" is returned untouched."""
+    if not isinstance(data, dict) or ("steps" not in data and "status" not in data):
+        return data
+    usage = data.get("usage") or {}
+    meta = {"totalTokenCount": usage.get("total_tokens") or 0,
+            "thoughtsTokenCount": usage.get("total_thought_tokens") or 0}
+    status = data.get("status") or "completed"
+    if status not in ("completed", "incomplete"):
+        print(f"  Interaction ended with status '{status}': {str(data.get('errors') or '')[:300]}")
+        return {"candidates": [], "usageMetadata": meta}
+
+    texts, queries, chunks, supports, urls, seen = [], [], [], [], [], {}
+    entry_point = None
+    for step in _items(data.get("steps")):
+        kind = step.get("type")
+        if kind == "google_search_call":
+            queries += [q for q in ((step.get("arguments") or {}).get("queries") or []) if q]
+        elif kind == "google_search_result" and not step.get("is_error"):
+            for item in _items(step.get("result")):
+                if item.get("search_suggestions") or item.get("rendered_content"):
+                    entry_point = {"renderedContent": item.get("search_suggestions")
+                                   or item.get("rendered_content")}
+        elif kind == "url_context_result":
+            for item in _items(step.get("result")):
+                urls.append({"retrievedUrl": item.get("url") or "",
+                             "urlRetrievalStatus": str(item.get("status") or "").upper()})
+        elif kind == "model_output":
+            blocks = []
+            for block in _items(step.get("content")):
+                if block.get("type") != "text":
+                    continue
+                text = block.get("text") or ""
+                blocks.append(text)
+                raw = text.encode("utf-8")          # citation offsets count bytes
+                for note in _items(block.get("annotations")):
+                    if note.get("type") != "url_citation":
+                        continue
+                    key = (note.get("url") or "", note.get("title") or "")
+                    if key not in seen:
+                        seen[key] = len(chunks)
+                        chunks.append({"web": {"uri": key[0], "title": key[1]}})
+                    part = raw[note.get("start_index") or 0:note.get("end_index") or 0]
+                    supports.append({"segment": {"text": part.decode("utf-8", "ignore")},
+                                     "groundingChunkIndices": [seen[key]]})
+            if blocks:
+                texts.append("".join(blocks))
+
+    grounding = {"webSearchQueries": queries, "groundingChunks": chunks,
+                 "groundingSupports": supports}
+    if entry_point:
+        grounding["searchEntryPoint"] = entry_point
+    candidate = {
+        "finishReason": "MAX_TOKENS" if status == "incomplete" else "STOP",
+        "content": {"parts": [{"text": "\n".join(texts)}]},
+        "groundingMetadata": grounding,
+        "urlContextMetadata": {"urlMetadata": urls},
+    }
+    return {"candidates": [candidate], "usageMetadata": meta}
+@@@ END
+@@@ FILE: CLAUDE.md
+@@@ FIND
+- Section contract is three files: `gemini.py` (emits) → `parser.py` (splits) → `renderer.py`
+  (renders). Add/rename/remove a section in all three, or it vanishes silently.
+@@@ REPLACE
+- Gemini calls that search go through the Interactions API (`scripts/interactions.py` builds the request
+  and converts the answer for the grounding guard); calls without search still use `generateContent`.
+- Section contract is three files: `gemini.py` (emits) → `parser.py` (splits) → `renderer.py`
+  (renders). Add/rename/remove a section in all three, or it vanishes silently.
+@@@ END
+@@@ APPEND: docs/HISTORY.md
+- 2027-01-01 [Claude]: Gemini search calls (blog, plan research, AI answer check, model scout probe) now use the Interactions API (scripts/interactions.py converts the answer to the old shape) because generateContent returned 200 with no grounding metadata. No temperature or custom safety settings on search calls; non-search calls unchanged. Two-line change to the fake in test_quota_guard.py for the new request form. scripts/interactions.py added to the repo guide (CLAUDE.md).
+@@@ END
