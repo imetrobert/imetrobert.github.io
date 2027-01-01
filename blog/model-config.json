@@ -26,6 +26,7 @@
   },
   "mode": "auto",
   "order": [
+    "gemini-3.5-flash",
     "gemini-2.5-flash",
     "gemini-2.5-flash-lite"
   ],
@@ -64,7 +65,7 @@
     }
   },
   "scout": {
-    "last_run": "2027-01-01T19:45:31Z",
+    "last_run": "2027-01-01T21:19:15Z",
     "log": [
       "2026-12-16 gemini-3.7-flash: rejected at probe (429: no free-tier quota (or rate limited) on this project)",
       "2026-12-16 gemini-3.6-flash: rejected at probe (429: no free-tier quota (or rate limited) on this project)",
