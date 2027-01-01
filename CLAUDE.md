@@ -83,7 +83,7 @@ Non-negotiables (full reasoning in `docs/blog-pipeline.md`):
 - CSS classes `.roberts-take`, `.roberts-header`, `.roberts-body` are load-bearing for
   `inject_take.py`; do not rename them.
 - Monthly generation must be search-grounded; no silent ungrounded retry. Only PROVEN models
-  may lead: the baseline (`gemini-2.5-flash`, `-flash-lite`, `gemini-2.0-flash`) plus whatever
+  may lead: the baseline (`gemini-3.5-flash`, then `gemini-2.5-flash`, `-flash-lite`) plus whatever
   `scripts/model_scout.py` has qualified in `blog/model-config.json` (monthly probe in `model-scout.yml`; the full trial runs only on demand,
   or "Test for new models now" on the preview page). Best proven model leads automatically;
   "Pin" on the preview page overrides. Never make an unproven model lead.

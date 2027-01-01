@@ -76,7 +76,7 @@ class Standby(unittest.TestCase):
         ms.run_scout("k", c, ["gemini-4-hydrogen"], probe_fn=self.ok, trial_fn=self.trial, now=NOW, full_trial=True)
         self.assertEqual(c["qualified"]["gemini-4-hydrogen"]["role"], "standby")
         order = utils.resolve_model_order(c)
-        self.assertEqual(order[0], "gemini-2.5-flash")
+        self.assertEqual(order[0], "gemini-3.5-flash")
         self.assertEqual(order[1], "gemini-4-hydrogen")
         self.assertIn("gemini-2.5-flash-lite", order)
 
@@ -131,13 +131,13 @@ class Scout(unittest.TestCase):
         c = cfg()
         ms.run_scout("k", c, ["gemini-3.7-flash"], probe_fn=lambda k, m: {"ok": True, "reason": "ok"},
                      trial_fn=lambda k, m: {"ok": False, "reason": "quality: desk_words 90 < 250", "checks": {}}, now=NOW)
-        self.assertEqual(utils.resolve_model_order(c)[0], "gemini-2.5-flash")
+        self.assertEqual(utils.resolve_model_order(c)[0], "gemini-3.5-flash")
         self.assertIn("quality", c["rejected"]["gemini-3.7-flash"]["reason"])
         self.assertEqual(c["rejected"]["gemini-3.7-flash"]["retry_after"], "2026-12-11T00:00:00Z")
     def test_leader_demoted_when_it_stops_working(self):
         c = cfg(qualified={"gemini-3.7-flash": {"at": "x"}})
         ms.run_scout("k", c, [], probe_fn=lambda k, m: {"ok": False, "reason": "429"}, trial_fn=self.passing_trial, now=NOW)
-        self.assertEqual(utils.resolve_model_order(c)[0], "gemini-2.5-flash")
+        self.assertEqual(utils.resolve_model_order(c)[0], "gemini-3.5-flash")
         self.assertIn("gemini-3.7-flash", c["rejected"])
     def test_no_candidates_no_calls(self):
         c = cfg(); calls = []

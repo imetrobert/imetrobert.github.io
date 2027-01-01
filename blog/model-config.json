@@ -32,11 +32,6 @@
   "pinned": "",
   "qualified": {},
   "rejected": {
-    "gemini-3.5-flash": {
-      "at": "2027-01-01T19:45:31Z",
-      "reason": "quality: developments 2 < 5; spotlight 0 < 2; actions 0 < 3; predictions 0 < 3; desk_words 0 < 250; question 0 < 1",
-      "retry_after": "2027-01-31T19:45:31Z"
-    },
     "gemini-3.6-flash": {
       "at": "2027-01-01T18:31:23Z",
       "reason": "429: no free-tier quota (or rate limited) on this project",

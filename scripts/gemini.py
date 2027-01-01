@@ -87,9 +87,9 @@ def generate_blog_with_gemini(api_key, topic=None, coverage_date=None):
     # search the model writes from training data and presents last year's
     # releases as this month's news. That happened once and went out under the
     # issue's name, so an ungrounded answer is now a failed run, not a draft.
-    result = _call_gemini(api_key, prompt, max_output_tokens=8192,
+    result = _call_gemini(api_key, prompt, max_output_tokens=16384,
                           temperature=0.55, use_search=True, min_chars=200,
-                          require_grounding=True)
+                          require_grounding=True, reject_truncated=True)
     return result
 
 

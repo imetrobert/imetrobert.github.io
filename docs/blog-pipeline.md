@@ -639,7 +639,8 @@ while `July 2062` parsed cleanly and would have generated a nonsense issue.
 
 ### The fallback model degrades judgment, not facts
 
-`MODELS_TO_TRY` leads with `gemini-2.5-flash`; the fallbacks reliably produce
+`utils.DEFAULT_MODEL_ORDER` leads with `gemini-3.5-flash` (since 2027-01-01; the 2.5 models
+answered without searching); the fallbacks reliably produce
 the *reported* half of an issue and flatten the *judgment* half — strategic
 reads, the Desk, the predictions — into restated news. Since the judgment half
 is the product now, availability must not silently buy a weaker issue:

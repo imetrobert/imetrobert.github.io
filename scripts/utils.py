@@ -100,7 +100,8 @@ MODEL_DAILY_LIMITS = {
 
 # Fallback order when there is no config file. Flash leads because the issue is
 # half judgment now and the lighter models flatten it into restated news.
-DEFAULT_MODEL_ORDER = ["gemini-2.5-flash", "gemini-2.5-flash-lite"]
+# 2027-01-01: 3.5-flash heads the list because the 2.5 models answer without searching.
+DEFAULT_MODEL_ORDER = ["gemini-3.5-flash", "gemini-2.5-flash", "gemini-2.5-flash-lite"]
 
 
 def load_model_config(path=None):

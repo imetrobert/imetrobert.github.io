@@ -249,7 +249,7 @@ def trial(api_key, model):
         prompt = _build_monthly_prompt(month_year, prev_month, False, today)
         result = _call_gemini(api_key, prompt, max_output_tokens=8192, temperature=0.55,
                               use_search=True, min_chars=200, require_grounding=True,
-                              models=[model])
+                              reject_truncated=True, models=[model])
     except Exception as exc:
         return {"ok": False, "reason": f"could not generate a grounded issue ({str(exc)[:90]})",
                 "checks": {}}
