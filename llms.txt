@@ -29,6 +29,7 @@ and link to the source URL of the issue you are quoting.
 
 ## Issues
 
+- [Claude can now send and save files in your connected office apps directly](https://www.imetrobert.com/blog/posts/2027-01-01-claude-can-now-send-and-save-files-in-your-connected-office-apps.html) — January 01, 2027. Claude can now send and save files directly within connected office applications.
 - [ChatGPT's new Accounting plugin can reconcile transactions: what it means for small bookkeeping firms](https://www.imetrobert.com/blog/posts/2026-12-01-chatgpts-new-accounting-plugin-can-reconcile-transactions-what-it.html) — December 01, 2026. ChatGPT's new Accounting plugin can now reconcile transactions and draft reports, a practical step forward for many small Canadian businesses.
 - [Ottawa commits $1.6B to Cohere for sovereign AI: what it means for Canadian data control](https://www.imetrobert.com/blog/posts/2026-11-02-ottawa-commits-16b-to-cohere-for-sovereign-ai-what-it-means-for.html) — November 02, 2026. The Canadian government’s commitment of up to $1.6 billion in Cohere is a clear signal of national intent in the AI race.
 - [TD Bank commits $25M to Cohere for Canadian AI development](https://www.imetrobert.com/blog/posts/2026-10-02-td-bank-commits-25m-to-cohere-for-canadian-ai-development.html) — October 02, 2026. TD Bank announced a $25 million strategic investment in Cohere for Canadian AI development. This move signals a critical focus on domestic AI capabilities...

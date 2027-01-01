@@ -367,5 +367,25 @@
   "next": "",
   "detail": "generated staging for December 2026",
   "month": "December 2026"
+ },
+ {
+  "at": "2027-01-01T21:07:20Z",
+  "run": "53199713662",
+  "kind": "linkedin",
+  "status": "ok",
+  "code": "OK",
+  "message": "Finished normally.",
+  "next": "",
+  "detail": "LinkedIn draft ready for 2027-01-01-claude-can-now-send-and-save-files-in-your-connected-office-apps.html"
+ },
+ {
+  "at": "2027-01-01T21:07:26Z",
+  "run": "53199713662",
+  "kind": "promo",
+  "status": "failed",
+  "code": "PROMO_REJECTED",
+  "message": "The promo kit (hook options, French version or follow-up posts) or a comment reply broke a rule twice in a row, so nothing was saved.",
+  "next": "Run 'Promo kit' (or 'Reply helper') again; a different draft usually passes. If it repeats, the DETAIL line names the rule; see scripts/promo_kit.py (_clean_post, parse_drip).",
+  "detail": "French post is 2218 characters (allowed 700 to 1900)"
  }
 ]
