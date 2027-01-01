@@ -133,12 +133,16 @@
   },
   "2027-01-01": {
     "models": {
+      "gemini-2.5-flash": 8,
+      "gemini-3.5-flash": 2,
       "gemini-3.6-flash": 2,
       "gemini-3.7-flash": 2,
       "gemini-4-carbon": 2,
-      "gemini-4-helium": 2
+      "gemini-4-helium": 2,
+      "gemini-4-hydrogen": 1,
+      "gemini-4-neon": 1
     },
-    "requests": 8,
-    "tokens": 0
+    "requests": 20,
+    "tokens": 19068
   }
 }
