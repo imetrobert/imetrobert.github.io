@@ -75,7 +75,7 @@ Functions and snippets: https://raw.githubusercontent.com/imetrobert/imetrobert.
 ## `scripts/games_noindex.py` (2 KB) — Make sure every game in games/ carries a noindex tag, so none ever shows up in search (books/ are public since
 - `icons` 14-17
 
-## `scripts/gemini.py` (82 KB) — Gemini API integration and prompt construction for the monthly blog generator.
+## `scripts/gemini.py` (83 KB) — Gemini API integration and prompt construction for the monthly blog generator.
 Functions and snippets: https://raw.githubusercontent.com/imetrobert/imetrobert.github.io/main/docs/code/gemini/INDEX.md
 
 ## `scripts/generate-blog.py` (6 KB) — Entry point for the monthly blog generator.
@@ -88,6 +88,12 @@ Functions and snippets: https://raw.githubusercontent.com/imetrobert/imetrobert.
 - `clean` 42-50
 - `to_html` 53-66
 - `inject` 69-98
+
+## `scripts/interactions.py` (4 KB) — Search-grounded calls use Google's Interactions API, the request form its
+- `headers` 12-13
+- `payload` 16-27
+- `_items` 30-33
+- `as_generate_content` 36-95
 
 ## `scripts/linkedin_hint.py` (2 KB) — A small, dismissible banner shown ONLY inside LinkedIn's in-app browser.
 
@@ -110,21 +116,21 @@ Functions and snippets: https://raw.githubusercontent.com/imetrobert/imetrobert.
 - `main` 27-31
 
 ## `scripts/model_scout.py` (16 KB) — model_scout.py: find, test and rank Gemini models so the blog always leads with
-- `now_utc` 57-58
-- `iso` 61-62
-- `parse_iso` 65-69
-- `is_candidate` 76-85
-- `pick_candidates` 88-111
-- `pick_standby_candidates` 114-130
-- `_grounded` 137-140
-- `probe` 143-188
-- `_words` 195-196
-- `score_issue` 199-240
-- `trial` 243-264
-- `_log` 271-275
-- `_reject` 278-281
-- `run_scout` 284-361
-- `main` 364-382
+- `now_utc` 56-57
+- `iso` 60-61
+- `parse_iso` 64-68
+- `is_candidate` 75-84
+- `pick_candidates` 87-110
+- `pick_standby_candidates` 113-129
+- `_grounded` 136-139
+- `probe` 142-183
+- `_words` 190-191
+- `score_issue` 194-235
+- `trial` 238-259
+- `_log` 266-270
+- `_reject` 273-276
+- `run_scout` 279-356
+- `main` 359-377
 
 ## `scripts/og_image.py` (4 KB) — Builds the 1200x630 Open Graph card shared on LinkedIn/X/Facebook.
 - `_font` 37-43
