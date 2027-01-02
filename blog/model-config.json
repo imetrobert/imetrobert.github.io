@@ -43,6 +43,11 @@
       "reason": "429: no free-tier quota (or rate limited) on this project",
       "retry_after": "2027-01-15T18:31:23Z"
     },
+    "gemini-3.8-flash": {
+      "at": "2027-01-02T03:01:12Z",
+      "reason": "could not generate a grounded issue (All Gemini models failed to produce a search-grounded answer. Nothing was staged or change)",
+      "retry_after": "2027-02-01T03:01:12Z"
+    },
     "gemini-4-carbon": {
       "at": "2027-01-01T18:31:23Z",
       "reason": "429: no free-tier quota (or rate limited) on this project",
@@ -65,10 +70,8 @@
     }
   },
   "scout": {
-    "last_run": "2027-01-01T21:19:15Z",
+    "last_run": "2027-01-02T03:01:12Z",
     "log": [
-      "2026-12-16 gemini-3.7-flash: rejected at probe (429: no free-tier quota (or rate limited) on this project)",
-      "2026-12-16 gemini-3.6-flash: rejected at probe (429: no free-tier quota (or rate limited) on this project)",
       "2026-12-16 gemini-4-carbon: standby candidate rejected at probe (429: no free-tier quota (or rate limited) on this project)",
       "2026-12-16 gemini-4-hydrogen: standby candidate rejected at probe (429: no free-tier quota (or rate limited) on this project)",
       "2027-01-01 gemini-3.7-flash: rejected at probe (429: no free-tier quota (or rate limited) on this project)",
@@ -78,7 +81,9 @@
       "2027-01-01 gemini-3.5-flash: probe passed, running a full trial issue",
       "2027-01-01 gemini-3.5-flash: rejected after trial (quality: developments 2 < 5; spotlight 0 < 2; actions 0 < 3; predictions 0 < 3; desk_words 0 < 250; question 0 < 1)",
       "2027-01-01 gemini-4-hydrogen: standby candidate rejected at probe (empty answer)",
-      "2027-01-01 gemini-4-neon: standby candidate rejected at probe (empty answer)"
+      "2027-01-01 gemini-4-neon: standby candidate rejected at probe (empty answer)",
+      "2027-01-02 gemini-3.8-flash: probe passed, running a full trial issue",
+      "2027-01-02 gemini-3.8-flash: rejected after trial (could not generate a grounded issue (All Gemini models failed to produce a search-grounded answer. Nothing was staged or change))"
     ]
   }
 }
