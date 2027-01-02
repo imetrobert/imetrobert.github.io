@@ -4,34 +4,38 @@ Written automatically when a workflow fails (shared robot: aiwithrobert-root scr
 Free Claude: match the error lines below in https://raw.githubusercontent.com/imetrobert/aiwithrobert-root/main/docs/WORKFLOW-ERRORS.md (common errors) and docs/errors/<this repo, lower case>.md there, then answer
 with ONE change file or the button to press. If the run below is older than the email Robert got, ask him to paste the lines.
 
-- Workflow: Promo kit (promo-kit.yml)
-- When: 2027-01-02T02:57:16Z  (written 2027-01-02 02:58 UTC)
-- Commit: Promo kit updated
-- Run page: https://github.com/imetrobert/imetrobert.github.io/actions/runs/53238851867
+- Workflow: Model Scout (find the best working free Gemini model) (model-scout.yml)
+- When: 2027-01-02T03:09:40Z  (written 2027-01-02 03:24 UTC)
+- Commit: chore: refresh code map [skip ci]
+- Run page: https://github.com/imetrobert/imetrobert.github.io/actions/runs/53240137937
 
-## Job "promo" failed at step: Build the promo kit
+## Job "scout" failed at step: Commit the result
 Errors reported by GitHub:
 ```
 Process completed with exit code 1.
-The promo kit (hook options, French version or follow-up posts) or a comment reply broke a rule twice in a row, so nothing was saved. Run 'Promo kit' (or 'Reply helper') again; a different draft usually passes. If it repeats, the DETAIL line names the rule; see scripts/promo_kit.py (_clean_post, parse_drip).
+```
+Lines that mention a failure or error:
+```
+error: failed to push some refs to 'https://github.com/imetrobert/imetrobert.github.io'
+error: could not apply ece7da2... Model scout: update proven models — 2027-01-02
 ```
 Output before the error:
 ```
-  Finish reason: STOP
-  SUCCESS: 2700 chars from gemini-2.5-flash-lite
-  QUOTA: 37 request(s) today from this pipeline (145,073 tokens). Daily requests are the free-tier limit repeated testing actually hits. Other apps using this API key draw on the same quota and are not counted here.
-  LITE MODEL: gemini-2.5-flash-lite is a lite-tier model. The reported half of an issue holds up on lite; the judgment half — strategic reads, the Desk, the predictions — flattens into restated news. Read those sections closely. This fires whether lite is the configured leader or a fallback.
-Trying model: gemini-2.5-flash-lite (attempt 1/3)
-  HTTP status: 200
-  Finish reason: STOP
-  SUCCESS: 2655 chars from gemini-2.5-flash-lite
-  QUOTA: 38 request(s) today from this pipeline (148,440 tokens). Daily requests are the free-tier limit repeated testing actually hits. Other apps using this API key draw on the same quota and are not counted here.
-  LITE MODEL: gemini-2.5-flash-lite is a lite-tier model. The reported half of an issue holds up on lite; the judgment half — strategic reads, the Desk, the predictions — flattens into restated news. Read those sections closely. This fires whether lite is the configured leader or a fallback.
-Promo kit failed: French post is 2173 characters (allowed 700 to 1900)
-  RESULT: FAILED [PROMO_REJECTED] The promo kit (hook options, French version or follow-up posts) or a comment reply broke a rule twice in a row, so nothing was saved.
-  NEXT STEP: Run 'Promo kit' (or 'Reply helper') again; a different draft usually passes. If it repeats, the DETAIL line names the rule; see scripts/promo_kit.py (_clean_post, parse_drip).
-  DETAIL: French post is 2173 characters (allowed 700 to 1900)
-##[error]The promo kit (hook options, French version or follow-up posts) or a comment reply broke a rule twice in a row, so nothing was saved. Run 'Promo kit' (or 'Reply helper') again; a different draft usually passes. If it repeats, the DETAIL line names the rule; see scripts/promo_kit.py (_clean_
+ * branch            main       -> FETCH_HEAD
+   cb07676..7679df9  main       -> origin/main
+Auto-merging blog/model-config.json
+CONFLICT (content): Merge conflict in blog/model-config.json
+Auto-merging blog/staging/usage.json
+CONFLICT (content): Merge conflict in blog/staging/usage.json
+Rebasing (1/1)
+error: could not apply ece7da2... Model scout: update proven models — 2027-01-02
+hint: Resolve all conflicts manually, mark them as resolved with
+hint: "git add/rm <conflicted_files>", then run "git rebase --continue".
+hint: You can instead skip this commit: run "git rebase --skip".
+hint: To abort and get back to the state before "git rebase", run "git rebase --abort".
+hint: Disable this message with "git config set advice.mergeConflict false"
+Could not apply ece7da2... # Model scout: update proven models — 2027-01-02
+Rebase conflict; cannot retry automatically.
 ##[error]Process completed with exit code 1.
 ```
 
