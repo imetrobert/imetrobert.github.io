@@ -318,7 +318,7 @@ Functions and snippets: https://raw.githubusercontent.com/imetrobert/imetrobert.
 - `RunLog` 226-281
 - `WorkflowWiring` 284-290
 
-## `scripts/test_promo.py` (5 KB) — Offline tests for scripts/promo_kit.py, scripts/reply_helper.py and their cards (stubbed model).
+## `scripts/test_promo.py` (6 KB) — Offline tests for scripts/promo_kit.py, scripts/reply_helper.py and their cards (stubbed model).
 - `check` 10-12
 - `drip_raw` 17-21
 - `fake` 46-48
@@ -351,15 +351,16 @@ Functions and snippets: https://raw.githubusercontent.com/imetrobert/imetrobert.
 
 ## `scripts/verify_gemini_key.py` (0 KB) — Verifies GEMINI_API_KEY is set and valid. Called by monthly-blog.yml.
 
-## `scripts/write_nothing_pending_placeholder.py` (17 KB) — Writes a friendly "nothing pending" page to blog/staging/preview.html.
+## `scripts/write_nothing_pending_placeholder.py` (20 KB) — Writes a friendly "nothing pending" page to blog/staging/preview.html.
 - `next_generation_date` 20-26
-- `latest_issue` 149-161
-- `linkedin_card` 164-181
-- `_ics` 185-200
-- `_box` 203-204
-- `promo_card` 207-225
-- `promo_missing_card` 228-231
-- `reply_card` 234-243
-- `build_html` 245-270
-- `build_rolled_back_html` 273-281
-- `write_page` 284-311
+- `latest_issue` 196-208
+- `linkedin_card` 211-228
+- `_ics` 232-247
+- `_box` 250-251
+- `promo_card` 254-272
+- `promo_missing_card` 275-278
+- `scout_card` 281-286
+- `reply_card` 289-298
+- `build_html` 300-326
+- `build_rolled_back_html` 329-337
+- `write_page` 340-367
