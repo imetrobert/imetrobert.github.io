@@ -3,10 +3,12 @@ gemini.py
 Gemini API integration and prompt construction for the monthly blog generator.
 """
 
+import re
 import time
 import requests
 from datetime import datetime, timedelta
 from utils import (BRAND, clean_ai_content, STOCK_VOICE_PHRASES, CANADIAN_HOUSEHOLD_BRANDS,
+                   household_canadian_brands,
                    record_gemini_request, requests_today, load_model_config,
                    save_model_config, new_models_available,
                    resolve_model_order,
@@ -90,7 +92,84 @@ def generate_blog_with_gemini(api_key, topic=None, coverage_date=None):
     result = _call_gemini(api_key, prompt, max_output_tokens=16384,
                           temperature=0.55, use_search=True, min_chars=200,
                           require_grounding=True, reject_truncated=True)
-    return result
+    return _enforce_spotlight(api_key, result, month_year)
+
+
+def _spotlight_shape(body):
+    """(number of items, household brands named) as the renderer will see the section."""
+    from parser import parse_spotlight_items
+    items = parse_spotlight_items(body) if body else []
+    brands = household_canadian_brands(" ".join(
+        (i.get("org") or "") + " " + (i.get("body") or "") for i in items))
+    return len(items), brands
+
+
+def _enforce_spotlight(api_key, result, month_year):
+    """Ask once more for the Canadian Spotlight when it is short or names no household brand.
+
+    The December 2026 issue shipped with 2 items and no household name although the prompt
+    asked for both. One search-grounded call rewrites just that section. Anything that goes
+    wrong keeps the original issue: this step can never fail a run."""
+    try:
+        from parser import parse_sections
+        content = result["content"]
+        sections = parse_sections(content)
+        old = sections.get("CANADIAN SPOTLIGHT", "")
+        count, brands = _spotlight_shape(old)
+        if count >= 3 and brands:
+            return result
+        why = f"{count} item(s), " + ("a household brand named" if brands else "no household brand")
+        print(f"  SPOTLIGHT CHECK: {why}. Asking once for a new section.")
+
+        prompt = f"""{_EDITORIAL_PREAMBLE}
+
+You are rewriting ONE section, CANADIAN SPOTLIGHT, of the {month_year} issue of {BRAND}.
+Today is {datetime.now().strftime("%B %d, %Y")}. Use Google Search to find REAL news from {month_year} ONLY.
+Never invent an event, company, date or statistic, and never report anything dated after today.
+
+KEY AI DEVELOPMENTS already in this issue (do not repeat any of these):
+{sections.get("KEY AI DEVELOPMENTS", "")}
+
+THE SECTION AS IT STANDS (keep what is properly sourced and qualifies):
+{old or "(missing)"}
+
+SPECIFICATION:
+{_spotlight_spec(month_year)}
+
+GUIDANCE: include at least one household-name Canadian company deploying AI, and return three items.
+
+Return ONLY the three items, in plain text, with no header, preamble or commentary."""
+        reply = _call_gemini(api_key, prompt, max_output_tokens=8192, temperature=0.55,
+                             use_search=True, min_chars=200, require_grounding=True,
+                             reject_truncated=True)["content"]
+        new = parse_sections(reply).get("CANADIAN SPOTLIGHT") or reply
+        new = re.sub(r"\A\s*CANADIAN SPOTLIGHT[ \t]*:?[ \t]*\n", "", new).strip()
+
+        new_count, new_brands = _spotlight_shape(new)
+        no_worse = new_count >= min(count, 3) and (new_brands or not brands)
+        better = new_count > count or (new_brands and not brands)
+        if not (no_worse and better):
+            print(f"  SPOTLIGHT KEPT: the new section was no better ({new_count} item(s), "
+                  f"{'a' if new_brands else 'no'} household brand). Keeping the original.")
+            return result
+
+        header = re.search(r"(?m)^CANADIAN SPOTLIGHT[ \t]*:?[ \t]*$", content)
+        desk = re.search(r"(?m)^FROM ROBERTS DESK", content)
+        if old:
+            content = content.replace(old, new, 1)
+        elif header:
+            content = content[:header.end()] + "\n" + new + "\n" + content[header.end():]
+        elif desk:
+            content = content[:desk.start()] + "CANADIAN SPOTLIGHT\n" + new + "\n\n" + content[desk.start():]
+        else:
+            print("  SPOTLIGHT KEPT: no place found for the new section. Keeping the original.")
+            return result
+        print(f"  SPOTLIGHT REPLACED: old section ({why}) swapped for {new_count} item(s) "
+              f"naming {', '.join(new_brands) or 'no household brand'}.")
+        return dict(result, content=content)
+    except Exception as exc:
+        print(f"  SPOTLIGHT KEPT: the follow-up failed ({str(exc)[:200]}). Keeping the original.")
+        return result
 
 
 # Flash first, lite as the fallback. The issue is now half original judgment —
@@ -805,19 +884,64 @@ length. This note overrides "Open on the observation itself" for this issue.
 _PLAN_BLOCK = ""
 
 
+# The Canadian Spotlight rules, shared by the monthly prompt and the one follow-up call in
+# _enforce_spotlight(). {month_year} and {brand_examples} are filled by _spotlight_spec().
+_SPEC_CANADIAN_SPOTLIGHT = """CANADIAN SPOTLIGHT (MINIMUM 3 items — hard requirement):
+AT LEAST ONE OF THE THREE ITEMS MUST NAME A HOUSEHOLD-NAME CANADIAN COMPANY (a bank, telecom, retailer, insurer, airline or grocer) actually deploying AI; if your searches have not found one, run the company-by-company searches again before you write this section
+WHO THIS SECTION IS FOR. On the page this section is titled "The Canadian angle". The reader runs a small Canadian business. This is the section that makes the issue Canadian: what is different, required or available HERE. It also keeps the wider Canadian picture for readers from larger organizations. Keep it to what a small business owner would act on or want to know.
+
+SELECT IN THIS PRIORITY ORDER:
+1. HOUSEHOLD-NAME CANADIAN COMPANIES putting AI in front of their customers, first choice whenever such stories exist, and best of all when the customers are small businesses: a bank's small-business banking assistant, a telecom's AI call handling, Shopify or an accounting tool adding AI their merchants can use, Canada Post, an insurer's AI claims service. For example: {brand_examples}. What earns the slot is a company the reader recognises describing a REAL DEPLOYMENT — what it does, where it runs, who it serves. "Bank X launched an AI assistant for small-business accounts" is the shape. "Bank X is investing in AI" is not.
+2. GOVERNMENT AND REGULATOR items that touch a small business — these belong HERE and never in Key Developments (routing rule below), and take AT MOST ONE slot unless there are fewer than two qualifying brand stories this month. Privacy guidance on using AI with customer information (the Privacy Commissioner of Canada, Quebec's Commission d'acces a l'information, Law 25), funding or advice programs a small business can apply for (BDC, ISED, provincial programs), a rule that changes what a small business must do. Skip national strategy, compute funds and sovereign-AI items unless they change something for a small business this year.
+3. CANADIAN AVAILABILITY AND PRICE of the low-cost AI plans (a feature reaching Canada, a Canadian-dollar price change, French-language support) and CANADIAN AI COMPANIES — use these to fill remaining slots.
+
+HOW TO SEARCH FOR THE BRAND ITEMS. This is the part that decides whether the section works, and it is the same lesson as the developments section: a priority list alone does not change what your searches return.
+
+A generic query — "Canadian AI news {month_year}", "Canada artificial intelligence {month_year}" — returns GOVERNMENT announcements, because Ottawa publishes constantly and consistently and ranks for those terms. That is why this section keeps filling with federal programs. Searching harder on the same query will not fix it.
+
+Search COMPANY BY COMPANY instead. Run a separate query for the recognisable names in each sector, for example "RBC small business AI {month_year}", "Telus AI customer service", "Shopify AI merchants", "QuickBooks Canada AI", "Canada Post AI", "Desjardins AI". Work through banks, then telecoms, then the tools small businesses run on (payments, accounting, e-commerce), then retail, travel, insurance and energy. Also search the regulators directly: "Privacy Commissioner of Canada AI {month_year}", "Commission d'acces a l'information intelligence artificielle", "BDC AI small business". Most will return nothing in a given month; two or three will return something real, and those are your items.
+
+IF YOU HAVE WRITTEN TWO GOVERNMENT ITEMS, STOP. Go back and run the company-by-company searches before adding a third. Three federal items is the specific failure this section is being corrected for.
+
+"MANDATORY here" in the routing rule means a government item BELONGS in this section rather than in Key Developments. It does not mean this section must be filled with government items.
+
+ORDER THE SECTION so household-name adopters appear first.
+
+Do NOT invent or stretch to satisfy the priority. If only one household-name adoption story is properly sourced this month, run one and fill the rest by priority. A padded brand item cited to a vendor blog is worse than a well-sourced government item.
+
+CRITICAL SOURCE RULE: Every single Canadian Spotlight item MUST end with a Source line using a PRIMARY source only.
+CRITICAL GOVERNMENT-SOURCE RULE: When the item is a government, regulator or Crown-agency action — ISED, the AI Compute Access Fund, OSFI, the Privacy Commissioner, Quebec's Commission d'acces a l'information, a provincial ministry — cite THAT BODY'S OWN page or release. Those bodies publish everything they announce. A run cited an ISED funding program to a business-services blog and Quebec Law 25 guidance to a marketing site, when both were announced by the bodies themselves. A consultancy or vendor blog writing about a government program is not the source for it.
+CRITICAL UNIQUENESS RULE: Canadian Spotlight items MUST NOT repeat any announcement already in KEY AI DEVELOPMENTS.
+CRITICAL NO-COMPETITORS RULE: The publisher sells AI consulting, workflow set-up and training to small businesses. Never feature, name or describe a company, startup, program or product whose offer is AI consulting, AI implementation or integration services, AI training or courses, AI advisory, AI audits, AI certification or accreditation, "responsible AI" assessments, or AI readiness help for small businesses, in ANY section of the issue (Canadian Spotlight, Key Developments, use cases, predictions). Skip it and choose another story, even if it is newsworthy and well sourced. Government programs that fund such services are fine to mention as funding, without naming the service providers.
+
+Use this EXACT format for every item:
+[Company/Organization]: [What happened — one sentence]. [Why it matters to a small Canadian business — one sentence]. Source: [Publication name] | [Exact article headline as published]
+
+Rules:
+- EXACTLY 3 items.
+- No generic "Canada is positioning itself" filler
+- Every item ends with Source: [Publication] | [Headline]
+- Every source is a PRIMARY source — NEVER a newsletter or podcast"""
+
+
+# A sample of utils.CANADIAN_HOUSEHOLD_BRANDS, not the whole set: the point is to establish the
+# KIND of company, and the full list would read as a checklist to fill.
+_SPOTLIGHT_BRAND_EXAMPLES = (
+    "RBC", "TD Bank", "Scotiabank", "BMO", "CIBC", "Desjardins",
+    "Bell Canada", "Rogers", "Telus", "Loblaw", "Canadian Tire",
+    "Shoppers Drug Mart", "Sobeys", "Couche-Tard", "Air Canada", "WestJet",
+    "Canada Post", "Tim Hortons", "Sun Life", "Manulife", "Enbridge",
+    "Hydro-Québec", "CN Rail", "Lululemon", "Dollarama",
+)
+
+
+def _spotlight_spec(month_year):
+    return (_SPEC_CANADIAN_SPOTLIGHT.replace("{month_year}", month_year)
+            .replace("{brand_examples}", ", ".join(_SPOTLIGHT_BRAND_EXAMPLES)))
+
+
 def _shared_rules_block(month_year, prev_month, is_backfill=False, today=None):
     today_str = (today or datetime.now()).strftime('%B %d, %Y')
-    # Drawn from the one list in utils.py rather than retyped here, so the
-    # names the prompt asks for and the names the renderer orders by cannot
-    # drift apart. A sample, not the whole set — the point is to establish the
-    # KIND of company, and the full list would read as a checklist to fill.
-    brand_examples = ", ".join([
-        "RBC", "TD Bank", "Scotiabank", "BMO", "CIBC", "Desjardins",
-        "Bell Canada", "Rogers", "Telus", "Loblaw", "Canadian Tire",
-        "Shoppers Drug Mart", "Sobeys", "Couche-Tard", "Air Canada", "WestJet",
-        "Canada Post", "Tim Hortons", "Sun Life", "Manulife", "Enbridge",
-        "Hydro-Québec", "CN Rail", "Lululemon", "Dollarama",
-    ])
     return f"""{_EDITORIAL_PREAMBLE}
 
 WRITING RULES — follow these exactly:
@@ -1059,41 +1183,7 @@ Rules:
 - Do not rate everything High. If all three are High, you have not made a judgment. ATTENTION: Ignore is a legitimate and useful verdict on a feature that is loud but useless to a small team.
 - UNIQUENESS RULE: Every item must cover a distinct announcement.
 
-CANADIAN SPOTLIGHT (MINIMUM 3 items — hard requirement):
-WHO THIS SECTION IS FOR. On the page this section is titled "The Canadian angle". The reader runs a small Canadian business. This is the section that makes the issue Canadian: what is different, required or available HERE. It also keeps the wider Canadian picture for readers from larger organizations. Keep it to what a small business owner would act on or want to know.
-
-SELECT IN THIS PRIORITY ORDER:
-1. HOUSEHOLD-NAME CANADIAN COMPANIES putting AI in front of their customers, first choice whenever such stories exist, and best of all when the customers are small businesses: a bank's small-business banking assistant, a telecom's AI call handling, Shopify or an accounting tool adding AI their merchants can use, Canada Post, an insurer's AI claims service. For example: {brand_examples}. What earns the slot is a company the reader recognises describing a REAL DEPLOYMENT — what it does, where it runs, who it serves. "Bank X launched an AI assistant for small-business accounts" is the shape. "Bank X is investing in AI" is not.
-2. GOVERNMENT AND REGULATOR items that touch a small business — these belong HERE and never in Key Developments (routing rule below), and take AT MOST ONE slot unless there are fewer than two qualifying brand stories this month. Privacy guidance on using AI with customer information (the Privacy Commissioner of Canada, Quebec's Commission d'acces a l'information, Law 25), funding or advice programs a small business can apply for (BDC, ISED, provincial programs), a rule that changes what a small business must do. Skip national strategy, compute funds and sovereign-AI items unless they change something for a small business this year.
-3. CANADIAN AVAILABILITY AND PRICE of the low-cost AI plans (a feature reaching Canada, a Canadian-dollar price change, French-language support) and CANADIAN AI COMPANIES — use these to fill remaining slots.
-
-HOW TO SEARCH FOR THE BRAND ITEMS. This is the part that decides whether the section works, and it is the same lesson as the developments section: a priority list alone does not change what your searches return.
-
-A generic query — "Canadian AI news {month_year}", "Canada artificial intelligence {month_year}" — returns GOVERNMENT announcements, because Ottawa publishes constantly and consistently and ranks for those terms. That is why this section keeps filling with federal programs. Searching harder on the same query will not fix it.
-
-Search COMPANY BY COMPANY instead. Run a separate query for the recognisable names in each sector, for example "RBC small business AI {month_year}", "Telus AI customer service", "Shopify AI merchants", "QuickBooks Canada AI", "Canada Post AI", "Desjardins AI". Work through banks, then telecoms, then the tools small businesses run on (payments, accounting, e-commerce), then retail, travel, insurance and energy. Also search the regulators directly: "Privacy Commissioner of Canada AI {month_year}", "Commission d'acces a l'information intelligence artificielle", "BDC AI small business". Most will return nothing in a given month; two or three will return something real, and those are your items.
-
-IF YOU HAVE WRITTEN TWO GOVERNMENT ITEMS, STOP. Go back and run the company-by-company searches before adding a third. Three federal items is the specific failure this section is being corrected for.
-
-"MANDATORY here" in the routing rule means a government item BELONGS in this section rather than in Key Developments. It does not mean this section must be filled with government items.
-
-ORDER THE SECTION so household-name adopters appear first.
-
-Do NOT invent or stretch to satisfy the priority. If only one household-name adoption story is properly sourced this month, run one and fill the rest by priority. A padded brand item cited to a vendor blog is worse than a well-sourced government item.
-
-CRITICAL SOURCE RULE: Every single Canadian Spotlight item MUST end with a Source line using a PRIMARY source only.
-CRITICAL GOVERNMENT-SOURCE RULE: When the item is a government, regulator or Crown-agency action — ISED, the AI Compute Access Fund, OSFI, the Privacy Commissioner, Quebec's Commission d'acces a l'information, a provincial ministry — cite THAT BODY'S OWN page or release. Those bodies publish everything they announce. A run cited an ISED funding program to a business-services blog and Quebec Law 25 guidance to a marketing site, when both were announced by the bodies themselves. A consultancy or vendor blog writing about a government program is not the source for it.
-CRITICAL UNIQUENESS RULE: Canadian Spotlight items MUST NOT repeat any announcement already in KEY AI DEVELOPMENTS.
-CRITICAL NO-COMPETITORS RULE: The publisher sells AI consulting, workflow set-up and training to small businesses. Never feature, name or describe a company, startup, program or product whose offer is AI consulting, AI implementation or integration services, AI training or courses, AI advisory, AI audits, AI certification or accreditation, "responsible AI" assessments, or AI readiness help for small businesses, in ANY section of the issue (Canadian Spotlight, Key Developments, use cases, predictions). Skip it and choose another story, even if it is newsworthy and well sourced. Government programs that fund such services are fine to mention as funding, without naming the service providers.
-
-Use this EXACT format for every item:
-[Company/Organization]: [What happened — one sentence]. [Why it matters to a small Canadian business — one sentence]. Source: [Publication name] | [Exact article headline as published]
-
-Rules:
-- EXACTLY 3 items.
-- No generic "Canada is positioning itself" filler
-- Every item ends with Source: [Publication] | [Headline]
-- Every source is a PRIMARY source — NEVER a newsletter or podcast
+{_spotlight_spec(month_year)}
 
 MANDATORY SELF-CHECK — DO THIS BEFORE WRITING ANY FURTHER:
 List every news event you have written in KEY AI DEVELOPMENTS (by topic, one line each).
