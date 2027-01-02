@@ -110,27 +110,38 @@ Functions and snippets: https://raw.githubusercontent.com/imetrobert/imetrobert.
 - `js` 30-31
 - `build` 34-82
 
+## `scripts/merge_json_conflict.py` (4 KB) — Merge the two JSON files two workflows can write at the same time, during a rebase conflict.
+- `_stage` 29-30
+- `_later` 33-44
+- `merge_config` 47-78
+- `merge_usage` 81-84
+- `merge_file` 87-91
+- `main` 94-108
+
 ## `scripts/merge_usage.py` (1 KB) — Resolve a rebase conflict in blog/staging/usage.json (the daily Gemini request ledger).
 - `show` 14-15
 - `merge` 18-24
 - `main` 27-31
 
-## `scripts/model_scout.py` (16 KB) — model_scout.py: find, test and rank Gemini models so the blog always leads with
-- `now_utc` 56-57
-- `iso` 60-61
-- `parse_iso` 64-68
-- `is_candidate` 75-84
-- `pick_candidates` 87-110
-- `pick_standby_candidates` 113-129
-- `_grounded` 136-139
-- `probe` 142-183
-- `_words` 190-191
-- `score_issue` 194-235
-- `trial` 238-259
-- `_log` 266-270
-- `_reject` 273-276
-- `run_scout` 279-356
-- `main` 359-377
+## `scripts/model_scout.py` (18 KB) — model_scout.py: find, test and rank Gemini models so the blog always leads with
+- `now_utc` 57-58
+- `iso` 61-62
+- `parse_iso` 65-69
+- `is_candidate` 76-85
+- `pick_candidates` 88-111
+- `pick_standby_candidates` 114-130
+- `_grounded` 137-140
+- `probe` 143-184
+- `_words` 191-192
+- `score_issue` 195-236
+- `trial` 239-260
+- `_log` 267-271
+- `_reject` 274-277
+- `last_full_trial` 278-281
+- `full_trial_too_soon` 284-290
+- `load_remote_config` 293-302
+- `run_scout` 307-393
+- `main` 396-424
 
 ## `scripts/og_image.py` (4 KB) — Builds the 1200x630 Open Graph card shared on LinkedIn/X/Facebook.
 - `_font` 37-43
@@ -299,7 +310,7 @@ Functions and snippets: https://raw.githubusercontent.com/imetrobert/imetrobert.
 - `check` 9-11
 - `fake` 31-31
 
-## `scripts/test_model_scout.py` (14 KB) — No network and no API key: every Gemini call is replaced.
+## `scripts/test_model_scout.py` (18 KB) — No network and no API key: every Gemini call is replaced.
 - `cfg` 12-15
 - `Resp` 17-19
 - `ok_resp` 21-24
@@ -308,6 +319,8 @@ Functions and snippets: https://raw.githubusercontent.com/imetrobert/imetrobert.
 - `Standby` 62-100
 - `Scout` 103-150
 - `Quality` 206-219
+- `FullTrialGap` 220-252
+- `ScoutMerge` 255-292
 
 ## `scripts/test_pipeline.py` (15 KB) — No network, no API key: Gemini is replaced by a stub. The fixture is the newest real published issue, so the
 - `Stub` 63-75
