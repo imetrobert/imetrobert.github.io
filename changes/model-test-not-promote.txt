@@ -1,0 +1,17 @@
+@@@ FILE: blog/model-config.json
+@@@ FIND
+    "gemini-3.8-flash": 20
+  },
+  "mode": "auto",
+@@@ REPLACE
+    "gemini-3.8-flash": 200
+  },
+  "mode": "pinned",
+@@@ END
+@@@ FIND
+  "pinned": "",
+  "qualified": {},
+@@@ REPLACE
+  "pinned": "gemini-3.5-flash",
+  "qualified": {},
+@@@ END
