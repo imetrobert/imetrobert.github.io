@@ -1,0 +1,316 @@
+@@@ FILE: scripts/write_nothing_pending_placeholder.py
+@@@ FIND
+  const b = new Blob([btn.dataset.ics], {type: "text/calendar"});
+@@@ REPLACE
+  const ics = btn.dataset.ics.split(String.fromCharCode(10)).join(String.fromCharCode(13, 10));
+  const b = new Blob([ics], {type: "text/calendar"});
+@@@ END
+@@@ NEW FILE: blog/staging/preview.html
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>No post pending - Robert Simon</title>
+<meta name="robots" content="noindex, nofollow">
+<script src="/blog/staging/gate.js"></script>
+<style>
+  body { font-family: -apple-system, BlinkMacSystemFont, sans-serif; max-width: 560px; margin: 4rem auto; padding: 0 1.5rem; line-height: 1.7; color: #1e293b; text-align: center; }
+  h1 { color: #2563eb; font-size: 1.4rem; }
+  a.btn, button.btn { display: inline-block; margin-top: 1.2rem; background: linear-gradient(135deg, #2563eb, #06b6d4); color: white; text-decoration: none; padding: 0.7rem 1.5rem; border-radius: 25px; font-weight: 600; font-size: 0.9rem; border: 0; cursor: pointer; font-family: inherit; }
+  button.warn { background: #b45309; }
+  .card { margin-top: 2rem; padding: 1rem; border: 1px solid #e2e8f0; border-radius: 10px; text-align: left; font-size: 0.85rem; }
+  .li textarea { width: 100%; box-sizing: border-box; font: 16px/1.5 -apple-system, sans-serif; padding: 0.7rem; border: 1px solid #cbd5e1; border-radius: 8px; }
+  .li h2 { font-size: 1.05rem; margin: 0 0 0.3rem; color: #0a66c2; } .li small { color: #64748b; }
+  button.li-btn { background: #0a66c2; margin: 0.4rem 0.4rem 0 0; padding: 0.55rem 1.1rem; }
+  .pk textarea, .rp textarea { width: 100%; box-sizing: border-box; font: 16px/1.5 -apple-system, sans-serif; padding: 0.7rem; border: 1px solid #cbd5e1; border-radius: 8px; margin-top: 0.3rem; }
+  .pk h2, .rp h2 { font-size: 1.05rem; margin: 0 0 0.3rem; color: #0a66c2; } .pk h3 { font-size: 0.95rem; margin: 1.3rem 0 0.1rem; } .pk small, .rp small { color: #64748b; }
+  .pk button.li-btn, .rp button.li-btn { background: #0a66c2; margin: 0.4rem 0.4rem 0 0; padding: 0.55rem 1.1rem; }
+  #msg { margin-top: 1rem; font-size: 0.85rem; min-height: 1.2rem; }
+  .cardmsg { margin-top: 0.7rem; font-size: 0.8rem; color: #166534; min-height: 1rem; }
+  #patbox { display: none; margin-top: 1rem; } #patbox input { width: 80%; padding: 0.5rem; font-size: 16px; }
+</style></head>
+<body>
+<h1>Nothing pending review right now</h1>
+<p>There's no draft waiting for approval at the moment.</p>
+<p>The next draft generates automatically on <strong>February 1, 2027</strong> and will appear here for review.</p>
+<a href="https://www.imetrobert.com/blog/" class="btn">View the live blog</a>
+<br><a href="/blog/staging/health.html" class="btn" style="background:#0f172a;">Pipeline health and run log</a>
+<div class="card li" id="li-card" data-gen="2027-01-01T21:07:20+00:00">
+<h2>LinkedIn post for Claude can now send and save files in your connected office apps directly</h2>
+<small>Ready to paste. Post it first, then add the comment below as your first comment (LinkedIn shows posts without a link to more people). <span id="li-count">1715 characters</span>.</small>
+<textarea id="li-post" rows="14" readonly>Your AI plan can handle files. Are you using it?
+
+Many small business owners are paying for AI tools like ChatGPT, Claude, and Gemini but only using them for simple questions. The real time savings come when these tools become part of your daily routines, not just a digital notepad.
+
+Claude can now send files directly to your connected office apps and save files from them. Imagine finishing a client report and having it automatically go into your cloud storage, no downloading and re-uploading. This eliminates a tedious step for teams constantly moving client documents. The key is ensuring your storage permissions are set up correctly.
+
+ChatGPT Plus and Business now have dedicated email addresses. You can forward client emails directly to your AI assistant to start tasks like expense summaries automatically. This cuts down on manual copy-pasting from your inbox, but be mindful that unvetted emails could trigger unintended actions if not reviewed.
+
+Microsoft 365 Copilot mobile users can now record conversations or voice notes to generate AI transcripts and summaries. This is huge for trades and consultants who are on the go. Capturing job-site discussions instantly creates client summaries. Just remember that provincial privacy rules require clear verbal consent before you start recording.
+
+The biggest hurdle isn&#x27;t the AI&#x27;s capabilities, it&#x27;s establishing a repeatable workflow. Don&#x27;t just ask your AI a question; assign it a weekly chore. Pick one tedious task your team does, document how you do it now, and then see how your paid AI plan can automate a part of that process.
+
+Which repetitive task eats up most of your team&#x27;s time each week?
+
+#SmallBusiness #AI #Productivity #Claude #ChatGPT</textarea>
+<button class="btn li-btn" onclick="copyBox('li-post', this)">Copy post</button>
+<a class="btn li-btn" href="https://www.linkedin.com/feed/" target="_blank" rel="noopener">Open LinkedIn</a>
+<p style="margin:1rem 0 0.2rem;"><strong>First comment (with the link)</strong></p>
+<textarea id="li-comment" rows="4" readonly>I&#x27;m seeing more and more ways these AI subscriptions can become actual assistants. This month&#x27;s briefing highlights some practical upgrades worth exploring.
+
+https://www.imetrobert.com/blog/posts/2027-01-01-claude-can-now-send-and-save-files-in-your-connected-office-apps.html?utm_source=linkedin&amp;utm_medium=social</textarea>
+<button class="btn li-btn" onclick="copyBox('li-comment', this)">Copy comment</button>
+<p style="margin:1.2rem 0 0.2rem;"><strong>Not quite right? Tell me what to change</strong></p>
+<textarea id="li-feedback" rows="3" placeholder="e.g. Punchier hook, shorter, lead with the pricing change, less formal"></textarea>
+<button class="btn li-btn" onclick="redoLinkedIn('2027-01-01-claude-can-now-send-and-save-files-in-your-connected-office-apps.html')">Rewrite with my comments</button>
+</div>
+<div class="card pk" id="pk-card" data-gen="2027-01-02T02:56:59+00:00"><h2>More promotion for this issue</h2><small>Hook options for the main post, a French version, and three follow-up posts over the next weeks. Each follow-up links to the matching page on the Business site.</small>
+<h3>Other opening lines for the main post</h3><small>Replace the first line of the post above with one of these.</small>
+<textarea id="pk-h1" rows="2" readonly>Stop downloading and re-uploading files with AI.</textarea><button class="btn li-btn" onclick="copyBox('pk-h1', this)">Copy</button>
+<textarea id="pk-h2" rows="2" readonly>AI can handle client emails, but are you supervising?</textarea><button class="btn li-btn" onclick="copyBox('pk-h2', this)">Copy</button>
+<textarea id="pk-h3" rows="2" readonly>Is your AI just a search bar, or an assistant?</textarea><button class="btn li-btn" onclick="copyBox('pk-h3', this)">Copy</button>
+<h3>French version (Quebec)</h3><textarea id="pk-fr" rows="12" readonly>Votre abonnement IA peut gérer des fichiers. L&#x27;utilisez-vous?
+
+Beaucoup de propriétaires de petites entreprises paient pour des outils d&#x27;IA, mais s&#x27;en servent uniquement pour poser des questions simples. Les vrais gains de temps se produisent lorsque ces outils font partie de vos routines quotidiennes.
+
+Claude peut envoyer des fichiers directement à vos applications connectées et y enregistrer des fichiers. Imaginez terminer un rapport client et le voir arriver automatiquement dans votre stockage, sans téléchargement manuel. Cela élimine une étape fastidieuse. Assurez-vous que vos autorisations de stockage sont configurées.
+
+ChatGPT Plus et Business ont des adresses courriel dédiées. Transférez des courriels clients pour démarrer automatiquement des tâches comme des résumés de dépenses. Cela réduit le copier-coller, mais attention : des courriels non vérifiés pourraient déclencher des actions involontaires.
+
+Les utilisateurs mobiles de Microsoft 365 Copilot peuvent enregistrer des conversations pour générer des transcriptions et résumés IA. C&#x27;est énorme pour les métiers sur la route. Capturer les discussions sur chantier crée instantanément des résumés clients. N&#x27;oubliez pas que les règles de confidentialité provinciales exigent un consentement verbal clair avant d&#x27;enregistrer.
+
+Le plus grand obstacle n&#x27;est pas la capacité de l&#x27;IA, mais l&#x27;établissement d&#x27;un flux de travail répétable. Ne posez pas juste une question à votre IA ; confiez-lui une tâche hebdomadaire. Choisissez une corvée fastidieuse, documentez comment vous la faites, puis voyez comment votre abonnement IA peut automatiser une partie.
+
+Quelle tâche répétitive consomme le plus le temps de votre équipe chaque semaine?
+
+#PME #IA #Productivité #Montreal #Claude #ChatGPT #Copilot</textarea><button class="btn li-btn" onclick="copyBox('pk-fr', this)">Copy</button><p style="margin:0.8rem 0 0;"><strong>French first comment (with the link)</strong></p><textarea id="pk-frc" rows="4" readonly>C&#x27;est le temps de faire passer votre IA de simple outil de question à un véritable assistant. Lisez ce briefing en anglais pour découvrir comment, avec des exemples concrets pour votre entreprise.
+https://biz.aiwithrobert.com/fr/?utm_source=linkedin&amp;utm_medium=social&amp;utm_campaign=issue-2027-01-fr#feas-check</textarea><button class="btn li-btn" onclick="copyBox('pk-frc', this)">Copy</button>
+<h3>Follow-up 1: post around day 8 after publishing</h3><textarea id="pk-p1" rows="10" readonly>Stop Copying and Pasting Emails to Your AI. There&#x27;s a Simpler Way for Your Business.
+
+Imagine your AI assistant having its own email inbox. New ChatGPT updates mean you can forward client receipts directly to your plan. This starts expense summaries automatically, cutting down on manual copying and pasting for your team. It&#x27;s a small change that can significantly reduce administrative backlog for practices swamped with routine inbox requests.
+
+Does your team still manually move information between your inbox and your AI tool?
+
+#AIforBusiness #SmallBusinessTips #Productivity</textarea><button class="btn li-btn" onclick="copyBox('pk-p1', this)">Copy</button><p style="margin:0.8rem 0 0;"><strong>First comment (with the link)</strong></p><textarea id="pk-c1" rows="4" readonly>This post touches on automating routine work like processing emails. Find more ideas on how to set up recurring tasks for your team using the tools you already have.
+https://biz.aiwithrobert.com/services/workflow-automation-small-business/?utm_source=linkedin&amp;utm_medium=social&amp;utm_campaign=issue-2027-01-d1</textarea><button class="btn li-btn" onclick="copyBox('pk-c1', this)">Copy</button><button class="btn li-btn" data-ics="BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//imetrobert blog//EN
+BEGIN:VEVENT
+UID:linkedin-2027-01-01-1@imetrobert.com
+DTSTAMP:20270109T090000
+DTSTART:20270109T090000
+DTEND:20270109T091500
+SUMMARY:Post LinkedIn follow-up 1: Claude can now send and save files in your connected office 
+DESCRIPTION:Open https://www.imetrobert.com/blog/staging/preview.html and copy follow-up post 1.
+BEGIN:VALARM
+TRIGGER:-PT0M
+ACTION:DISPLAY
+DESCRIPTION:Post the LinkedIn follow-up
+END:VALARM
+END:VEVENT
+END:VCALENDAR
+" onclick="addReminder(this)">Add reminder to my calendar</button>
+<h3>Follow-up 2: post around day 15 after publishing</h3><textarea id="pk-p2" rows="10" readonly>Turn Site Visits into Actionable Client Summaries Instantly.
+
+Field service contractors and mobile consultants, take note. Microsoft 365 Copilot now lets you record conversations or voice notes on your mobile device and get AI-generated transcripts and summaries on the spot. This closes the gap between client interactions and office admin, saving hours of note-taking and dictation. Just remember to get clear verbal consent from clients before you hit record.
+
+Are you capturing valuable client conversations on the go and letting them disappear into your notes?
+
+#AIinAction #FieldService #SmallBusinessGrowth</textarea><button class="btn li-btn" onclick="copyBox('pk-p2', this)">Copy</button><p style="margin:0.8rem 0 0;"><strong>First comment (with the link)</strong></p><textarea id="pk-c2" rows="4" readonly>This is about AI assistants doing specific jobs for your team, like summarizing site visits. Learn more about how to use these AI agents effectively while keeping them under your control.
+https://biz.aiwithrobert.com/services/ai-agents-for-small-teams/?utm_source=linkedin&amp;utm_medium=social&amp;utm_campaign=issue-2027-01-d2</textarea><button class="btn li-btn" onclick="copyBox('pk-c2', this)">Copy</button><button class="btn li-btn" data-ics="BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//imetrobert blog//EN
+BEGIN:VEVENT
+UID:linkedin-2027-01-01-2@imetrobert.com
+DTSTAMP:20270116T090000
+DTSTART:20270116T090000
+DTEND:20270116T091500
+SUMMARY:Post LinkedIn follow-up 2: Claude can now send and save files in your connected office 
+DESCRIPTION:Open https://www.imetrobert.com/blog/staging/preview.html and copy follow-up post 2.
+BEGIN:VALARM
+TRIGGER:-PT0M
+ACTION:DISPLAY
+DESCRIPTION:Post the LinkedIn follow-up
+END:VALARM
+END:VEVENT
+END:VCALENDAR
+" onclick="addReminder(this)">Add reminder to my calendar</button>
+<h3>Follow-up 3: post around day 22 after publishing</h3><textarea id="pk-p3" rows="10" readonly>Is Your AI Subscription Just a Fancy Chat Box? Let&#x27;s Make it Work Harder.
+
+Many small business owners in Canada are paying for AI tools but only using them for one-off prompts. The real time savings come from building repeatable workflows. Instead of just asking your AI to summarize a document, set it up to process your weekly client reports automatically. This means connecting your AI to your office apps to move files directly, turning a static chat window into an automated processing line.
+
+What&#x27;s one tedious chore your team does every week that could become an automated AI workflow?
+
+#AIforSmallBiz #BusinessEfficiency #DigitalTransformation</textarea><button class="btn li-btn" onclick="copyBox('pk-p3', this)">Copy</button><p style="margin:0.8rem 0 0;"><strong>First comment (with the link)</strong></p><textarea id="pk-c3" rows="4" readonly>This post is about getting more value from the AI subscriptions your business already pays for. Discover how to move beyond basic prompting to create real efficiencies.
+https://biz.aiwithrobert.com/articles/get-more-from-your-ai-subscriptions/?utm_source=linkedin&amp;utm_medium=social&amp;utm_campaign=issue-2027-01-d3</textarea><button class="btn li-btn" onclick="copyBox('pk-c3', this)">Copy</button><button class="btn li-btn" data-ics="BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//imetrobert blog//EN
+BEGIN:VEVENT
+UID:linkedin-2027-01-01-3@imetrobert.com
+DTSTAMP:20270123T090000
+DTSTART:20270123T090000
+DTEND:20270123T091500
+SUMMARY:Post LinkedIn follow-up 3: Claude can now send and save files in your connected office 
+DESCRIPTION:Open https://www.imetrobert.com/blog/staging/preview.html and copy follow-up post 3.
+BEGIN:VALARM
+TRIGGER:-PT0M
+ACTION:DISPLAY
+DESCRIPTION:Post the LinkedIn follow-up
+END:VALARM
+END:VEVENT
+END:VCALENDAR
+" onclick="addReminder(this)">Add reminder to my calendar</button>
+<p style="margin-top:1.4rem;"><button class="btn li-btn" onclick="buildPromo('2027-01-01-claude-can-now-send-and-save-files-in-your-connected-office-apps.html')">Redo all of this</button></p><div class="cardmsg" id="pk-msg"></div></div><div class="card rp" id="rp-card" data-gen=""><h2>Reply to a comment</h2>
+<small>Paste a comment someone left on your LinkedIn post. You get three reply options in your voice.</small>
+<textarea id="rp-comment" rows="3" placeholder="Paste their comment here" style="background:#fff;"></textarea>
+<button class="btn li-btn" onclick="askReply('2027-01-01-claude-can-now-send-and-save-files-in-your-connected-office-apps.html')">Draft replies</button>
+<p style="margin:0.8rem 0 0;"><strong>Option 1</strong></p><textarea id="rp-1" rows="3" readonly></textarea><button class="btn li-btn" onclick="copyBox('rp-1', this)">Copy</button><p style="margin:0.8rem 0 0;"><strong>Option 2</strong></p><textarea id="rp-2" rows="3" readonly></textarea><button class="btn li-btn" onclick="copyBox('rp-2', this)">Copy</button><p style="margin:0.8rem 0 0;"><strong>Option 3</strong></p><textarea id="rp-3" rows="3" readonly></textarea><button class="btn li-btn" onclick="copyBox('rp-3', this)">Copy</button></div>
+<div class="card sc" id="sc-card"><h2>Test for new models</h2>
+<small>The blog leads with the best free Gemini model it has proven. A scheduled probe runs on the 15th and never changes the leader; a full trial costs about as much as one issue and only runs when you press this.</small>
+<p id="sc-status" style="margin:0.7rem 0 0; font-size:0.85rem;">Leading model: reading the config...</p>
+<button class="btn li-btn" onclick="runScout(this)">Test for new models now</button>
+<div class="cardmsg" id="sc-msg"></div></div><div class="card"><strong>Found a big fault in the published issue?</strong><br>
+Roll back <strong>January 2027</strong>: it disappears from the blog, the feed, the sitemap and the AI summaries, and any shared link goes to the blog home. You then get a button to rerun the same month.<br>
+<button id="rb-open" class="btn warn" onclick="document.getElementById('rb-confirm').style.display='block'; this.style.display='none'">Roll back January 2027</button>
+<div id="rb-confirm" style="display:none; margin-top:1rem; padding:0.9rem; border:2px solid #b45309; border-radius:10px; background:#fffbeb;">
+<strong>Are you sure?</strong><br>
+The <strong>January 2027</strong> issue will disappear from your blog right away. Anyone opening a shared link will land on the blog home. The review page will then open again so you can regenerate this issue.<br>
+<button class="btn warn" onclick="run('rollback-blog.yml', {post_filename: '2027-01-01-claude-can-now-send-and-save-files-in-your-connected-office-apps.html'}, 'Rollback started. Refresh this page in about two minutes.')">Yes, roll back January 2027</button>
+<button class="btn" style="background:#64748b;" onclick="document.getElementById('rb-confirm').style.display='none'; document.getElementById('rb-open').style.display='inline-block'">Cancel</button>
+</div>
+</div>
+<div id="msg"></div>
+<div id="patbox"><input id="pat" type="password" autocomplete="off" placeholder="Paste GitHub token"> <button class="btn" onclick="savePat()">Save</button></div>
+<script>
+const REPO = "imetrobert/imetrobert.github.io", API = "https://api.github.com";
+const $ = id => document.getElementById(id);
+function say(t, bad, id) { const m = $(id || "msg"); if (!m) return; m.textContent = t; m.style.color = bad ? "#b91c1c" : "#166534"; }
+function savePat() {
+  const v = $("pat").value.trim();
+  if (v.length < 20) { say("That does not look like a token.", true); return; }
+  localStorage.setItem("blog_preview_pat", v); $("patbox").style.display = "none"; say("Token saved. Tap the button again.");
+}
+async function copyBox(id, btn) {
+  const t = $(id).value;
+  try { await navigator.clipboard.writeText(t); }
+  catch (e) { const el = $(id); el.focus(); el.select(); el.setSelectionRange(0, 999999); document.execCommand("copy"); }
+  const old = btn.textContent; btn.textContent = "Copied"; setTimeout(() => { btn.textContent = old; }, 1800);
+}
+async function redoLinkedIn(file) {
+  const fb = $("li-feedback").value.trim();
+  if (fb.length < 5) { say("Write what to change first (for example: shorter, punchier hook, mention pricing).", true); return; }
+  const was = $("li-card").dataset.gen;
+  await run("linkedin-post.yml", {post_filename: file, feedback: fb}, "Rewriting. The new version appears here in about 2 minutes.");
+  if ($("msg").style.color === "rgb(185, 28, 28)") return;
+  for (let i = 0; i < 40; i++) {
+    await new Promise(r => setTimeout(r, 8000));
+    try {
+      const r = await fetch("/blog/staging/linkedin.json?t=" + Date.now(), {cache: "no-store"});
+      const d = await r.json();
+      if (d.generated_at && d.generated_at !== was) {
+        $("li-post").value = d.post; $("li-comment").value = d.first_comment;
+        $("li-card").dataset.gen = d.generated_at; $("li-feedback").value = "";
+        say("New version ready below. Copy it, or add more comments."); return;
+      }
+    } catch (e) {}
+  }
+  say("Still working. Refresh this page in a minute.", true);
+}
+async function pollJson(path, key, was, apply, doneText) {
+  for (let i = 0; i < 45; i++) {
+    await new Promise(r => setTimeout(r, 8000));
+    try {
+      const r = await fetch(path + "?t=" + Date.now(), {cache: "no-store"});
+      const d = await r.json();
+      if (d.generated_at && d.generated_at !== was) { apply(d); say(doneText); return; }
+    } catch (e) {}
+  }
+  say("Still working. Refresh this page in a minute.", true);
+}
+async function buildPromo(file) {
+  const was = ($("pk-card") || {dataset: {}}).dataset.gen || "";
+  const ok = await run("promo-kit.yml", {post_filename: file}, "Building. This card fills in by itself in about 3 minutes.", "pk-msg");
+  if (!ok) return;
+  for (let i = 0; i < 40; i++) {
+    await new Promise(r => setTimeout(r, 8000));
+    try {
+      const r = await fetch("/blog/staging/promo.json?t=" + Date.now(), {cache: "no-store"});
+      const d = await r.json();
+      if (d.generated_at && d.generated_at !== was) {
+        say("Kit ready. Reloading this page...", false, "pk-msg");
+        setTimeout(() => location.reload(), 1500);
+        return;
+      }
+    } catch (e) {}
+  }
+  say("Still building. Reload this page in a minute.", true, "pk-msg");
+}
+async function modelLine(d) {
+  const leader = (d.mode === "pinned" && d.pinned) ? d.pinned : ((d.order && d.order[0]) || "unknown");
+  const when = (d.scout && d.scout.last_run) ? d.scout.last_run.replace("T", " ").replace("Z", " UTC") : "never";
+  return "Leading model: " + leader + " (" + (d.mode === "pinned" ? "pinned" : "auto") + "). Last tested: " + when + ".";
+}
+async function loadModel() {
+  try {
+    const r = await fetch("/blog/model-config.json?t=" + Date.now(), {cache: "no-store"});
+    const d = await r.json();
+    const el = $("sc-status"); if (el) el.textContent = await modelLine(d);
+  } catch (e) { const el = $("sc-status"); if (el) el.textContent = "Could not read the model config."; }
+}
+async function runScout(btn) {
+  if (btn) btn.disabled = true;
+  let before = "";
+  try { const r = await fetch("/blog/model-config.json?t=" + Date.now(), {cache: "no-store"}); before = (await r.json()).scout.last_run || ""; } catch (e) {}
+  const ok = await run("model-scout.yml", {}, "Trial started. It costs about one issue and takes a few minutes; this card updates when it finishes.", "sc-msg");
+  if (!ok) { if (btn) btn.disabled = false; return; }
+  for (let i = 0; i < 60; i++) {
+    await new Promise(r => setTimeout(r, 8000));
+    try {
+      const r = await fetch("/blog/model-config.json?t=" + Date.now(), {cache: "no-store"});
+      const d = await r.json();
+      const now = (d.scout && d.scout.last_run) || "";
+      if (now && now !== before) { const el = $("sc-status"); if (el) el.textContent = await modelLine(d); say("Trial finished.", false, "sc-msg"); if (btn) btn.disabled = false; return; }
+    } catch (e) {}
+  }
+  say("Still running. Reload this page in a minute.", true, "sc-msg");
+  if (btn) btn.disabled = false;
+}
+loadModel();
+async function askReply(file) {
+  const c = $("rp-comment").value.trim();
+  if (c.length < 3) { say("Paste the comment you want to answer first.", true); return; }
+  const was = $("rp-card").dataset.gen || "";
+  await run("reply-helper.yml", {comment: c, post_filename: file}, "Drafting replies. They appear below in about 2 minutes.");
+  if ($("msg").style.color === "rgb(185, 28, 28)") return;
+  await pollJson("/blog/staging/reply.json", "reply", was, d => {
+    $("rp-card").dataset.gen = d.generated_at;
+    d.replies.forEach((t, i) => { $("rp-" + (i + 1)).value = t; });
+  }, "Three reply options are ready below.");
+}
+function addReminder(btn) {
+  const ics = btn.dataset.ics.split(String.fromCharCode(10)).join(String.fromCharCode(13, 10));
+  const b = new Blob([ics], {type: "text/calendar"});
+  const u = URL.createObjectURL(b); const a = document.createElement("a");
+  a.href = u; a.download = "linkedin-post.ics"; document.body.appendChild(a); a.click();
+  setTimeout(() => { URL.revokeObjectURL(u); a.remove(); }, 2000);
+}
+async function run(wf, inputs, okText, target) {
+  const pat = localStorage.getItem("blog_preview_pat");
+  if (!pat) { $("patbox").style.display = "block"; say("Add your GitHub token first.", true, target); return false; }
+  say("Sending...", false, target);
+  try {
+    const r = await fetch(API + "/repos/" + REPO + "/actions/workflows/" + wf + "/dispatches", {method: "POST",
+      headers: {Authorization: "Bearer " + pat, Accept: "application/vnd.github+json", "Content-Type": "application/json"},
+      body: JSON.stringify({ref: "main", inputs})});
+    if (r.status === 204) { say(okText, false, target); return true; }
+    if (r.status === 401) { localStorage.removeItem("blog_preview_pat"); $("patbox").style.display = "block";
+      say("GitHub rejected the token. Paste a new one (see the Pipeline health page for links).", true, target); return false; }
+    say("GitHub answered " + r.status + ". Check the token has Actions: read and write.", true, target);
+    return false;
+  } catch (e) { say("Network error. Try again.", true, target); return false; }
+}
+</script>
+</body></html>
+@@@ END
+@@@ APPEND: docs/HISTORY.md
+- 2027-01-01 [Instinct]: the placeholder page is regenerated with the model-trial card and the promo card's own status line (change file placeholder-page-regenerated-01). The generator changed in the file before this one, but the page itself is a committed file that only gets rewritten when a workflow calls write_page(), so the live page still showed the old version. This replaces blog/staging/preview.html with the page the new generator produces, and makes the calendar-reminder button rebuild its .ics with CRLF line endings itself, so the reminder text no longer depends on how the file was written.
+@@@ END
