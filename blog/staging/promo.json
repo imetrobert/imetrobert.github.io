@@ -1,39 +1,39 @@
 {
- "post_file": "2026-12-01-chatgpts-new-accounting-plugin-can-reconcile-transactions-what-it.html",
- "title": "ChatGPT's new Accounting plugin can reconcile transactions: what it means for small bookkeeping firms",
- "published": "2026-12-01",
+ "post_file": "2027-01-01-claude-can-now-send-and-save-files-in-your-connected-office-apps.html",
+ "title": "Claude can now send and save files in your connected office apps directly",
+ "published": "2027-01-01",
  "hooks": [
-  "Hours wasted on bookkeeping? Your AI plan can help.",
-  "AI now reconciles transactions. Are you missing out?",
-  "What if your AI could do your tedious tasks?"
+  "Stop downloading and re-uploading files with AI.",
+  "AI can handle client emails, but are you supervising?",
+  "Is your AI just a search bar, or an assistant?"
  ],
  "french": {
-  "post": "Votre abonnement IA peut maintenant réconcilier des transactions. L'utilisez-vous?\n\nDe nouvelles fonctionnalités dans ChatGPT, comme le module de comptabilité, peuvent automatiser des tâches financières répétitives. Cela signifie que vous pouvez déléguer des travaux comme la réconciliation des transactions et la rédaction de rapports aux abonnements IA que vous payez déjà, faisant économiser de précieuses heures à votre équipe.\n\nLa fonction \"Utilisation de l'ordinateur\" de Google Gemini vous permet d'automatiser des tâches en plusieurs étapes sur des applications de bureau et des sites web. Imaginez automatiser la mise à jour des dossiers de locataires entre un site web et une feuille de calcul, sans aucune saisie manuelle.\n\nLes Espaces de travail Copilot de Microsoft 365 offrent une mémoire persistante pour les préférences et les instructions, ainsi que la modification directe des fichiers Office. Cela vous permet de maintenir la cohérence des instructions de projet dans les rapports hebdomadaires, sans avoir à retaper le contexte.\n\nLa vraie valeur ne réside pas dans le modèle d'IA lui-même, mais dans l'identification des tâches récurrentes et dans l'apprentissage de l'IA pour les exécuter de manière fiable. Le plus difficile n'est pas la technologie, mais la documentation des étapes d'un travail que vous avez toujours fait intuitivement. Obtenir ce processus documenté et fonctionnel chaque semaine, sans retouches constantes, c'est là que beaucoup d'entreprises bloquent.\n\nQuelle tâche répétitive vous prend le plus de temps chaque semaine?\n\n#PME #IA #Productivité #Canada #Montreal #Entreprise",
-  "first_comment": "Je partage des mises à jour concrètes sur l'IA pour les entreprises canadiennes. Lisez mon dernier article pour découvrir comment les outils comme ChatGPT et Gemini peuvent vous aider dès maintenant.\nhttps://biz.aiwithrobert.com/fr/?utm_source=linkedin&utm_medium=social&utm_campaign=issue-2026-12-fr#feas-check",
-  "link": "https://biz.aiwithrobert.com/fr/?utm_source=linkedin&utm_medium=social&utm_campaign=issue-2026-12-fr#feas-check"
+  "post": "Votre abonnement IA peut gérer des fichiers. L'utilisez-vous?\n\nBeaucoup de propriétaires de petites entreprises paient pour des outils d'IA, mais s'en servent uniquement pour poser des questions simples. Les vrais gains de temps se produisent lorsque ces outils font partie de vos routines quotidiennes.\n\nClaude peut envoyer des fichiers directement à vos applications connectées et y enregistrer des fichiers. Imaginez terminer un rapport client et le voir arriver automatiquement dans votre stockage, sans téléchargement manuel. Cela élimine une étape fastidieuse. Assurez-vous que vos autorisations de stockage sont configurées.\n\nChatGPT Plus et Business ont des adresses courriel dédiées. Transférez des courriels clients pour démarrer automatiquement des tâches comme des résumés de dépenses. Cela réduit le copier-coller, mais attention : des courriels non vérifiés pourraient déclencher des actions involontaires.\n\nLes utilisateurs mobiles de Microsoft 365 Copilot peuvent enregistrer des conversations pour générer des transcriptions et résumés IA. C'est énorme pour les métiers sur la route. Capturer les discussions sur chantier crée instantanément des résumés clients. N'oubliez pas que les règles de confidentialité provinciales exigent un consentement verbal clair avant d'enregistrer.\n\nLe plus grand obstacle n'est pas la capacité de l'IA, mais l'établissement d'un flux de travail répétable. Ne posez pas juste une question à votre IA ; confiez-lui une tâche hebdomadaire. Choisissez une corvée fastidieuse, documentez comment vous la faites, puis voyez comment votre abonnement IA peut automatiser une partie.\n\nQuelle tâche répétitive consomme le plus le temps de votre équipe chaque semaine?\n\n#PME #IA #Productivité #Montreal #Claude #ChatGPT #Copilot",
+  "first_comment": "C'est le temps de faire passer votre IA de simple outil de question à un véritable assistant. Lisez ce briefing en anglais pour découvrir comment, avec des exemples concrets pour votre entreprise.\nhttps://biz.aiwithrobert.com/fr/?utm_source=linkedin&utm_medium=social&utm_campaign=issue-2027-01-fr#feas-check",
+  "link": "https://biz.aiwithrobert.com/fr/?utm_source=linkedin&utm_medium=social&utm_campaign=issue-2027-01-fr#feas-check"
  },
  "drip": [
   {
    "day": 8,
-   "page": "consulting",
-   "post": "Tired of tedious data entry across multiple systems? Your AI subscription can do more.\n\nGoogle Gemini's \"Computer use\" feature now lets AI handle multi-step tasks across your desktop apps and websites. Imagine automating updates to tenant records from your website directly into a spreadsheet. This moves AI beyond just writing text into actively managing your digital workflows.\n\nHow are you currently handling repetitive data entry?\n\n#AIAutomation #SmallBusinessTech #Gemini",
-   "comment": "This is a big help for businesses with lots of manual data entry. I've put more practical AI uses for small businesses here.\nhttps://biz.aiwithrobert.com/services/ai-consulting-small-business-montreal/?utm_source=linkedin&utm_medium=social&utm_campaign=issue-2026-12-d1",
-   "link": "https://biz.aiwithrobert.com/services/ai-consulting-small-business-montreal/?utm_source=linkedin&utm_medium=social&utm_campaign=issue-2026-12-d1"
+   "page": "automation",
+   "post": "Stop Copying and Pasting Emails to Your AI. There's a Simpler Way for Your Business.\n\nImagine your AI assistant having its own email inbox. New ChatGPT updates mean you can forward client receipts directly to your plan. This starts expense summaries automatically, cutting down on manual copying and pasting for your team. It's a small change that can significantly reduce administrative backlog for practices swamped with routine inbox requests.\n\nDoes your team still manually move information between your inbox and your AI tool?\n\n#AIforBusiness #SmallBusinessTips #Productivity",
+   "comment": "This post touches on automating routine work like processing emails. Find more ideas on how to set up recurring tasks for your team using the tools you already have.\nhttps://biz.aiwithrobert.com/services/workflow-automation-small-business/?utm_source=linkedin&utm_medium=social&utm_campaign=issue-2027-01-d1",
+   "link": "https://biz.aiwithrobert.com/services/workflow-automation-small-business/?utm_source=linkedin&utm_medium=social&utm_campaign=issue-2027-01-d1"
   },
   {
    "day": 15,
-   "page": "platforms",
-   "post": "Need consistent project briefs for your team every week? Stop re-typing context.\n\nMicrosoft Copilot Workspaces now offer persistent memory for your instructions. This means you can keep project details, client preferences, and task outlines consistent across recurring reports without starting from scratch. It's about building reliable workflows that save your team time and reduce errors.\n\nHow much time could consistent briefs save your team weekly?\n\n#Copilot #Workflow #BusinessEfficiency",
-   "comment": "Keeping a team consistent is half the battle. If you're setting up Copilot, ChatGPT or Gemini for your business, start here.\nhttps://biz.aiwithrobert.com/services/chatgpt-gemini-copilot-consulting/?utm_source=linkedin&utm_medium=social&utm_campaign=issue-2026-12-d2",
-   "link": "https://biz.aiwithrobert.com/services/chatgpt-gemini-copilot-consulting/?utm_source=linkedin&utm_medium=social&utm_campaign=issue-2026-12-d2"
+   "page": "agents",
+   "post": "Turn Site Visits into Actionable Client Summaries Instantly.\n\nField service contractors and mobile consultants, take note. Microsoft 365 Copilot now lets you record conversations or voice notes on your mobile device and get AI-generated transcripts and summaries on the spot. This closes the gap between client interactions and office admin, saving hours of note-taking and dictation. Just remember to get clear verbal consent from clients before you hit record.\n\nAre you capturing valuable client conversations on the go and letting them disappear into your notes?\n\n#AIinAction #FieldService #SmallBusinessGrowth",
+   "comment": "This is about AI assistants doing specific jobs for your team, like summarizing site visits. Learn more about how to use these AI agents effectively while keeping them under your control.\nhttps://biz.aiwithrobert.com/services/ai-agents-for-small-teams/?utm_source=linkedin&utm_medium=social&utm_campaign=issue-2027-01-d2",
+   "link": "https://biz.aiwithrobert.com/services/ai-agents-for-small-teams/?utm_source=linkedin&utm_medium=social&utm_campaign=issue-2027-01-d2"
   },
   {
    "day": 22,
-   "page": "offices",
-   "post": "Is your bookkeeping firm drowning in receipts? There's a practical AI solution.\n\nChatGPT's new Accounting plugin can now reconcile transactions and draft month-end reports. Think of it as an AI assistant that can handle the first pass on client receipts every Friday, freeing up valuable hours. This is a direct way to offload repetitive financial tasks using tools you likely already pay for.\n\nWhat repetitive tasks in your business could AI tackle first?\n\n#Bookkeeping #AIinFinance #SmallBusiness",
-   "comment": "Automating bookkeeping chores can free up real time for small firms. More ideas for accounting and professional offices here.\nhttps://biz.aiwithrobert.com/articles/ai-for-accountants-notaries-and-professional-offices-montreal/?utm_source=linkedin&utm_medium=social&utm_campaign=issue-2026-12-d3",
-   "link": "https://biz.aiwithrobert.com/articles/ai-for-accountants-notaries-and-professional-offices-montreal/?utm_source=linkedin&utm_medium=social&utm_campaign=issue-2026-12-d3"
+   "page": "subs",
+   "post": "Is Your AI Subscription Just a Fancy Chat Box? Let's Make it Work Harder.\n\nMany small business owners in Canada are paying for AI tools but only using them for one-off prompts. The real time savings come from building repeatable workflows. Instead of just asking your AI to summarize a document, set it up to process your weekly client reports automatically. This means connecting your AI to your office apps to move files directly, turning a static chat window into an automated processing line.\n\nWhat's one tedious chore your team does every week that could become an automated AI workflow?\n\n#AIforSmallBiz #BusinessEfficiency #DigitalTransformation",
+   "comment": "This post is about getting more value from the AI subscriptions your business already pays for. Discover how to move beyond basic prompting to create real efficiencies.\nhttps://biz.aiwithrobert.com/articles/get-more-from-your-ai-subscriptions/?utm_source=linkedin&utm_medium=social&utm_campaign=issue-2027-01-d3",
+   "link": "https://biz.aiwithrobert.com/articles/get-more-from-your-ai-subscriptions/?utm_source=linkedin&utm_medium=social&utm_campaign=issue-2027-01-d3"
   }
  ],
- "generated_at": "2026-12-02T00:25:50+00:00"
+ "generated_at": "2027-01-02T02:56:59+00:00"
 }
