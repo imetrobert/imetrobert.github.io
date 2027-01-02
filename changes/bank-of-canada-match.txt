@@ -1,0 +1,125 @@
+@@@ FILE: scripts/utils.py
+@@@ FIND
+    if _publication_re().search(name):
+@@@ REPLACE
+    if _publication_re().search(name) or names_bank_of_canada(name):
+@@@ END
+@@@ FIND
+    "osfi", "bank of canada", "crtc", "privacy commissioner", "competition bureau",
+@@@ REPLACE
+    "osfi", "crtc", "privacy commissioner", "competition bureau",
+@@@ END
+@@@ FIND
+    r"competition bureau|bank of canada|statistics canada|statistique canada|"
+@@@ REPLACE
+    r"competition bureau|statistics canada|statistique canada|"
+@@@ END
+@@@ FIND
+    r"commissariat|\bosfi\b|\bised\b|\bcrtc\b|competition bureau|bank of canada|"
+@@@ REPLACE
+    r"commissariat|\bosfi\b|\bised\b|\bcrtc\b|competition bureau|"
+@@@ END
+@@@ FIND
+    return is_government_entity(org) or bool(_OFFICIAL_BODY_RE.search(org))
+@@@ REPLACE
+    return (is_government_entity(org) or bool(_OFFICIAL_BODY_RE.search(org))
+            or names_bank_of_canada(org))
+@@@ END
+@@@ FIND
+    return is_government_entity(source_name) or bool(_OFFICIAL_PUBLISHER_RE.search(source_name))
+@@@ REPLACE
+    return (is_government_entity(source_name) or bool(_OFFICIAL_PUBLISHER_RE.search(source_name))
+            or names_bank_of_canada(source_name))
+@@@ END
+@@@ FIND
+        "bank of canada" in c,
+@@@ REPLACE
+        names_bank_of_canada(c),
+@@@ END
+@@@ FIND
+    return name in subject or subject.split()[0] in name
+
+
+_OFFICIAL_BODY_RE = re.compile(
+@@@ REPLACE
+    return name in subject or subject.split()[0] in name
+
+
+# "Royal Bank of Canada" and "National Bank of Canada" both carry the central
+# bank's name inside their own, so a substring test classified them AS the Bank
+# of Canada. The attribution rules then treated their stories as official-body
+# copy cited to a third party and dropped them: the December 2026 issue lost its
+# Royal Bank Spotlight item exactly that way. Strip the commercial banks first;
+# only the Bank of Canada itself is a government body.
+_COMMERCIAL_BANKS_RE = re.compile(
+    r"\b(?:royal bank of canada|national bank of canada|laurentian bank of canada|"
+    r"canadian western bank|rbc|national bank)\b", re.I)
+
+
+def names_bank_of_canada(text):
+    """True when the text names the central bank, not a commercial bank carrying it in its name."""
+    if not text:
+        return False
+    return bool(re.search(r"\bbank of canada\b", _COMMERCIAL_BANKS_RE.sub(" ", str(text)), re.I))
+
+
+_OFFICIAL_BODY_RE = re.compile(
+@@@ END
+@@@ FILE: scripts/test_audit.py
+@@@ FIND
+import parser as P
+@@@ REPLACE
+import parser as P
+import utils as U
+@@@ END
+@@@ FIND
+        self.assertEqual(R.drop_summary_for_removed_stories(pts, [], []), pts)
+
+
+if __name__ == "__main__":
+    unittest.main()
+@@@ REPLACE
+        self.assertEqual(R.drop_summary_for_removed_stories(pts, [], []), pts)
+
+
+class BankNames(unittest.TestCase):
+    """A commercial bank carrying the central bank's name is not the Bank of Canada (2027-01-01).
+
+    "Royal Bank of Canada" and "National Bank of Canada" contain "bank of canada", so the
+    official-body tests used to classify them as the central bank and the attribution rules
+    dropped their stories. The December 2026 issue lost its Royal Bank Spotlight item that way.
+    """
+
+    def test_commercial_banks_are_not_official(self):
+        for name in ("Royal Bank of Canada", "National Bank of Canada", "RBC", "National Bank",
+                     "Laurentian Bank of Canada", "Canadian Western Bank"):
+            self.assertFalse(U.is_government_entity(name), name)
+            self.assertFalse(U.is_official_body(name), name)
+            self.assertFalse(U.is_official_publisher(name), name)
+            self.assertFalse(U.is_recognised_publication(name), name)
+
+    def test_the_central_bank_still_counts(self):
+        for name in ("Bank of Canada", "the Bank of Canada held rates today"):
+            self.assertTrue(U.is_government_entity(name), name)
+            self.assertTrue(U.is_official_body(name), name)
+        self.assertTrue(U.is_official_publisher("bankofcanada.ca"))
+        self.assertTrue(U.is_recognised_publication("Bank of Canada"))
+
+
+if __name__ == "__main__":
+    unittest.main()
+@@@ END
+@@@ APPEND: docs/HISTORY.md
+- 2027-01-01 [Claude]: blog/model-config.json only. The recorded daily limit for gemini-3.8-flash went from 20 to 200
+  so the model scout is allowed to probe and trial it now that the Cloud project is on paid billing, and the leader is
+  now pinned (mode "pinned", pinned gemini-3.5-flash). Robert's intent, recorded here because the change file that made
+  it could not touch this file: a new model may be tested and may even become the first fallback, but it never leads
+  until he approves it on the approval page. No code changed.
+- 2027-01-01 [Instinct]: "Royal Bank of Canada" and "National Bank of Canada" were treated as the Bank of Canada, a
+  government body, because scripts/utils.py matched "bank of canada" as a substring inside their names. The attribution
+  rules then dropped their Spotlight items as official-body copy cited to a third party, which is how the December 2026
+  issue lost its Royal Bank item. names_bank_of_canada() strips the commercial bank names before the test, and the four
+  places that matched now use it: the recognised-publication list, _OFFICIAL_BODY_RE, _OFFICIAL_PUBLISHER_RE and
+  is_government_entity. scripts/test_audit.py gained a BankNames class covering both banks, RBC, National Bank,
+  Laurentian and Canadian Western, and the central bank itself. Matching only: no other rule changed.
+@@@ END
