@@ -90,10 +90,16 @@ def _call_model(prompt):
     return _call_gemini(key, prompt, 8000, temperature=0.8, use_search=False, min_chars=300, reject_truncated=True, models=draft_model_order())["content"]
 
 
+class LengthError(ValueError):
+    def __init__(self, what, size, lo, hi):
+        super().__init__(f"{what} is {size} characters (allowed {lo} to {hi})")
+        self.size, self.lo, self.hi = size, lo, hi
+
+
 def _clean_post(text, lo, hi, what):
     text = fix_hashtags(re.sub(r"\*\*|__", "", text.strip()))
     if not lo <= len(text) <= hi:
-        raise ValueError(f"{what} is {len(text)} characters (allowed {lo} to {hi})")
+        raise LengthError(what, len(text), lo, hi)
     if "http" in text.lower():
         raise ValueError(f"{what} contains a link; links are added by the program")
     if OWN_DATA.search(text):
@@ -104,7 +110,7 @@ def _clean_post(text, lo, hi, what):
 def _clean_comment(text, what):
     text = re.sub(r"\*\*|__", "", text.strip())
     if not 20 <= len(text) <= 400:
-        raise ValueError(f"{what} comment is {len(text)} characters (allowed 20 to 400)")
+        raise LengthError(f"{what} comment", len(text), 20, 400)
     if "http" in text.lower():
         raise ValueError(f"{what} comment contains a link; links are added by the program")
     if re.search(r"\bRobert\b", text):
@@ -141,7 +147,8 @@ HIS LINKEDIN POST FOR THIS ISSUE (English):
 
 DO TWO THINGS.
 1) Write 3 alternative opening lines for that post, each at most 150 characters, each a different angle (a concrete tension, a surprising fact from the issue, a sharp question). No emoji, no "Excited to share".
-2) Write a Quebec-French version of the post: natural business French as spoken in Quebec (not a word-for-word translation; keep it 900 to 1,500 characters, same facts, same final question, hashtags in French or neutral such as #PME #IA #Montreal), plus a first comment of at most two sentences, in the first person, inviting owners to read the full issue (which is in English, say so), with NO link.
+2) Write a Quebec-French version of the post: natural business French as spoken in Quebec (not a word-for-word translation; same key facts, same final question, hashtags in French or neutral such as #PME #IA #Montreal), plus a first comment of at most two sentences, in the first person, inviting owners to read the full issue (which is in English, say so), with NO link.
+LENGTH OF THE FRENCH POST: hard ceiling of 1,800 characters, counting spaces and hashtags. Aim for 1,500 to 1,800, never more. The English post above is about {round(len(main_post), -2):,} characters and French runs longer, so cut whole sentences rather than translating every line.
 
 OUTPUT FORMAT, exactly these labels each on its own line ending with a colon, nothing before or after:
 HOOKS:
@@ -159,8 +166,11 @@ def parse_hooks_french(raw):
     if len(parts) < 3:
         raise ValueError("reply did not contain HOOKS, FRENCH POST and FRENCH COMMENT")
     hooks = [re.sub(r"^\s*(?:\d+[.)]|[-*])\s*", "", h).strip() for h in parts["HOOKS"].split("\n") if h.strip()]
-    if len(hooks) != 3 or any(len(h) > 160 or len(h) < 15 for h in hooks):
+    if len(hooks) != 3:
         raise ValueError("expected exactly 3 hooks of 15 to 160 characters")
+    for h in hooks:
+        if not 15 <= len(h) <= 160:
+            raise LengthError("a hook", len(h), 15, 160)
     if any("http" in h.lower() for h in hooks):
         raise ValueError("a hook contains a link")
     post = _clean_post(parts["FRENCH POST"], 700, 1900, "French post")
@@ -222,15 +232,34 @@ def parse_drip(raw, filename):
     return drip
 
 
+def _length_retry(raw, e):
+    """Ask the model to resize its own reply: a fresh attempt tends to come back just as long."""
+    if e.size > e.hi:
+        goal = e.hi - min(100, e.hi // 10)
+        order = (f"Cut that text down to at most {goal:,} characters: remove at least {e.size - goal:,} characters "
+                 "by dropping whole sentences.")
+    else:
+        goal = e.lo + min(100, e.lo // 10)
+        order = f"Expand that text to at least {goal:,} characters, using only what is in the issue."
+    return (f"\n\nYour last reply was rejected: {e}. Here is that reply:\n<<<\n{raw.strip()}\n>>>\n{order} "
+            "Keep the same facts, hashtags and closing question. Change nothing else, and send the whole reply again "
+            "in the exact format, with every label.")
+
+
 def _attempt(prompt, parse, call):
     err = None
+    base = prompt
     for _ in range(3):
         raw = call(prompt)
         try:
             return parse(raw)
+        except LengthError as e:
+            err = e
+            prompt = base + _length_retry(raw, e)  # only the latest reply is quoted
         except ValueError as e:
             err = e
-            prompt += f"\n\nYour last reply was rejected: {e}. Follow the rules and format exactly."
+            base += f"\n\nYour last reply was rejected: {e}. Follow the rules and format exactly."
+            prompt = base
     raise err
 
 
