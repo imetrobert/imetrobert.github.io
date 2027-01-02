@@ -887,7 +887,7 @@ def build_preview_html(staging_filename: str, month_year: str, run_id: str, rege
                the daily budget. The current limit is shown beside the new one so
                the comparison is unavoidable. -->
           <div style="font-size:0.66rem;background:#1e293b;border-radius:4px;padding:0.4rem 0.5rem;margin-bottom:0.45rem;">
-            Leading is locked to <strong>gemini-2.5-flash</strong>. A newer model
+            Leading is locked to <strong>gemini-3.5-flash</strong>. A newer model
             failed in production on Nov 1, 2026, so new models can be hidden here
             but not adopted.
           </div>
@@ -1330,7 +1330,8 @@ def build_preview_html(staging_filename: str, month_year: str, run_id: str, rege
   // took the monthly issue down with it. gemini.py enforces the same lock, so
   // this is the visible half: the page no longer offers what the pipeline would
   // ignore anyway.
-  const LEADER_LOCK = "gemini-2.5-flash";
+  // Must mirror the first entry of DEFAULT_MODEL_ORDER in scripts/utils.py.
+  const LEADER_LOCK = "gemini-3.5-flash";
   let MODEL_CFG = null;
 
   async function loadModelConfig() {{
@@ -1649,18 +1650,46 @@ def build_preview_html(staging_filename: str, month_year: str, run_id: str, rege
   // unproven model; the only manual controls are Pin (force a proven model to
   // lead) and Auto (hand the choice back to the scout).
   const SCOUT_WF = "model-scout.yml";
-  const BASELINE_MODELS = ["gemini-2.5-flash", "gemini-2.5-flash-lite"];
+  // Must mirror DEFAULT_MODEL_ORDER in scripts/utils.py.
+  const BASELINE_MODELS = ["gemini-3.5-flash", "gemini-2.5-flash", "gemini-2.5-flash-lite"];
 
   function provenModels(cfg) {{
     return Object.keys(cfg.qualified || {{}}).concat(BASELINE_MODELS);
   }}
 
+  // Best first: newest version, then full before lite (model_rank_key in utils.py).
+  function compareModels(a, b) {{
+    function key(m) {{
+      const v = /^gemini-([0-9]+)(?:[.]([0-9]+))?/.exec(m.toLowerCase()) || [];
+      return [Number(v[1] || 0), Number(v[2] || 0), m.toLowerCase().indexOf("lite") >= 0 ? 1 : 0];
+    }}
+    const x = key(a), y = key(b);
+    return (y[0] - x[0]) || (y[1] - x[1]) || (x[2] - y[2]) || (a < b ? -1 : a > b ? 1 : 0);
+  }}
+
+  // Same result as resolve_model_order() in scripts/utils.py.
+  function resolvedOrder(cfg) {{
+    const q = cfg.qualified || {{}};
+    const standby = Object.keys(q).filter(function (m) {{ return q[m] && q[m].role === "standby"; }}).sort(compareModels);
+    const proven = Array.from(new Set(provenModels(cfg)))
+      .filter(function (m) {{ return standby.indexOf(m) < 0; }}).sort(compareModels);
+    const pinned = cfg.mode === "pinned" ? cfg.pinned : "";
+    const order = proven.indexOf(pinned) >= 0
+      ? [pinned].concat(proven.filter(function (m) {{ return m !== pinned; }})) : proven;
+    standby.slice().reverse().forEach(function (m) {{
+      if (order.indexOf(m) < 0) order.splice(1, 0, m);
+    }});
+    return order;
+  }}
+
   function effectiveOrder(cfg) {{
     const order = (cfg.order && cfg.order.length) ? cfg.order.slice() : [];
+    // An empty config order, or one led by an unproven model, is not what runs.
+    if (!order.length || provenModels(cfg).indexOf(order[0]) < 0) return resolvedOrder(cfg);
     if (cfg.mode === "pinned" && cfg.pinned && provenModels(cfg).indexOf(cfg.pinned) >= 0) {{
       return [cfg.pinned].concat(order.filter(function (m) {{ return m !== cfg.pinned; }}));
     }}
-    return order.length ? order : ["(built-in default)"];
+    return order;
   }}
 
   function scoutLine(parent, text, color) {{
