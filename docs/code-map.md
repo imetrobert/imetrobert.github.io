@@ -169,21 +169,23 @@ Functions and snippets: https://raw.githubusercontent.com/imetrobert/imetrobert.
 - `prompt_block` 354-376
 - `main` 379-391
 
-## `scripts/promo_kit.py` (14 KB) — Promo kit for a published issue: everything beyond the single LinkedIn post.
+## `scripts/promo_kit.py` (16 KB) — Promo kit for a published issue: everything beyond the single LinkedIn post.
 - `campaign` 66-71
 - `biz_link` 74-77
 - `feas_link_fr` 80-81
 - `_call_model` 84-90
-- `_clean_post` 93-101
-- `_clean_comment` 104-112
-- `_extract` 119-129
-- `build_hooks_french_prompt` 132-154
-- `parse_hooks_french` 157-168
-- `build_drip_prompt` 171-192
-- `parse_drip` 195-222
-- `_attempt` 225-234
-- `generate` 237-266
-- `main` 269-293
+- `LengthError` 93-96
+- `_clean_post` 99-107
+- `_clean_comment` 110-118
+- `_extract` 125-135
+- `build_hooks_french_prompt` 138-161
+- `parse_hooks_french` 164-178
+- `build_drip_prompt` 181-202
+- `parse_drip` 205-232
+- `_length_retry` 235-246
+- `_attempt` 249-263
+- `generate` 266-295
+- `main` 298-322
 
 ## `scripts/rebrand_blog.py` (1 KB) — One-time, idempotent recolour of the blog from blue/cyan to the Business brand (navy + dark gold).
 - `recolour` 16-19
