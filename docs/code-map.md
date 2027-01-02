@@ -353,14 +353,14 @@ Functions and snippets: https://raw.githubusercontent.com/imetrobert/imetrobert.
 
 ## `scripts/write_nothing_pending_placeholder.py` (20 KB) — Writes a friendly "nothing pending" page to blog/staging/preview.html.
 - `next_generation_date` 20-26
-- `latest_issue` 196-208
-- `linkedin_card` 211-228
-- `_ics` 232-247
-- `_box` 250-251
-- `promo_card` 254-272
-- `promo_missing_card` 275-278
-- `scout_card` 281-286
-- `reply_card` 289-298
-- `build_html` 300-326
-- `build_rolled_back_html` 329-337
-- `write_page` 340-367
+- `latest_issue` 197-209
+- `linkedin_card` 212-229
+- `_ics` 233-248
+- `_box` 251-252
+- `promo_card` 255-273
+- `promo_missing_card` 276-279
+- `scout_card` 282-287
+- `reply_card` 290-299
+- `build_html` 301-327
+- `build_rolled_back_html` 330-338
+- `write_page` 341-368
