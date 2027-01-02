@@ -148,7 +148,7 @@ HIS LINKEDIN POST FOR THIS ISSUE (English):
 DO TWO THINGS.
 1) Write 3 alternative opening lines for that post, each at most 150 characters, each a different angle (a concrete tension, a surprising fact from the issue, a sharp question). No emoji, no "Excited to share".
 2) Write a Quebec-French version of the post: natural business French as spoken in Quebec (not a word-for-word translation; same key facts, same final question, hashtags in French or neutral such as #PME #IA #Montreal), plus a first comment of at most two sentences, in the first person, inviting owners to read the full issue (which is in English, say so), with NO link.
-LENGTH OF THE FRENCH POST: hard ceiling of 1,800 characters, counting spaces and hashtags. Aim for 1,500 to 1,800, never more. The English post above is about {round(len(main_post), -2):,} characters and French runs longer, so cut whole sentences rather than translating every line.
+LENGTH OF THE FRENCH POST: aim for 1,200 to 1,500 characters, counting spaces and hashtags, and never go over 1,800. The English post above is about {round(len(main_post), -2):,} characters and French runs longer, so cut whole sentences rather than translating every line. Landing inside the aim is what makes a draft pass on the first try.
 
 OUTPUT FORMAT, exactly these labels each on its own line ending with a colon, nothing before or after:
 HOOKS:
