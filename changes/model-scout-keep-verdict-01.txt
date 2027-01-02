@@ -1,0 +1,336 @@
+@@@ FILE: scripts/model_scout.py
+@@@ FIND
+MAX_CANDIDATES_PER_RUN = 2
+MAX_STANDBY_PER_RUN = 2        # second-pool candidates probed per run: each probe is a request
+MIN_LEADER_RPD = 200           # known free-tier daily limit below this: never lead
+LOG_KEEP = 12
+@@@ REPLACE
+MAX_CANDIDATES_PER_RUN = 2
+MAX_STANDBY_PER_RUN = 2        # second-pool candidates probed per run: each probe is a request
+MIN_LEADER_RPD = 200           # known free-tier daily limit below this: never lead
+LOG_KEEP = 12
+FULL_TRIAL_MIN_GAP_HOURS = 6   # a full trial costs about one issue: one per six hours, never twice in a row
+@@@ END
+@@@ FILE: scripts/model_scout.py
+@@@ FIND
+def _reject(cfg, model, reason, days, now):
+    cfg.setdefault("rejected", {})[model] = {
+        "at": iso(now), "reason": reason, "retry_after": iso(now + timedelta(days=days))}
+    cfg.get("qualified", {}).pop(model, None)
+@@@ REPLACE
+def _reject(cfg, model, reason, days, now):
+    cfg.setdefault("rejected", {})[model] = {
+        "at": iso(now), "reason": reason, "retry_after": iso(now + timedelta(days=days))}
+    cfg.get("qualified", {}).pop(model, None)
+def last_full_trial(cfg):
+    """When a full trial last ran, or None. A probe-only run never sets this."""
+    stamp = ((cfg or {}).get("scout") or {}).get("last_full_trial")
+    return parse_iso(stamp) if stamp else None
+
+
+def full_trial_too_soon(cfg, now=None, hours=FULL_TRIAL_MIN_GAP_HOURS):
+    """(True, when) when a full trial already ran inside the gap. Nothing is spent in that case."""
+    when = last_full_trial(cfg)
+    if not when:
+        return False, None
+    now = now or now_utc()
+    return (now - when) < timedelta(hours=hours), when
+
+
+def load_remote_config(path="blog/model-config.json"):
+    """The config on origin/main, so a duplicate press is judged on the LIVE state, not on the
+    checkout the run started from. Returns None when git or the file is unavailable."""
+    import json as _json
+    import subprocess
+    try:
+        out = subprocess.check_output(["git", "show", f"origin/main:{path}"], text=True, stderr=subprocess.DEVNULL)
+        return _json.loads(out)
+    except Exception:
+        return None
+
+
+@@@ END
+@@@ FILE: scripts/model_scout.py
+@@@ FIND
+    so it runs only when YOU press "Test for new models now" (SCOUT_FULL_TRIAL=1)."""
+    if full_trial is None:
+        full_trial = os.getenv("SCOUT_FULL_TRIAL", "1") != "0"
+    now = now or now_utc()
+@@@ REPLACE
+    so it runs only when YOU press "Test for new models now" (SCOUT_FULL_TRIAL=1)."""
+    if full_trial is None:
+        full_trial = os.getenv("SCOUT_FULL_TRIAL", "1") != "0"
+    now = now or now_utc()
+    if full_trial:
+        too_soon, when = full_trial_too_soon(cfg, now)
+        if too_soon:
+            print(f"  A full trial already ran at {iso(when)}. Nothing was tested and nothing was "
+                  f"changed: a full trial costs about one issue, so it runs at most once every "
+                  f"{FULL_TRIAL_MIN_GAP_HOURS} hours. Try again after {iso(when + timedelta(hours=FULL_TRIAL_MIN_GAP_HOURS))}.")
+            return False
+@@@ END
+@@@ FILE: scripts/model_scout.py
+@@@ FIND
+    cfg["order"] = resolve_model_order({**cfg, "mode": "auto"})
+    cfg["available"] = []
+    cfg["known"] = sorted(set(cfg.get("known") or []) | {m for m in discovered if is_candidate(m) or is_standby_candidate(m)})
+    cfg.setdefault("scout", {})["last_run"] = iso(now)
+@@@ REPLACE
+    cfg["order"] = resolve_model_order({**cfg, "mode": "auto"})
+    cfg["available"] = []
+    cfg["known"] = sorted(set(cfg.get("known") or []) | {m for m in discovered if is_candidate(m) or is_standby_candidate(m)})
+    cfg.setdefault("scout", {})["last_run"] = iso(now)
+    if full_trial:
+        cfg["scout"]["last_full_trial"] = iso(now)
+@@@ END
+@@@ FILE: scripts/model_scout.py
+@@@ FIND
+        return 0
+    print("=== Model scout ===")
+    try:
+        cfg = load_model_config()
+@@@ REPLACE
+        return 0
+    print("=== Model scout ===")
+    try:
+        cfg = load_model_config()
+        if os.getenv("SCOUT_FULL_TRIAL", "1") != "0":
+            live = load_remote_config()
+            if live:
+                too_soon, when = full_trial_too_soon(live)
+                if too_soon:
+                    print(f"  A full trial already ran at {iso(when)}. Nothing was tested and nothing was changed: "
+                          f"a full trial costs about one issue, so it runs at most once every "
+                          f"{FULL_TRIAL_MIN_GAP_HOURS} hours. Try again after "
+                          f"{iso(when + timedelta(hours=FULL_TRIAL_MIN_GAP_HOURS))}.")
+                    return 0
+@@@ END
+@@@ FILE: scripts/test_model_scout.py
+@@@ FIND
+    def test_empty_issue_fails(self):
+        passed, checks, failures = ms.score_issue("just some text without sections")
+        self.assertFalse(passed); self.assertTrue(failures)
+@@@ REPLACE
+    def test_empty_issue_fails(self):
+        passed, checks, failures = ms.score_issue("just some text without sections")
+        self.assertFalse(passed); self.assertTrue(failures)
+class FullTrialGap(unittest.TestCase):
+    """A full trial costs about one issue: never twice inside the gap (run 53240137937 was a duplicate)."""
+
+    def test_recent_trial_blocks(self):
+        c = cfg(scout={"last_full_trial": "2026-11-10T23:00:00Z"})
+        blocked, when = ms.full_trial_too_soon(c, NOW)
+        self.assertTrue(blocked)
+        self.assertEqual(ms.iso(when), "2026-11-10T23:00:00Z")
+
+    def test_old_trial_does_not_block(self):
+        c = cfg(scout={"last_full_trial": "2026-11-10T00:00:00Z"})
+        self.assertFalse(ms.full_trial_too_soon(c, NOW)[0])
+
+    def test_probe_only_run_never_blocks(self):
+        c = cfg(scout={"last_run": "2026-11-10T23:00:00Z"})
+        self.assertFalse(ms.full_trial_too_soon(c, NOW)[0])
+
+    def test_guard_stops_before_any_request(self):
+        calls = []
+        def probe_fn(*a, **k):
+            calls.append(a); return {"ok": True}
+        c = cfg(scout={"last_full_trial": "2026-11-10T23:30:00Z"})
+        changed = ms.run_scout("k", c, discovered=[], probe_fn=probe_fn, full_trial=True, now=NOW)
+        self.assertFalse(changed)
+        self.assertEqual(calls, [])
+
+    def test_full_trial_is_recorded(self):
+        c = cfg()
+        def probe_fn(*a, **k): return {"ok": True}
+        def trial_fn(*a, **k): return {"ok": True, "checks": {}}
+        ms.run_scout("k", c, discovered=["gemini-3.9-flash"], probe_fn=probe_fn, trial_fn=trial_fn,
+                     full_trial=True, now=NOW)
+        self.assertEqual(c["scout"]["last_full_trial"], ms.iso(NOW))
+
+
+class ScoutMerge(unittest.TestCase):
+    """A trial that finishes while main moved must still be recorded, without touching the leader."""
+
+    def test_leader_comes_from_main_and_findings_are_added(self):
+        import merge_json_conflict as smp
+        remote = {"mode": "pinned", "pinned": "gemini-3.5-flash", "order": ["gemini-3.5-flash"],
+                  "qualified": {}, "rejected": {}, "limits": {"gemini-3.5-flash": 200},
+                  "scout": {"log": ["a"], "last_run": "2026-11-11T00:00:00Z"}}
+        local = {"mode": "auto", "pinned": "", "order": ["gemini-4-x"],
+                 "qualified": {"gemini-4-x": {"at": "2026-11-11T01:00:00Z"}},
+                 "rejected": {"gemini-3.9-flash": {"reason": "429"}},
+                 "scout": {"log": ["a", "b"], "last_run": "2026-11-11T01:00:00Z",
+                           "last_full_trial": "2026-11-11T01:00:00Z"}}
+        merged = smp.merge_config(remote, local)
+        self.assertEqual(merged["mode"], "pinned")
+        self.assertEqual(merged["pinned"], "gemini-3.5-flash")
+        self.assertEqual(merged["order"], ["gemini-3.5-flash"])
+        self.assertIn("gemini-4-x", merged["qualified"])
+        self.assertIn("gemini-3.9-flash", merged["rejected"])
+        self.assertEqual(merged["scout"]["log"], ["a", "b"])
+        self.assertEqual(merged["scout"]["last_run"], "2026-11-11T01:00:00Z")
+        self.assertEqual(merged["scout"]["last_full_trial"], "2026-11-11T01:00:00Z")
+        self.assertEqual(merged["limits"]["gemini-3.5-flash"], 200)
+
+    def test_main_verdict_on_a_model_is_not_overwritten(self):
+        import merge_json_conflict as smp
+        remote = {"qualified": {}, "rejected": {"gemini-3.8-flash": {"reason": "quality"}}}
+        local = {"qualified": {"gemini-3.8-flash": {"at": "2026-11-11T01:00:00Z"}}, "rejected": {}}
+        merged = smp.merge_config(remote, local)
+        self.assertIn("gemini-3.8-flash", merged["rejected"])
+        self.assertNotIn("gemini-3.8-flash", merged["qualified"])
+
+    def test_usage_keeps_the_larger_count(self):
+        import merge_json_conflict as smp
+        merged = smp.merge_usage({"2026-11-11": {"requests": 5, "tokens": 100}},
+                                 {"2026-11-11": {"requests": 3, "tokens": 200}})
+        self.assertEqual(merged["2026-11-11"]["requests"], 5)
+        self.assertEqual(merged["2026-11-11"]["tokens"], 200)
+
+
+@@@ END
+@@@ FILE: scripts/git_push_retry.sh
+@@@ FIND
+    # The only file two workflows routinely write at the same time is the usage ledger; merge it
+    # (keep the larger count) and carry on. Any other conflict is a real one: stop.
+    if [ "$(git diff --name-only --diff-filter=U)" = "blog/staging/usage.json" ] \
+       && python3 scripts/merge_usage.py blog/staging/usage.json \
+       && git add blog/staging/usage.json \
+@@@ REPLACE
+    # The files two workflows routinely write at the same time are the usage ledger and the model
+    # config. Both are machine-written JSON, so merge them by meaning (counters keep the larger
+    # number; a late scout trial adds its findings but never changes the leader) and carry on.
+    # Any other conflicted file is a real conflict: stop.
+    merged=1
+    for f in blog/staging/usage.json blog/model-config.json; do
+      if git diff --name-only --diff-filter=U | grep -qx "$f"; then
+        python3 scripts/merge_json_conflict.py "$f" || merged=0
+        git add "$f"
+      fi
+    done
+    if [ "$merged" = "1" ] && [ -z "$(git diff --name-only --diff-filter=U)" ] \
+@@@ END
+@@@ FILE: scripts/git_push_retry.sh
+@@@ FIND
+      echo "Merged a usage.json conflict automatically."
+@@@ REPLACE
+      echo "Merged a machine-written JSON conflict automatically."
+@@@ END
+@@@ NEW FILE: scripts/merge_json_conflict.py
+#!/usr/bin/env python3
+"""Merge the two JSON files two workflows can write at the same time, during a rebase conflict.
+
+git_push_retry.sh calls this for a conflicted blog/staging/usage.json (the Gemini request ledger) or
+blog/model-config.json (the model scout's findings). Both are machine-written files, so a text merge
+cannot work, but both can be merged by meaning:
+
+  usage.json        keep the larger number for every day and model: it only counts things, so the
+                    larger value is the safer one and no day is lost.
+  model-config.json add what this run found and keep the leader decision from the incoming side:
+                    a newly QUALIFIED model is added, a new rejection is added, log lines are
+                    unioned, last_run and last_full_trial take the later value, and mode, pinned and
+                    order always come from the incoming side, so a trial that finished late can
+                    never demote a leader or take the lead itself.
+
+Why: run 53240137937 spent eleven minutes on a full trial, then the push failed on a conflict in
+model-config.json and the verdict was thrown away. The rebase is stage :2 (incoming) and :3 (ours).
+
+Usage: python3 scripts/merge_json_conflict.py <path>     (while the conflict is open)
+"""
+import json
+import subprocess
+import sys
+from datetime import datetime
+
+CONFIG_KEYS = ("mode", "pinned", "order")     # the leader decision: incoming always wins
+
+
+def _stage(stage, path):
+    return json.loads(subprocess.check_output(["git", "show", f":{stage}:{path}"], text=True))
+
+
+def _later(a, b):
+    stamps = [s for s in (a, b) if s]
+    if not stamps:
+        return None
+
+    def key(s):
+        try:
+            return datetime.fromisoformat(s.replace("Z", "+00:00"))
+        except ValueError:
+            return datetime.min
+
+    return max(stamps, key=key)
+
+
+def merge_config(incoming, ours):
+    """The incoming config with this run's findings added. Never changes the leader."""
+    incoming = incoming or {}
+    ours = ours or {}
+    out = dict(incoming)
+    rejected_here = set((out.get("rejected") or {}).keys())
+    for key in ("qualified", "rejected"):
+        merged = dict(out.get(key) or {})
+        for model, val in (ours.get(key) or {}).items():
+            if key == "qualified" and model in rejected_here:
+                continue                      # the incoming side rejected it: a late pass cannot undo that
+            merged.setdefault(model, val)     # the incoming side's verdict on a model wins
+        out[key] = merged
+    for key in ("known", "dismissed"):
+        out[key] = sorted(set(out.get(key) or []) | set(ours.get(key) or []))
+    limits = dict(ours.get("limits") or {})
+    limits.update(out.get("limits") or {})
+    out["limits"] = limits
+    scout = dict(out.get("scout") or {})
+    incoming_log = list(scout.get("log") or [])
+    our_log = list((ours.get("scout") or {}).get("log") or [])
+    scout["log"] = incoming_log + [line for line in our_log if line not in incoming_log]
+    for key in ("last_run", "last_full_trial"):
+        merged = _later(scout.get(key), (ours.get("scout") or {}).get(key))
+        if merged:
+            scout[key] = merged
+    out["scout"] = scout
+    for key in CONFIG_KEYS:
+        if key in incoming:
+            out[key] = incoming[key]
+    out["available"] = []
+    return out
+
+
+def merge_usage(incoming, ours):
+    """Per-day, per-model counters: keep the larger number, never lose a day."""
+    from merge_usage import merge as merge_numbers
+    return merge_numbers(incoming or {}, ours or {})
+
+
+def merge_file(path):
+    incoming, ours = _stage(2, path), _stage(3, path)
+    if path.endswith("usage.json"):
+        return merge_usage(incoming, ours)
+    return merge_config(incoming, ours)
+
+
+def main(argv):
+    if len(argv) != 1:
+        print(__doc__)
+        return 2
+    path = argv[0]
+    try:
+        merged = merge_file(path)
+    except Exception as exc:
+        print(f"Could not merge {path}: {exc}")
+        return 1
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(merged, f, indent=2, ensure_ascii=False)
+        f.write("\n")
+    print(f"Merged {path} by meaning.")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))
+@@@ END
+@@@ APPEND: docs/HISTORY.md
+- 2027-01-01 [Instinct]: a finished Model Scout trial is no longer thrown away when main moves under it, and a duplicate press no longer spends a second issue (change file model-scout-keep-verdict-01). Run 53240137937 spent eleven minutes on a full trial and then died on a rebase conflict in blog/model-config.json because an apply had landed meanwhile, so its verdict was lost. The push retry now merges the two machine-written JSON files by meaning instead of aborting: scripts/merge_json_conflict.py keeps the larger counter for every day in the usage ledger, and for the model config it adds what the late run found (a newly qualified model, a new rejection, its log lines, the later last_run and last_full_trial) while mode, pinned and order always come from the incoming side, so a trial that finishes late can never demote a leader or take the lead itself. The workflow file is unchanged: the fix lives in scripts/git_push_retry.sh, which every workflow already calls. Separately, a full trial now runs at most once every six hours: model_scout.py records scout.last_full_trial and refuses early, judged on the config on origin/main rather than on the checkout the run started from, with a message naming when the next trial is allowed. Seven assertions added to test_model_scout.py; probe-only scheduled runs are unaffected.
+@@@ END
