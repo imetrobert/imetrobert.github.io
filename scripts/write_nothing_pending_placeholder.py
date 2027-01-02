@@ -137,7 +137,8 @@ async function askReply(file) {
   }, "Three reply options are ready below.");
 }
 function addReminder(btn) {
-  const b = new Blob([btn.dataset.ics], {type: "text/calendar"});
+  const ics = btn.dataset.ics.split(String.fromCharCode(10)).join(String.fromCharCode(13, 10));
+  const b = new Blob([ics], {type: "text/calendar"});
   const u = URL.createObjectURL(b); const a = document.createElement("a");
   a.href = u; a.download = "linkedin-post.ics"; document.body.appendChild(a); a.click();
   setTimeout(() => { URL.revokeObjectURL(u); a.remove(); }, 2000);
