@@ -66,7 +66,7 @@
                the daily budget. The current limit is shown beside the new one so
                the comparison is unavoidable. -->
           <div style="font-size:0.66rem;background:#1e293b;border-radius:4px;padding:0.4rem 0.5rem;margin-bottom:0.45rem;">
-            Leading is locked to <strong>gemini-2.5-flash</strong>. A newer model
+            Leading is locked to <strong>gemini-3.5-flash</strong>. A newer model
             failed in production on Nov 1, 2026, so new models can be hidden here
             but not adopted.
           </div>

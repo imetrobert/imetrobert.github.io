@@ -81,7 +81,7 @@ Functions and snippets: https://raw.githubusercontent.com/imetrobert/imetrobert.
 ## `scripts/generate-blog.py` (6 KB) — Entry point for the monthly blog generator.
 - `main` 27-153
 
-## `scripts/generate-preview-page.py` (119 KB) — Generates blog/staging/preview.html — the approval UI Robert visits to review,
+## `scripts/generate-preview-page.py` (120 KB) — Generates blog/staging/preview.html — the approval UI Robert visits to review,
 Functions and snippets: https://raw.githubusercontent.com/imetrobert/imetrobert.github.io/main/docs/code/generate-preview-page/INDEX.md
 
 ## `scripts/inject_take.py` (3 KB) — Replaces the "From Robert's Desk" body in a staged post with text typed in the
