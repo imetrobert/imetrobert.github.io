@@ -1,0 +1,9 @@
+@@@ FILE: scripts/promo_kit.py
+@@@ FIND
+LENGTH OF THE FRENCH POST: hard ceiling of 1,800 characters, counting spaces and hashtags. Aim for 1,500 to 1,800, never more. The English post above is about {round(len(main_post), -2):,} characters and French runs longer, so cut whole sentences rather than translating every line.
+@@@ REPLACE
+LENGTH OF THE FRENCH POST: aim for 1,200 to 1,500 characters, counting spaces and hashtags, and never go over 1,800. The English post above is about {round(len(main_post), -2):,} characters and French runs longer, so cut whole sentences rather than translating every line. Landing inside the aim is what makes a draft pass on the first try.
+@@@ END
+@@@ APPEND: docs/HISTORY.md
+- 2027-01-01 [Instinct]: the French promo post now aims at 1,200 to 1,500 characters, never over 1,800, instead of aiming at 1,500 to 1,800 (change file promo-french-target-01). The model mirrors the English post's length, so aiming at the top of the band produced drafts over the ceiling and burned a retry; the lower aim makes a first-try pass the normal case. The 700 to 1,900 validator and the length retry are unchanged. Prompt wording only.
+@@@ END
