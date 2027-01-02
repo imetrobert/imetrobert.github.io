@@ -5,9 +5,9 @@ Free Claude: match the error lines below in https://raw.githubusercontent.com/im
 with ONE change file or the button to press. If the run below is older than the email Robert got, ask him to paste the lines.
 
 - Workflow: Promo kit (promo-kit.yml)
-- When: 2027-01-02T02:56:49Z  (written 2027-01-02 02:57 UTC)
-- Commit: Apply change file(s) [robot]
-- Run page: https://github.com/imetrobert/imetrobert.github.io/actions/runs/53238809680
+- When: 2027-01-02T02:57:16Z  (written 2027-01-02 02:58 UTC)
+- Commit: Promo kit updated
+- Run page: https://github.com/imetrobert/imetrobert.github.io/actions/runs/53238851867
 
 ## Job "promo" failed at step: Build the promo kit
 Errors reported by GitHub:
@@ -18,19 +18,19 @@ The promo kit (hook options, French version or follow-up posts) or a comment rep
 Output before the error:
 ```
   Finish reason: STOP
-  SUCCESS: 2583 chars from gemini-2.5-flash-lite
-  QUOTA: 34 request(s) today from this pipeline (136,512 tokens). Daily requests are the free-tier limit repeated testing actually hits. Other apps using this API key draw on the same quota and are not counted here.
+  SUCCESS: 2700 chars from gemini-2.5-flash-lite
+  QUOTA: 37 request(s) today from this pipeline (145,073 tokens). Daily requests are the free-tier limit repeated testing actually hits. Other apps using this API key draw on the same quota and are not counted here.
   LITE MODEL: gemini-2.5-flash-lite is a lite-tier model. The reported half of an issue holds up on lite; the judgment half — strategic reads, the Desk, the predictions — flattens into restated news. Read those sections closely. This fires whether lite is the configured leader or a fallback.
 Trying model: gemini-2.5-flash-lite (attempt 1/3)
   HTTP status: 200
   Finish reason: STOP
-  SUCCESS: 2583 chars from gemini-2.5-flash-lite
-  QUOTA: 35 request(s) today from this pipeline (139,875 tokens). Daily requests are the free-tier limit repeated testing actually hits. Other apps using this API key draw on the same quota and are not counted here.
+  SUCCESS: 2655 chars from gemini-2.5-flash-lite
+  QUOTA: 38 request(s) today from this pipeline (148,440 tokens). Daily requests are the free-tier limit repeated testing actually hits. Other apps using this API key draw on the same quota and are not counted here.
   LITE MODEL: gemini-2.5-flash-lite is a lite-tier model. The reported half of an issue holds up on lite; the judgment half — strategic reads, the Desk, the predictions — flattens into restated news. Read those sections closely. This fires whether lite is the configured leader or a fallback.
-Promo kit failed: French post is 2084 characters (allowed 700 to 1900)
+Promo kit failed: French post is 2173 characters (allowed 700 to 1900)
   RESULT: FAILED [PROMO_REJECTED] The promo kit (hook options, French version or follow-up posts) or a comment reply broke a rule twice in a row, so nothing was saved.
   NEXT STEP: Run 'Promo kit' (or 'Reply helper') again; a different draft usually passes. If it repeats, the DETAIL line names the rule; see scripts/promo_kit.py (_clean_post, parse_drip).
-  DETAIL: French post is 2084 characters (allowed 700 to 1900)
+  DETAIL: French post is 2173 characters (allowed 700 to 1900)
 ##[error]The promo kit (hook options, French version or follow-up posts) or a comment reply broke a rule twice in a row, so nothing was saved. Run 'Promo kit' (or 'Reply helper') again; a different draft usually passes. If it repeats, the DETAIL line names the rule; see scripts/promo_kit.py (_clean_
 ##[error]Process completed with exit code 1.
 ```
