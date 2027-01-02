@@ -75,7 +75,7 @@ Functions and snippets: https://raw.githubusercontent.com/imetrobert/imetrobert.
 ## `scripts/games_noindex.py` (2 KB) — Make sure every game in games/ carries a noindex tag, so none ever shows up in search (books/ are public since
 - `icons` 14-17
 
-## `scripts/gemini.py` (83 KB) — Gemini API integration and prompt construction for the monthly blog generator.
+## `scripts/gemini.py` (87 KB) — Gemini API integration and prompt construction for the monthly blog generator.
 Functions and snippets: https://raw.githubusercontent.com/imetrobert/imetrobert.github.io/main/docs/code/gemini/INDEX.md
 
 ## `scripts/generate-blog.py` (6 KB) — Entry point for the monthly blog generator.
