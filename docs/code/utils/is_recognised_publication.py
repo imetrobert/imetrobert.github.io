@@ -14,7 +14,7 @@ def is_recognised_publication(source_name):
     # Boundaries keep "CBC News" matching "cbc" while "intelligence" no longer
     # matches "intel". Same hazard the abbreviations set was created for; that
     # note said "three-letter", and "intel" is five.
-    if _publication_re().search(name):
+    if _publication_re().search(name) or names_bank_of_canada(name):
         return True
     # A source name shorter than the key it belongs to ("globe and mail" for
     # "the globe and mail"). Kept, but require enough of a name to be

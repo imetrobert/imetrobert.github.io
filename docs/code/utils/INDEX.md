@@ -42,12 +42,13 @@
 - `uses_stock_phrase` line 996-1017: Stock openers present in `text`. — snippet https://raw.githubusercontent.com/imetrobert/imetrobert.github.io/main/docs/code/utils/uses_stock_phrase.py
 - `negative_bell_sentences` line 1032-1041: Sentences that mention Bell and a negative word. Empty list when clean. — snippet https://raw.githubusercontent.com/imetrobert/imetrobert.github.io/main/docs/code/utils/negative_bell_sentences.py
 - `is_acceptable_source` line 1101-1140: Whether a citation may carry a reported development. — snippet https://raw.githubusercontent.com/imetrobert/imetrobert.github.io/main/docs/code/utils/is_acceptable_source.py
-- `is_official_body` line 1154-1158: True when an item is ABOUT a regulator, ministry or similar official body. — snippet https://raw.githubusercontent.com/imetrobert/imetrobert.github.io/main/docs/code/utils/is_official_body.py
-- `is_official_publisher` line 1161-1165: True when the citation is an official body's own page or release. — snippet https://raw.githubusercontent.com/imetrobert/imetrobert.github.io/main/docs/code/utils/is_official_publisher.py
-- `is_government_entity` line 1168-1231 — snippet https://raw.githubusercontent.com/imetrobert/imetrobert.github.io/main/docs/code/utils/is_government_entity.py
-- `is_meta_commentary` line 1234-1250 — snippet https://raw.githubusercontent.com/imetrobert/imetrobert.github.io/main/docs/code/utils/is_meta_commentary.py
-- `related_pages_html` line 1275-1284: Three plain links to Business-site pages just before the call to action (SEO and a second path in). — snippet https://raw.githubusercontent.com/imetrobert/imetrobert.github.io/main/docs/code/utils/related_pages_html.py
-- `feasibility_cta_html` line 1287-1310: The end-of-issue call to action. `campaign` (for example the post date) — snippet https://raw.githubusercontent.com/imetrobert/imetrobert.github.io/main/docs/code/utils/feasibility_cta_html.py
-- `share_campaign` line 1326-1330 — snippet https://raw.githubusercontent.com/imetrobert/imetrobert.github.io/main/docs/code/utils/share_campaign.py
-- `tagged_share_url` line 1333-1337 — snippet https://raw.githubusercontent.com/imetrobert/imetrobert.github.io/main/docs/code/utils/tagged_share_url.py
-- `tag_share_links` line 1340-1363: Add attribution tags to the share controls in a rendered blog page. — snippet https://raw.githubusercontent.com/imetrobert/imetrobert.github.io/main/docs/code/utils/tag_share_links.py
+- `names_bank_of_canada` line 1154-1158: True when the text names the central bank, not a commercial bank carrying it in its name. — snippet https://raw.githubusercontent.com/imetrobert/imetrobert.github.io/main/docs/code/utils/names_bank_of_canada.py
+- `is_official_body` line 1172-1177: True when an item is ABOUT a regulator, ministry or similar official body. — snippet https://raw.githubusercontent.com/imetrobert/imetrobert.github.io/main/docs/code/utils/is_official_body.py
+- `is_official_publisher` line 1180-1185: True when the citation is an official body's own page or release. — snippet https://raw.githubusercontent.com/imetrobert/imetrobert.github.io/main/docs/code/utils/is_official_publisher.py
+- `is_government_entity` line 1188-1251 — snippet https://raw.githubusercontent.com/imetrobert/imetrobert.github.io/main/docs/code/utils/is_government_entity.py
+- `is_meta_commentary` line 1254-1270 — snippet https://raw.githubusercontent.com/imetrobert/imetrobert.github.io/main/docs/code/utils/is_meta_commentary.py
+- `related_pages_html` line 1295-1304: Three plain links to Business-site pages just before the call to action (SEO and a second path in). — snippet https://raw.githubusercontent.com/imetrobert/imetrobert.github.io/main/docs/code/utils/related_pages_html.py
+- `feasibility_cta_html` line 1307-1330: The end-of-issue call to action. `campaign` (for example the post date) — snippet https://raw.githubusercontent.com/imetrobert/imetrobert.github.io/main/docs/code/utils/feasibility_cta_html.py
+- `share_campaign` line 1346-1350 — snippet https://raw.githubusercontent.com/imetrobert/imetrobert.github.io/main/docs/code/utils/share_campaign.py
+- `tagged_share_url` line 1353-1357 — snippet https://raw.githubusercontent.com/imetrobert/imetrobert.github.io/main/docs/code/utils/tagged_share_url.py
+- `tag_share_links` line 1360-1383: Add attribution tags to the share controls in a rendered blog page. — snippet https://raw.githubusercontent.com/imetrobert/imetrobert.github.io/main/docs/code/utils/tag_share_links.py

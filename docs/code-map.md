@@ -281,11 +281,12 @@ Functions and snippets: https://raw.githubusercontent.com/imetrobert/imetrobert.
 - `info` 22-22
 - `header` 23-23
 
-## `scripts/test_audit.py` (3 KB) — Issue audit: each real defect from the 2026-12-01 draft must be caught, a good page must pass.
-- `page` 9-19
-- `codes` 22-23
-- `Audit` 26-57
-- `Fixes` 60-76
+## `scripts/test_audit.py` (4 KB) — Issue audit: each real defect from the 2026-12-01 draft must be caught, a good page must pass.
+- `page` 10-20
+- `codes` 23-24
+- `Audit` 27-58
+- `Fixes` 61-77
+- `BankNames` 80-101
 
 ## `scripts/test_content_gap_report.py` (0 KB) — no description
 
@@ -345,7 +346,7 @@ Functions and snippets: https://raw.githubusercontent.com/imetrobert/imetrobert.
 
 ## `scripts/test_share_tags.py` (1 KB) — Offline test: share links get attribution tags, internal links do not, and tagging is idempotent.
 
-## `scripts/utils.py` (60 KB) — Shared helper functions used across the blog generation pipeline.
+## `scripts/utils.py` (61 KB) — Shared helper functions used across the blog generation pipeline.
 Functions and snippets: https://raw.githubusercontent.com/imetrobert/imetrobert.github.io/main/docs/code/utils/INDEX.md
 
 ## `scripts/verify_gemini_key.py` (0 KB) — Verifies GEMINI_API_KEY is set and valid. Called by monthly-blog.yml.
