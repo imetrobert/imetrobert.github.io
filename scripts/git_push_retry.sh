@@ -8,13 +8,20 @@ for i in 1 2 3 4; do
   if git push; then exit 0; fi
   echo "Push rejected (attempt $i of 4). Rebasing onto origin/main and retrying."
   if ! git pull --rebase origin main; then
-    # The only file two workflows routinely write at the same time is the usage ledger; merge it
-    # (keep the larger count) and carry on. Any other conflict is a real one: stop.
-    if [ "$(git diff --name-only --diff-filter=U)" = "blog/staging/usage.json" ] \
-       && python3 scripts/merge_usage.py blog/staging/usage.json \
-       && git add blog/staging/usage.json \
+    # The files two workflows routinely write at the same time are the usage ledger and the model
+    # config. Both are machine-written JSON, so merge them by meaning (counters keep the larger
+    # number; a late scout trial adds its findings but never changes the leader) and carry on.
+    # Any other conflicted file is a real conflict: stop.
+    merged=1
+    for f in blog/staging/usage.json blog/model-config.json; do
+      if git diff --name-only --diff-filter=U | grep -qx "$f"; then
+        python3 scripts/merge_json_conflict.py "$f" || merged=0
+        git add "$f"
+      fi
+    done
+    if [ "$merged" = "1" ] && [ -z "$(git diff --name-only --diff-filter=U)" ] \
        && GIT_EDITOR=true git rebase --continue; then
-      echo "Merged a usage.json conflict automatically."
+      echo "Merged a machine-written JSON conflict automatically."
     else
       git rebase --abort 2>/dev/null || true
       echo "Rebase conflict; cannot retry automatically."

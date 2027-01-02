@@ -217,6 +217,81 @@ class Quality(unittest.TestCase):
     def test_empty_issue_fails(self):
         passed, checks, failures = ms.score_issue("just some text without sections")
         self.assertFalse(passed); self.assertTrue(failures)
+class FullTrialGap(unittest.TestCase):
+    """A full trial costs about one issue: never twice inside the gap (run 53240137937 was a duplicate)."""
+
+    def test_recent_trial_blocks(self):
+        c = cfg(scout={"last_full_trial": "2026-11-10T23:00:00Z"})
+        blocked, when = ms.full_trial_too_soon(c, NOW)
+        self.assertTrue(blocked)
+        self.assertEqual(ms.iso(when), "2026-11-10T23:00:00Z")
+
+    def test_old_trial_does_not_block(self):
+        c = cfg(scout={"last_full_trial": "2026-11-10T00:00:00Z"})
+        self.assertFalse(ms.full_trial_too_soon(c, NOW)[0])
+
+    def test_probe_only_run_never_blocks(self):
+        c = cfg(scout={"last_run": "2026-11-10T23:00:00Z"})
+        self.assertFalse(ms.full_trial_too_soon(c, NOW)[0])
+
+    def test_guard_stops_before_any_request(self):
+        calls = []
+        def probe_fn(*a, **k):
+            calls.append(a); return {"ok": True}
+        c = cfg(scout={"last_full_trial": "2026-11-10T23:30:00Z"})
+        changed = ms.run_scout("k", c, discovered=[], probe_fn=probe_fn, full_trial=True, now=NOW)
+        self.assertFalse(changed)
+        self.assertEqual(calls, [])
+
+    def test_full_trial_is_recorded(self):
+        c = cfg()
+        def probe_fn(*a, **k): return {"ok": True}
+        def trial_fn(*a, **k): return {"ok": True, "checks": {}}
+        ms.run_scout("k", c, discovered=["gemini-3.9-flash"], probe_fn=probe_fn, trial_fn=trial_fn,
+                     full_trial=True, now=NOW)
+        self.assertEqual(c["scout"]["last_full_trial"], ms.iso(NOW))
+
+
+class ScoutMerge(unittest.TestCase):
+    """A trial that finishes while main moved must still be recorded, without touching the leader."""
+
+    def test_leader_comes_from_main_and_findings_are_added(self):
+        import merge_json_conflict as smp
+        remote = {"mode": "pinned", "pinned": "gemini-3.5-flash", "order": ["gemini-3.5-flash"],
+                  "qualified": {}, "rejected": {}, "limits": {"gemini-3.5-flash": 200},
+                  "scout": {"log": ["a"], "last_run": "2026-11-11T00:00:00Z"}}
+        local = {"mode": "auto", "pinned": "", "order": ["gemini-4-x"],
+                 "qualified": {"gemini-4-x": {"at": "2026-11-11T01:00:00Z"}},
+                 "rejected": {"gemini-3.9-flash": {"reason": "429"}},
+                 "scout": {"log": ["a", "b"], "last_run": "2026-11-11T01:00:00Z",
+                           "last_full_trial": "2026-11-11T01:00:00Z"}}
+        merged = smp.merge_config(remote, local)
+        self.assertEqual(merged["mode"], "pinned")
+        self.assertEqual(merged["pinned"], "gemini-3.5-flash")
+        self.assertEqual(merged["order"], ["gemini-3.5-flash"])
+        self.assertIn("gemini-4-x", merged["qualified"])
+        self.assertIn("gemini-3.9-flash", merged["rejected"])
+        self.assertEqual(merged["scout"]["log"], ["a", "b"])
+        self.assertEqual(merged["scout"]["last_run"], "2026-11-11T01:00:00Z")
+        self.assertEqual(merged["scout"]["last_full_trial"], "2026-11-11T01:00:00Z")
+        self.assertEqual(merged["limits"]["gemini-3.5-flash"], 200)
+
+    def test_main_verdict_on_a_model_is_not_overwritten(self):
+        import merge_json_conflict as smp
+        remote = {"qualified": {}, "rejected": {"gemini-3.8-flash": {"reason": "quality"}}}
+        local = {"qualified": {"gemini-3.8-flash": {"at": "2026-11-11T01:00:00Z"}}, "rejected": {}}
+        merged = smp.merge_config(remote, local)
+        self.assertIn("gemini-3.8-flash", merged["rejected"])
+        self.assertNotIn("gemini-3.8-flash", merged["qualified"])
+
+    def test_usage_keeps_the_larger_count(self):
+        import merge_json_conflict as smp
+        merged = smp.merge_usage({"2026-11-11": {"requests": 5, "tokens": 100}},
+                                 {"2026-11-11": {"requests": 3, "tokens": 200}})
+        self.assertEqual(merged["2026-11-11"]["requests"], 5)
+        self.assertEqual(merged["2026-11-11"]["tokens"], 200)
+
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=1)

@@ -48,6 +48,7 @@ MAX_CANDIDATES_PER_RUN = 2
 MAX_STANDBY_PER_RUN = 2        # second-pool candidates probed per run: each probe is a request
 MIN_LEADER_RPD = 200           # known free-tier daily limit below this: never lead
 LOG_KEEP = 12
+FULL_TRIAL_MIN_GAP_HOURS = 6   # a full trial costs about one issue: one per six hours, never twice in a row
 
 PROBE_PROMPT = ("Use Google Search. In one sentence of at most 25 words, name one "
                 "Canadian artificial intelligence news item from the past two weeks.")
@@ -274,6 +275,33 @@ def _reject(cfg, model, reason, days, now):
     cfg.setdefault("rejected", {})[model] = {
         "at": iso(now), "reason": reason, "retry_after": iso(now + timedelta(days=days))}
     cfg.get("qualified", {}).pop(model, None)
+def last_full_trial(cfg):
+    """When a full trial last ran, or None. A probe-only run never sets this."""
+    stamp = ((cfg or {}).get("scout") or {}).get("last_full_trial")
+    return parse_iso(stamp) if stamp else None
+
+
+def full_trial_too_soon(cfg, now=None, hours=FULL_TRIAL_MIN_GAP_HOURS):
+    """(True, when) when a full trial already ran inside the gap. Nothing is spent in that case."""
+    when = last_full_trial(cfg)
+    if not when:
+        return False, None
+    now = now or now_utc()
+    return (now - when) < timedelta(hours=hours), when
+
+
+def load_remote_config(path="blog/model-config.json"):
+    """The config on origin/main, so a duplicate press is judged on the LIVE state, not on the
+    checkout the run started from. Returns None when git or the file is unavailable."""
+    import json as _json
+    import subprocess
+    try:
+        out = subprocess.check_output(["git", "show", f"origin/main:{path}"], text=True, stderr=subprocess.DEVNULL)
+        return _json.loads(out)
+    except Exception:
+        return None
+
+
 
 
 def run_scout(api_key, cfg, discovered=None, probe_fn=probe, trial_fn=trial, now=None, full_trial=None):
@@ -285,6 +313,13 @@ def run_scout(api_key, cfg, discovered=None, probe_fn=probe, trial_fn=trial, now
     if full_trial is None:
         full_trial = os.getenv("SCOUT_FULL_TRIAL", "1") != "0"
     now = now or now_utc()
+    if full_trial:
+        too_soon, when = full_trial_too_soon(cfg, now)
+        if too_soon:
+            print(f"  A full trial already ran at {iso(when)}. Nothing was tested and nothing was "
+                  f"changed: a full trial costs about one issue, so it runs at most once every "
+                  f"{FULL_TRIAL_MIN_GAP_HOURS} hours. Try again after {iso(when + timedelta(hours=FULL_TRIAL_MIN_GAP_HOURS))}.")
+            return False
     before = (dict(cfg.get("qualified") or {}), dict(cfg.get("rejected") or {}))
     cfg.setdefault("qualified", {})
     cfg.setdefault("rejected", {})
@@ -353,6 +388,8 @@ def run_scout(api_key, cfg, discovered=None, probe_fn=probe, trial_fn=trial, now
     cfg["available"] = []
     cfg["known"] = sorted(set(cfg.get("known") or []) | {m for m in discovered if is_candidate(m) or is_standby_candidate(m)})
     cfg.setdefault("scout", {})["last_run"] = iso(now)
+    if full_trial:
+        cfg["scout"]["last_full_trial"] = iso(now)
     return before != (cfg["qualified"], cfg["rejected"])
 
 
@@ -367,6 +404,16 @@ def main():
     print("=== Model scout ===")
     try:
         cfg = load_model_config()
+        if os.getenv("SCOUT_FULL_TRIAL", "1") != "0":
+            live = load_remote_config()
+            if live:
+                too_soon, when = full_trial_too_soon(live)
+                if too_soon:
+                    print(f"  A full trial already ran at {iso(when)}. Nothing was tested and nothing was changed: "
+                          f"a full trial costs about one issue, so it runs at most once every "
+                          f"{FULL_TRIAL_MIN_GAP_HOURS} hours. Try again after "
+                          f"{iso(when + timedelta(hours=FULL_TRIAL_MIN_GAP_HOURS))}.")
+                    return 0
         changed = run_scout(api_key, cfg)
         leader = resolve_model_order(cfg)[0]
         print(f"  Leader now: {leader} (mode: {cfg.get('mode')}); changed: {changed}")
