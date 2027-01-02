@@ -721,7 +721,7 @@ def is_recognised_publication(source_name):
     # Boundaries keep "CBC News" matching "cbc" while "intelligence" no longer
     # matches "intel". Same hazard the abbreviations set was created for; that
     # note said "three-letter", and "intel" is five.
-    if _publication_re().search(name):
+    if _publication_re().search(name) or names_bank_of_canada(name):
         return True
     # A source name shorter than the key it belongs to ("globe and mail" for
     # "the globe and mail"). Kept, but require enough of a name to be
@@ -1082,7 +1082,7 @@ _KNOWN_PUBLICATIONS = {
     "tech monitor", "computerworld", "infoworld", "network world", "cio",
     "silicon angle", "the next web", "gizmodo", "techradar", "digital trends",
     # Regulators, central banks and standards bodies
-    "osfi", "bank of canada", "crtc", "privacy commissioner", "competition bureau",
+    "osfi", "crtc", "privacy commissioner", "competition bureau",
     "cipo", "nist", "european commission", "iso", "ieee", "cra",
     "innovation science and economic development", "public safety canada",
     "treasury board", "canada revenue agency", "health canada",
@@ -1140,13 +1140,31 @@ def is_acceptable_source(source_name, subject=""):
     return name in subject or subject.split()[0] in name
 
 
+# "Royal Bank of Canada" and "National Bank of Canada" both carry the central
+# bank's name inside their own, so a substring test classified them AS the Bank
+# of Canada. The attribution rules then treated their stories as official-body
+# copy cited to a third party and dropped them: the December 2026 issue lost its
+# Royal Bank Spotlight item exactly that way. Strip the commercial banks first;
+# only the Bank of Canada itself is a government body.
+_COMMERCIAL_BANKS_RE = re.compile(
+    r"\b(?:royal bank of canada|national bank of canada|laurentian bank of canada|"
+    r"canadian western bank|rbc|national bank)\b", re.I)
+
+
+def names_bank_of_canada(text):
+    """True when the text names the central bank, not a commercial bank carrying it in its name."""
+    if not text:
+        return False
+    return bool(re.search(r"\bbank of canada\b", _COMMERCIAL_BANKS_RE.sub(" ", str(text)), re.I))
+
+
 _OFFICIAL_BODY_RE = re.compile(
     r"\b(commission|commissioner|commissaire|ministry|minist[eè]re|osfi|ised|crtc|"
-    r"competition bureau|bank of canada|statistics canada|statistique canada|"
+    r"competition bureau|statistics canada|statistique canada|"
     r"office of the|superintendent|treasury board|government of|gouvernement)\b", re.I)
 _OFFICIAL_PUBLISHER_RE = re.compile(
     r"(canada\.ca|gc\.ca|gouv\.qc|quebec\.ca|\bcai\b|commission d.acc|privacy commissioner|"
-    r"commissariat|\bosfi\b|\bised\b|\bcrtc\b|competition bureau|bank of canada|"
+    r"commissariat|\bosfi\b|\bised\b|\bcrtc\b|competition bureau|"
     r"statistics canada|statistique canada|treasury board|government of|gouvernement|"
     r"ministry|minist[eè]re|\boffice of the\b|superintendent|innovation, science)", re.I)
 
@@ -1155,14 +1173,16 @@ def is_official_body(org):
     """True when an item is ABOUT a regulator, ministry or similar official body."""
     if not org:
         return False
-    return is_government_entity(org) or bool(_OFFICIAL_BODY_RE.search(org))
+    return (is_government_entity(org) or bool(_OFFICIAL_BODY_RE.search(org))
+            or names_bank_of_canada(org))
 
 
 def is_official_publisher(source_name):
     """True when the citation is an official body's own page or release."""
     if not source_name:
         return False
-    return is_government_entity(source_name) or bool(_OFFICIAL_PUBLISHER_RE.search(source_name))
+    return (is_government_entity(source_name) or bool(_OFFICIAL_PUBLISHER_RE.search(source_name))
+            or names_bank_of_canada(source_name))
 
 
 def is_government_entity(company):
@@ -1212,7 +1232,7 @@ def is_government_entity(company):
         "auditor general" in c,
         "ombudsman" in c,
         "competition bureau" in c,
-        "bank of canada" in c,
+        names_bank_of_canada(c),
         "revenue agency" in c,
         "statistics canada" in c,
         "statistique canada" in c,

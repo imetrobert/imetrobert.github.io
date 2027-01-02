@@ -4,6 +4,7 @@ sys.path.insert(0, os.path.dirname(__file__))
 import audit_issue as A
 import renderer as R
 import parser as P
+import utils as U
 
 
 def page(title="Claude Pro can now work inside Excel files", summary="OpenAI adds an accounting plugin for bookkeepers today",
@@ -74,6 +75,30 @@ class Fixes(unittest.TestCase):
     def test_summary_untouched_when_nothing_dropped(self):
         pts = ["a long enough summary line number one here"]
         self.assertEqual(R.drop_summary_for_removed_stories(pts, [], []), pts)
+
+
+class BankNames(unittest.TestCase):
+    """A commercial bank carrying the central bank's name is not the Bank of Canada (2027-01-01).
+
+    "Royal Bank of Canada" and "National Bank of Canada" contain "bank of canada", so the
+    official-body tests used to classify them as the central bank and the attribution rules
+    dropped their stories. The December 2026 issue lost its Royal Bank Spotlight item that way.
+    """
+
+    def test_commercial_banks_are_not_official(self):
+        for name in ("Royal Bank of Canada", "National Bank of Canada", "RBC", "National Bank",
+                     "Laurentian Bank of Canada", "Canadian Western Bank"):
+            self.assertFalse(U.is_government_entity(name), name)
+            self.assertFalse(U.is_official_body(name), name)
+            self.assertFalse(U.is_official_publisher(name), name)
+            self.assertFalse(U.is_recognised_publication(name), name)
+
+    def test_the_central_bank_still_counts(self):
+        for name in ("Bank of Canada", "the Bank of Canada held rates today"):
+            self.assertTrue(U.is_government_entity(name), name)
+            self.assertTrue(U.is_official_body(name), name)
+        self.assertTrue(U.is_official_publisher("bankofcanada.ca"))
+        self.assertTrue(U.is_recognised_publication("Bank of Canada"))
 
 
 if __name__ == "__main__":

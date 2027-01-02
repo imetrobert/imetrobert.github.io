@@ -100,3 +100,15 @@ The December 2026 issue is published (third regenerate; audit OK; Rehearse publi
 - 2027-01-01 [Claude]: Promo kit was failing because the French post came back over 1,900 characters. The prompt now sets a 1,800 ceiling, and a length rejection re-asks with the previous reply quoted to be resized. The 700 to 1,900 validator is unchanged.
 - 2027-01-01 [Claude]: The blog approval page now names gemini-3.5-flash as the locked leader and baseline, matching DEFAULT_MODEL_ORDER, and ranks proven models itself when the config order is empty or led by an unproven model.
 - 2027-01-01 [Claude]: Canadian Spotlight is now checked after generation: fewer than 3 items or no household brand triggers one search-grounded rewrite of that section. The prompt block moved to _SPEC_CANADIAN_SPOTLIGHT in gemini.py.
+- 2027-01-01 [Claude]: blog/model-config.json only. The recorded daily limit for gemini-3.8-flash went from 20 to 200
+  so the model scout is allowed to probe and trial it now that the Cloud project is on paid billing, and the leader is
+  now pinned (mode "pinned", pinned gemini-3.5-flash). Robert's intent, recorded here because the change file that made
+  it could not touch this file: a new model may be tested and may even become the first fallback, but it never leads
+  until he approves it on the approval page. No code changed.
+- 2027-01-01 [Instinct]: "Royal Bank of Canada" and "National Bank of Canada" were treated as the Bank of Canada, a
+  government body, because scripts/utils.py matched "bank of canada" as a substring inside their names. The attribution
+  rules then dropped their Spotlight items as official-body copy cited to a third party, which is how the December 2026
+  issue lost its Royal Bank item. names_bank_of_canada() strips the commercial bank names before the test, and the four
+  places that matched now use it: the recognised-publication list, _OFFICIAL_BODY_RE, _OFFICIAL_PUBLISHER_RE and
+  is_government_entity. scripts/test_audit.py gained a BankNames class covering both banks, RBC, National Bank,
+  Laurentian and Canadian Western, and the central bank itself. Matching only: no other rule changed.
