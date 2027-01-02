@@ -33,7 +33,7 @@ REPO = "imetrobert/imetrobert.github.io"
 _JS = """
 const REPO = "%(repo)s", API = "https://api.github.com";
 const $ = id => document.getElementById(id);
-function say(t, bad) { const m = $("msg"); m.textContent = t; m.style.color = bad ? "#b91c1c" : "#166534"; }
+function say(t, bad, id) { const m = $(id || "msg"); if (!m) return; m.textContent = t; m.style.color = bad ? "#b91c1c" : "#166534"; }
 function savePat() {
   const v = $("pat").value.trim();
   if (v.length < 20) { say("That does not look like a token.", true); return; }
@@ -78,8 +78,53 @@ async function pollJson(path, key, was, apply, doneText) {
 }
 async function buildPromo(file) {
   const was = ($("pk-card") || {dataset: {}}).dataset.gen || "";
-  await run("promo-kit.yml", {post_filename: file}, "Building. Refresh this page in about 3 minutes.");
+  const ok = await run("promo-kit.yml", {post_filename: file}, "Building. This card fills in by itself in about 3 minutes.", "pk-msg");
+  if (!ok) return;
+  for (let i = 0; i < 40; i++) {
+    await new Promise(r => setTimeout(r, 8000));
+    try {
+      const r = await fetch("/blog/staging/promo.json?t=" + Date.now(), {cache: "no-store"});
+      const d = await r.json();
+      if (d.generated_at && d.generated_at !== was) {
+        say("Kit ready. Reloading this page...", false, "pk-msg");
+        setTimeout(() => location.reload(), 1500);
+        return;
+      }
+    } catch (e) {}
+  }
+  say("Still building. Reload this page in a minute.", true, "pk-msg");
 }
+async function modelLine(d) {
+  const leader = (d.mode === "pinned" && d.pinned) ? d.pinned : ((d.order && d.order[0]) || "unknown");
+  const when = (d.scout && d.scout.last_run) ? d.scout.last_run.replace("T", " ").replace("Z", " UTC") : "never";
+  return "Leading model: " + leader + " (" + (d.mode === "pinned" ? "pinned" : "auto") + "). Last tested: " + when + ".";
+}
+async function loadModel() {
+  try {
+    const r = await fetch("/blog/model-config.json?t=" + Date.now(), {cache: "no-store"});
+    const d = await r.json();
+    const el = $("sc-status"); if (el) el.textContent = await modelLine(d);
+  } catch (e) { const el = $("sc-status"); if (el) el.textContent = "Could not read the model config."; }
+}
+async function runScout(btn) {
+  if (btn) btn.disabled = true;
+  let before = "";
+  try { const r = await fetch("/blog/model-config.json?t=" + Date.now(), {cache: "no-store"}); before = (await r.json()).scout.last_run || ""; } catch (e) {}
+  const ok = await run("model-scout.yml", {}, "Trial started. It costs about one issue and takes a few minutes; this card updates when it finishes.", "sc-msg");
+  if (!ok) { if (btn) btn.disabled = false; return; }
+  for (let i = 0; i < 60; i++) {
+    await new Promise(r => setTimeout(r, 8000));
+    try {
+      const r = await fetch("/blog/model-config.json?t=" + Date.now(), {cache: "no-store"});
+      const d = await r.json();
+      const now = (d.scout && d.scout.last_run) || "";
+      if (now && now !== before) { const el = $("sc-status"); if (el) el.textContent = await modelLine(d); say("Trial finished.", false, "sc-msg"); if (btn) btn.disabled = false; return; }
+    } catch (e) {}
+  }
+  say("Still running. Reload this page in a minute.", true, "sc-msg");
+  if (btn) btn.disabled = false;
+}
+loadModel();
 async function askReply(file) {
   const c = $("rp-comment").value.trim();
   if (c.length < 3) { say("Paste the comment you want to answer first.", true); return; }
@@ -97,19 +142,20 @@ function addReminder(btn) {
   a.href = u; a.download = "linkedin-post.ics"; document.body.appendChild(a); a.click();
   setTimeout(() => { URL.revokeObjectURL(u); a.remove(); }, 2000);
 }
-async function run(wf, inputs, okText) {
+async function run(wf, inputs, okText, target) {
   const pat = localStorage.getItem("blog_preview_pat");
-  if (!pat) { $("patbox").style.display = "block"; say("Add your GitHub token first.", true); return; }
-  say("Sending...");
+  if (!pat) { $("patbox").style.display = "block"; say("Add your GitHub token first.", true, target); return false; }
+  say("Sending...", false, target);
   try {
     const r = await fetch(API + "/repos/" + REPO + "/actions/workflows/" + wf + "/dispatches", {method: "POST",
       headers: {Authorization: "Bearer " + pat, Accept: "application/vnd.github+json", "Content-Type": "application/json"},
       body: JSON.stringify({ref: "main", inputs})});
-    if (r.status === 204) { say(okText); return; }
+    if (r.status === 204) { say(okText, false, target); return true; }
     if (r.status === 401) { localStorage.removeItem("blog_preview_pat"); $("patbox").style.display = "block";
-      say("GitHub rejected the token. Paste a new one (see the Pipeline health page for links).", true); return; }
-    say("GitHub answered " + r.status + ". Check the token has Actions: read and write.", true);
-  } catch (e) { say("Network error. Try again.", true); }
+      say("GitHub rejected the token. Paste a new one (see the Pipeline health page for links).", true, target); return false; }
+    say("GitHub answered " + r.status + ". Check the token has Actions: read and write.", true, target);
+    return false;
+  } catch (e) { say("Network error. Try again.", true, target); return false; }
 }
 """
 
@@ -126,6 +172,7 @@ _STYLE = """
   .pk h2, .rp h2 { font-size: 1.05rem; margin: 0 0 0.3rem; color: #0a66c2; } .pk h3 { font-size: 0.95rem; margin: 1.3rem 0 0.1rem; } .pk small, .rp small { color: #64748b; }
   .pk button.li-btn, .rp button.li-btn { background: #0a66c2; margin: 0.4rem 0.4rem 0 0; padding: 0.55rem 1.1rem; }
   #msg { margin-top: 1rem; font-size: 0.85rem; min-height: 1.2rem; }
+  .cardmsg { margin-top: 0.7rem; font-size: 0.8rem; color: #166534; min-height: 1rem; }
   #patbox { display: none; margin-top: 1rem; } #patbox input { width: 80%; padding: 0.5rem; font-size: 16px; }
 """
 
@@ -221,14 +268,22 @@ def promo_card(p):
         out.append(f'<h3>Follow-up {n}: post around day {d.get("day")} after publishing</h3>'
                    + _box(f"pk-p{n}", d.get("post", ""), 10)
                    + '<p style="margin:0.8rem 0 0;"><strong>First comment (with the link)</strong></p>' + _box(f"pk-c{n}", d.get("comment", ""), 4) + rem)
-    out.append(f'<p style="margin-top:1.4rem;"><button class="btn li-btn" onclick="buildPromo(\'{e(p.get("post_file", ""))}\')">Redo all of this</button></p></div>')
+    out.append(f'<p style="margin-top:1.4rem;"><button class="btn li-btn" onclick="buildPromo(\'{e(p.get("post_file", ""))}\')">Redo all of this</button></p><div class="cardmsg" id="pk-msg"></div></div>')
     return "\n".join(out)
 
 
 def promo_missing_card(filename):
     e = _html.escape
-    return (f'<div class="card pk"><h2>More promotion for this issue</h2><small>Hook options, a French version and three follow-up posts with calendar reminders. Takes about 3 minutes to build.</small><br>'
-            f'<button class="btn li-btn" onclick="buildPromo(\'{e(filename)}\')">Build the promo kit</button></div>')
+    return (f'<div class="card pk" id="pk-card" data-gen=""><h2>More promotion for this issue</h2><small>Hook options, a French version and three follow-up posts with calendar reminders. Takes about 3 minutes to build.</small><br>'
+            f'<button class="btn li-btn" onclick="buildPromo(\'{e(filename)}\')">Build the promo kit</button><div class="cardmsg" id="pk-msg"></div></div>')
+
+
+def scout_card():
+    return """<div class="card sc" id="sc-card"><h2>Test for new models</h2>
+<small>The blog leads with the best free Gemini model it has proven. A scheduled probe runs on the 15th and never changes the leader; a full trial costs about as much as one issue and only runs when you press this.</small>
+<p id="sc-status" style="margin:0.7rem 0 0; font-size:0.85rem;">Leading model: reading the config...</p>
+<button class="btn li-btn" onclick="runScout(this)">Test for new models now</button>
+<div class="cardmsg" id="sc-msg"></div></div>"""
 
 
 def reply_card(r, filename):
@@ -254,6 +309,7 @@ def build_html(next_date, latest=None, linkedin=None, promo=None, reply=None):
         body += linkedin_card(linkedin)
         body += promo_card(promo) if promo else promo_missing_card(linkedin.get("post_file", ""))
         body += reply_card(reply, linkedin.get("post_file", ""))
+        body += scout_card()
     if latest:
         fn, label = latest
         body += f"""<div class="card"><strong>Found a big fault in the published issue?</strong><br>
